@@ -1,0 +1,323 @@
+<?php
+
+namespace app\modules\expenditure\controllers;
+
+use Yii;
+use app\modules\expenditure\models\Expenditure;
+use app\modules\expenditure\models\ExpenditureSearch;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+
+use app\modules\expenditure\models\Entries;
+use app\modules\expenditure\models\Entryitems;
+use app\modules\expenditure\models\Entrytypes;
+use app\modules\expenditure\models\Groups;
+use app\modules\expenditure\models\Ledgers;
+use app\modules\sales\models\Counterdailly;
+use app\modules\setup\models\Branch;
+
+/**
+ * ExpenditureController implements the CRUD actions for Expenditure model.
+ */
+class ExpenditureController extends Controller
+{
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::className(),
+                'actions' => [
+                    'delete' => ['post'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Lists all Expenditure models.
+     * @return mixed
+     */
+    public function actionIndex()
+    {
+        $searchModel = new ExpenditureSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+
+    /**
+     * Displays a single Expenditure model.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionView($id)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+    /**
+     * Creates a new Expenditure model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return mixed
+     */
+    public function actionCreate()
+    {
+        $model = new Expenditure();
+        $modelEntries = new Entries();
+        $modelsEntryitemsDebit = new Entryitems();
+        $modelsEntryitemsCredit = new Entryitems();
+
+        $model->status = "NEW";
+        $model->updated_by = Yii::$app->user->identity->username;
+        $model->updated_on = date('Y-m-d H:m:s');
+
+        if ($model->load(Yii::$app->request->post()))
+        {
+            //-------acounting start here-------------------------
+                $transaction = Yii::$app->db->beginTransaction();
+                try
+                    {
+                    if($model->validate())
+                    {
+                        //------assingning value to the expenditure number if blank-----
+                            if($model->expenditure_no == null) {
+                                $today=date('Y-m-d');
+                                $counter_order_no=Counterdailly::findOne("expenditure_no");
+                                if($counter_order_no == null){
+                                    $counter_order_no = new Counterdailly();
+                                    $counter_order_no->field_name = 'expenditure_no';
+                                    $counter_order_no->day = date('Y-m-d');
+                                }
+                                if($counter_order_no->day==$today)
+                                    {
+                                    $counter_order_no->value = $counter_order_no->value+1;
+                                    }
+                                else
+                                    {
+                                    $counter_order_no->value = 1;
+                                    $counter_order_no->day = $today;
+                                    }
+                                $model->expenditure_no="EXP".date('dmy').$counter_order_no->value;
+                                $counter_order_no->save(false);
+                            }
+                        //----------end of assigning the value--------------------------
+                        if($flag = $model->save(false))
+                        {
+                            $name =  "Payment";
+                            $entryType = Entrytypes::findOne(['label' => $name]);
+                            $modelEntries->entrytype_id     = $entryType->id;
+                            $modelEntries->date             = date('Y-m-d');
+                            $modelEntries->dr_total         = $modelEntries->cr_total = $model->amount;
+                            $modelEntries->narration        = $model->remark;
+                            $modelEntries->reference        = $model->expenditure_no;
+                            $max = Entries::find()
+                                    ->where(['number' => Entries::find()->where(['entrytype_id'=>$entryType->id])->max('number')])
+                                    ->one();
+                            if($max != null) {
+                                $modelEntries->number           = $max->number + 1;
+                            }else{
+                                $modelEntries->number = 1;
+                            }
+
+                            if($flag = $modelEntries->save(false))
+                            {
+                                    $modelsEntryitemsCredit->entry_id     = $modelEntries->id;
+                                    $modelsEntryitemsCredit->ledger_id    = $model->c_ledger_id;
+                                    $modelsEntryitemsCredit->amount       = $model->amount;
+                                    $modelsEntryitemsCredit->dc           = "C";
+                                    $modelsEntryitemsCredit->reconciliation_date = date('Y-m-d');
+                                    if($flag = $modelsEntryitemsCredit->save(false))
+                                    {
+                                        $modelsEntryitemsDebit->entry_id     = $modelEntries->id;
+                                        $modelsEntryitemsDebit->ledger_id    = $model->d_ledger_id;
+                                        $modelsEntryitemsDebit->amount       = $model->amount;
+                                        $modelsEntryitemsDebit->dc           = "D";
+                                        $modelsEntryitemsDebit->reconciliation_date = date('Y-m-d');
+                                        if(!($flag = $modelsEntryitemsDebit->save(false)))
+                                        {
+                                             $transaction->rollBack();
+                                             Yii::$app->getSession()->setFlash("error","Failed in saving the modelsEntryitemsDebit.");
+
+                                        }
+                                    }else
+                                    {
+                                        $transaction->rollBack();
+                                        Yii::$app->getSession()->setFlash("error","Failed in saving the modelsEntryitemsCredit.");
+                                    }
+                            }else
+                            {
+                                $transaction->rollBack();
+                                Yii::$app->getSession()->setFlash("error","Failed in saving the modelEntries.");
+                            }
+                        }else
+                        {
+                            $transaction->rollBack();
+                            Yii::$app->getSession()->setFlash("error","Failed in saving the model.");
+                        }
+
+                        if($flag){
+                            $transaction->commit();
+                            return $this->redirect(['view', 'id' => $model->id]);
+                        }
+                    }else{
+                        $transaction->rollBack();
+                        Yii::$app->getSession()->setFlash("error","Failed in validation.");
+                    }
+                }catch(Exception $e){
+                    $transaction->rollBack();
+                }
+        } else {
+            return $this->render('create', [
+                'model' => $model,
+            ]);
+        }
+    }
+
+    /**
+     * Updates an existing Expenditure model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('update', [
+                'model' => $model,
+            ]);
+        }
+    }
+
+    /**
+     * Deletes an existing Expenditure model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionDelete($id)
+    {
+        $this->findModel($id)->delete();
+
+        return $this->redirect(['index']);
+    }
+
+    /**
+     * Finds the Expenditure model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return Expenditure the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = Expenditure::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+
+   public function actionCancel($id)
+   {
+        $model = $this->findModel($id);
+        $modelEntries = new Entries();
+        $modelsEntryitemsDebit = new Entryitems();
+        $modelsEntryitemsCredit = new Entryitems();
+
+        $model->status = "CAN";
+        $model->updated_by = Yii::$app->user->identity->username;
+        $model->updated_on = date('Y-m-d H:m:s');
+
+            //-------acounting start here-------------------------
+                $transaction = \Yii::$app->db->beginTransaction();
+                try
+                {
+
+                       if($flag = $model->save(false))
+                        {
+                            $name =  "Receipt";
+                            $entryType = Entrytypes::findOne(['label' => $name]);
+                            $modelEntries->entrytype_id     = $entryType->id;
+                            $modelEntries->date             = date('Y-m-d');
+                            $modelEntries->dr_total         = $modelEntries->cr_total = $model->amount;
+                            $modelEntries->narration        = $model->remark;
+                            $modelEntries->reference        = $model->expenditure_no."_C";
+                            $max = Entries::find()
+                                    ->where(['number' => Entries::find()->where(['entrytype_id'=>$entryType->id])->max('number')])
+                                    ->one();
+                            if($max != null) {
+                                $modelEntries->number           = $max->number + 1;
+                            }else{
+                                $modelEntries->number = 1;
+                            }
+
+                            if($modelEntries->validate() && $flag = $modelEntries->save(false))
+                            {
+                                    $modelsEntryitemsCredit->entry_id     = $modelEntries->id;
+                                    $modelsEntryitemsCredit->ledger_id    = $model->d_ledger_id;//it is reverse because it is cancel operation
+                                    $modelsEntryitemsCredit->amount       = $model->amount;
+                                    $modelsEntryitemsCredit->dc           = "C";
+                                    $modelsEntryitemsCredit->reconciliation_date = date('Y-m-d');
+                                    if($flag = $modelsEntryitemsCredit->save(false))
+                                    {
+                                        $modelsEntryitemsDebit->entry_id     = $modelEntries->id;
+                                        $modelsEntryitemsDebit->ledger_id    = $model->c_ledger_id;
+                                        $modelsEntryitemsDebit->amount       = $model->amount;
+                                        $modelsEntryitemsDebit->dc           = "D";
+                                        $modelsEntryitemsDebit->reconciliation_date = date('Y-m-d');
+                                        if(!($flag = $modelsEntryitemsDebit->save(false)))
+                                        {
+                                             $transaction->rollBack();
+                                             Yii::$app->getSession()->setFlash("error","Failed in saving the modelsEntryitemsDebit.");
+
+                                        }
+                                    }else
+                                    {
+                                        $transaction->rollBack();
+                                        Yii::$app->getSession()->setFlash("error","Failed in saving the modelsEntryitemsCredit.");
+                                    }
+                            }else
+                            {
+                                $transaction->rollBack();
+                                Yii::$app->getSession()->setFlash("error","Failed in saving the modelEntries.");
+                            }
+                        }else
+                        {
+                            $transaction->rollBack();
+                            Yii::$app->getSession()->setFlash("error","Failed in saving the model.");
+                        }
+
+                        if($flag){
+                            $transaction->commit();
+                            return $this->redirect(['index']);
+                        }
+
+                }catch(Exception $e){
+                    $transaction->rollBack();
+                }
+            //-------acounting ends here-------------------------
+        return $this->redirect(['index']);
+   }
+
+
+   //---------------------------------------------------------------------------------------
+
+    //printing the memo----------------------------------------------
+    public function actionPrint($id)
+    {
+        return $this->render('print', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+}

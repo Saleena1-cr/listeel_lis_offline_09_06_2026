@@ -1,0 +1,321 @@
+<?php
+use yii\helpers\Html;
+use yii\bootstrap\Nav;
+use yii\bootstrap\NavBar;
+use yii\widgets\Breadcrumbs;
+use app\assets\AppAsset;
+use app\widgets\Alert;
+
+
+use app\modules\stock\models\Salesorder;
+use app\modules\stock\models\StockReceipt;
+use app\modules\stock\models\Stock;
+use app\modules\distribution\models\StockDistribution;
+use app\modules\deposit\models\Deposit;
+use app\modules\deposit\models\BranchCashTransfer;
+
+/* @var $this \yii\web\View */
+/* @var $content string */
+
+AppAsset::register($this);
+
+$stock_dis= StockDistribution::find()->where('status NOT IN ("CAN","NEW","REJ")')->all();
+$count_stock_dis=count($stock_dis);
+
+$deposite= Deposit::find()->where(['status'=>"req"])->all();
+$count_deposite=count($deposite);
+$cash_transfer= BranchCashTransfer::find()->where(['status' =>"TRF"])->all();
+$count_cash_transfer=count($cash_transfer);
+
+$transection = $count_deposite+$count_cash_transfer;
+
+
+?>
+<?php $this->beginPage() ?>
+<!DOCTYPE html>
+<html lang="<?= Yii::$app->language ?>">
+<head>
+    <meta charset="<?= Yii::$app->charset ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?= Html::csrfMetaTags() ?>
+	<script src="js/mfs100.js"></script>
+	<script language="javascript" type="text/javascript" src="js/js.js"></script>
+    <title><?= Html::encode($this->title) ?></title>
+    <?php $this->head() ?>
+	
+	<style type="text/css">
+          
+	      .navbar > .container .navbar-brand, .navbar > .container-fluid .navbar-brand {
+    margin-left: -90px;
+		}
+
+
+        </style>
+	
+</head>
+<body>
+    <?php $this->beginBody() ?>
+    <div class="wrap">
+        <?php
+            NavBar::begin([
+                'brandLabel' => 'LI STEEL',
+                'brandUrl' => Yii::$app->homeUrl,
+                'options' => [
+                    'class' => 'navbar-inverse navbar-fixed-top',
+                ],
+            ]);
+
+                /*$menuItems = [
+                   ['label' => 'Home', 'url' => ['/site/index']],
+
+               ];*/
+
+               //to check wheather new fiscal year change or not
+               $stock = Stock::find()->all();
+               $stockReceipt = StockReceipt::find()->all();
+               $sales = Salesorder::find()->all();
+
+			   if (Yii::$app->user->isGuest)
+			   {
+			    $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
+                }else if( $stock != null && ($stockReceipt == null || $sales == null)){
+              		$menuItems[] = " ";
+                }
+				else
+				{
+				   if(Yii::$app->user->can('admin')){
+                                   $menuItems []= [
+                				    'label' => 'Users',
+                					 'items' => [
+											 ['label' => 'Opening Stock', 'url' => 'index.php?r=openingStock/stock-receipt'],
+                							 '<li class="divider"></li>',
+                							 ['label' => 'Sign Up', 'url' => 'index.php?r=site/signup'],
+                							 '<li class="divider"></li>',
+                							  ['label' => 'Users', 'url' => 'index.php?r=user/index'],
+                							// '<li class="divider"></li>',
+                                           //   ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'],
+                                            '<li class="divider"></li>',
+                							 ['label' => 'Admin Module', 'url' => 'index.php?r=admin'],
+                							  '<li class="divider"></li>',
+                							 //['label' => 'Audit Module', 'url' => 'index.php?r=audit'],
+                							    ],
+                               ];
+                               $menuItems []= ['label' => 'Data BackUp', 'url' => ['/purchase/purchase-order/backup']];
+                    }else{
+					$menuItems []= ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'];
+                    }
+
+			    $menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
+                     
+				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Sales')){
+				 $menuItems []= [
+				    'label' => 'Sales',
+					 'items' => [
+							 ['label' => 'Sales Home', 'url' => 'index.php?r=sales/salesorder'],
+							 '<li class="divider"></li>',
+							 ['label' => 'Online Sales Home', 'url' => 'index.php?r=sales/sales-order-online'],
+							 '<li class="divider"></li>',
+							 /* ['label' => 'Sales Delivery', 'url' => 'index.php?r=sales/online-sales-complete'],
+							 '<li class="divider"></li>', */
+							 //'<li class="dropdown-header">Dropdown Header</li>',
+							 ['label' => 'New Sales', 'url' => 'index.php?r=sales/salesorder/create'],
+							 '<li class="divider"></li>',
+							 ['label' => 'Return Sales', 'url' => 'index.php?r=sales/salesreturn/returnid'],
+							 '<li class="divider"></li>',
+							['label' => 'Sales Responsible Report', 'url' => ['/sales/salesorder/salesreport']],
+							'<li class="divider"></li>',
+							['label' => 'Sales Status Report', 'url' => ['/sales/sales-order-stats']],
+							     ],
+							
+               ];
+				}
+
+				 /*$menuItems []= [
+				    'label' => 'Reserve',
+					 'items' => [
+							 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
+							 '<li class="divider"></li>',
+							 //'<li class="dropdown-header">Dropdown Header</li>',
+							 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
+							     ],
+               ];*/
+
+               if($count_stock_dis<0)
+               {
+               	$menuItems[] = [
+				//'label' => 'Stock',
+				'label' => 'Stock' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 
+							 	 
+
+							 
+					 'items' => [
+					 ['label' => 'Stock view', 'url' => ['/stock/stock']],
+					 '<li class="divider"></li>',
+					 ['label' => 'Stock Receipt', 'url' => ['/stock/stock-receipt']],
+					 '<li class="divider"></li>',
+					 ['label' => 'Manual Receipt', 'url' => ['/stockManual/stock-receipt/create']],
+					 '<li class="divider"></li>',
+					 ['label' => 'Distribution', 'url' => ['/distribution/stock-distribution']],
+					 '<li class="divider"></li>',
+					 ['label' => 'Delivery', 'url' => ['/stockDelivery/stock-delivery']],
+					 '<li class="divider"></li>',
+					 ['label' => 'Stock Adjustment', 'url' => ['/stockadjust/stock-receipt']],
+					 '<li class="divider"></li>',					
+					 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
+					 '<li class="divider"></li>',
+					 //'<li class="dropdown-header">Dropdown Header</li>',
+					 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
+					 
+					 
+							     
+					
+
+					 ],
+			   ];
+               }
+               else
+               {
+               			$menuItems[] = [
+						//'label' => 'Stock',
+						'label' => 'Stock' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 
+							 	 
+
+							 
+							 'items' => [
+							 ['label' => 'Stock view', 'url' => ['/stock/stock']],
+							 '<li class="divider"></li>',
+							 ['label' => 'Stock Receipt', 'url' => ['/stock/stock-receipt']],
+							 '<li class="divider"></li>',
+							 ['label' => 'Manual Receipt', 'url' => ['/stockManual/stock-receipt/create']],
+							 '<li class="divider"></li>',
+							 ['label' => 'Distribution' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 'url' => ['/distribution/stock-distribution'], 
+							 	 
+
+							 ],
+					 				
+							 '<li class="divider"></li>',
+							 ['label' => 'Delivery', 'url' => ['/stockDelivery/stock-delivery']],
+							 '<li class="divider"></li>',
+							 ['label' => 'Stock Adjustment', 'url' => ['/stockadjust/stock-receipt']],
+							 
+							 '<li class="divider"></li>',					
+							 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
+							 '<li class="divider"></li>',
+							 //'<li class="dropdown-header">Dropdown Header</li>',
+							 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
+							
+							
+							'<li class="divider"></li>',
+					 //'<li class="dropdown-header">Dropdown Header</li>',
+							['label' => 'Stock Account', 
+							'url' => ['/stockDelivery/stock-delivery/stockaccount'],
+							'visible'=>Yii::$app->user->can('admin'),],
+							 ],
+					   ];
+
+               }
+				
+
+		        if(Yii::$app->user->can('admin') || Yii::$app->user->can('purchase')){
+				$menuItems[]=['label' => 'Purchase', 'url' => ['/purchase/purchase-order']
+			   ];
+				}
+
+				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Report')){
+									$menuItems[]= [
+									   'label' => 'Reports',
+										 'items' => [
+											 ['label' => 'Item List', 'url' => ['/reporting/default/itemlist']],
+
+											 '<li class="divider"></li>',
+											 ['label' => 'Item Discount', 'url' => ['/reporting/default/itemdiscount']],
+
+											  '<li class="divider"></li>',
+											 ['label' => 'Low Stock', 'url' => ['/reporting/default/lowstock']],
+
+											 '<li class="divider"></li>',
+											 ['label' => 'Purchase Report', 'url' => ['/reporting/default/purchaseitem']],
+
+											  '<li class="divider"></li>',
+											 ['label' => 'Reserved Sales', 'url' => ['/reporting/default/reservedsales']],
+
+											 '<li class="divider"></li>',
+											 ['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder']],
+
+											 '<li class="divider"></li>',
+											 ['label' => 'Sales Report Summary', 'url' => ['/reporting/default/sordersummery']],
+											 
+											 '<li class="divider"></li>',
+											 ['label' => 'Branch Sales Summary', 'url' => ['/reporting/default/branchsummerysales']],
+
+											 '<li class="divider"></li>',
+											 ['label' => 'Stock Delivery', 'url' => ['/reporting/default/stockdelivery']],
+
+												 '<li class="divider"></li>',
+											 ['label' => 'Stock Receipt', 'url' => ['/reporting/default/stockreceipt']],
+
+											  '<li class="divider"></li>',
+											 ['label' => 'Stock Report', 'url' => ['/reporting/default/stockreport']],
+
+											 '<li class="divider"></li>',
+											 ['label' => 'Tax Report', 'url' => ['/reporting/default/saletax']],
+											 
+											 
+										],
+								  ];
+				}
+
+				$menuItems[]=['label' => 'Expenditure', 'url' => ['/expenditure/expenditure']];
+				$menuItems[]=['label' => 'Recovery', 'url' => ['/recovery/recovery']];
+				
+				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Deposite')){
+				$menuItems[]=
+				[
+					//'label' => 'Transaction',
+					'label' => 'Transaction' .'  '. Html::tag('span' , $transection?$transection:'', ['class' => 'badge']),
+					'items' => [
+								 ['label' => 'Deposite'.'  '. Html::tag('span' , $count_deposite?$count_deposite:'', ['class' => 'badge']), 'url' => ['/deposit/deposit']],
+								 '<li class="divider"></li>',
+								 ['label' => 'Branch Cash Transfer'.'  '. Html::tag('span' , $count_cash_transfer?$count_cash_transfer:'', ['class' => 'badge']), 'url' => ['/deposit/branch-cash-transfer']],
+								 
+								 //'url' => ['/deposit/deposit']
+								 ],
+			   ];
+				}
+				
+			    $menuItems[] = [
+                    'label' => 'Logout (' . Yii::$app->user->identity->username . ')',
+                    'url' => ['/site/logout'],
+                    'linkOptions' => ['data-method' => 'post']
+               ];
+
+			     }
+
+            echo Nav::widget([
+                'options' => ['class' => 'navbar-nav navbar-right'],
+                'items' => $menuItems,
+                'encodeLabels' => false,
+            ]);
+            NavBar::end();
+        ?>
+
+        <div class="container">
+        <?= Breadcrumbs::widget([
+            'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
+        ]) ?>
+        <?= Alert::widget() ?>
+        <?= $content ?>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+        <p class="pull-left">&copy; LI Steel <?= date('Y') ?></p>
+        <p class="pull-right"> Powered By: <a href="http://globizs.com" target="_blank">Globizs Web Solutions Pvt.Ltd.</a> <? //= Yii::powered() ?></p>
+        </div>
+    </footer>
+
+    <?php $this->endBody() ?>
+</body>
+</html>
+<?php $this->endPage() ?>

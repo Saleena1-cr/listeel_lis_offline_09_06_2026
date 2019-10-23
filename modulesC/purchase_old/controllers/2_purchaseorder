@@ -1,0 +1,290 @@
+<?php
+
+namespace app\modules\purchase\controllers;
+
+use Yii;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+use yii\helpers\Json;
+use yii\helpers\ArrayHelper;
+
+use yii\web\Response;
+use yii\widgets\ActiveForm;
+
+use app\modules\purchase\models\PurchaseOrder;
+use app\modules\purchase\models\PurchaseOrderSearch;
+use app\modules\purchase\models\PurchaseOrderItem;
+use app\modules\purchase\models\Model;
+use app\modules\setup\models\Supplier;
+use app\modules\setup\models\Item;
+use app\modules\setup\models\Uom;
+use app\modules\setup\models\Itemuom;
+
+/**
+ * PurchaseOrderController implements the CRUD actions for PurchaseOrder model.
+ */
+class PurchaseOrderController extends Controller
+{
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::className(),
+                'actions' => [
+                    'delete' => ['post'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Lists all PurchaseOrder models.
+     * @return mixed
+     */
+    public function actionIndex()
+    {
+        $searchModel = new PurchaseOrderSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    /**
+     * Displays a single PurchaseOrder model.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionView($id)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+    /**
+     * Creates a new PurchaseOrder model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return mixed
+     */
+      public function actionCreate()
+    {
+        $model = new PurchaseOrder();
+		$modelsPurchaseOrderItem = [new PurchaseOrderItem];
+		
+
+     	// assingning value to the variable of purchase order
+		$model->purchase_order_status = "INS";
+		$model->purchase_order_date = date('Y-m-d H:m:s');
+		$model->purchase_order_updated_on = date('Y-m-d H:m:s');
+		$model->purchase_order_update_ops = "CRT";
+		$model->purchase_order_updated_by = "Guest";
+
+
+
+        if ($model->load(Yii::$app->request->post())) {
+	            $modelsPurchaseOrderItem = Model::createMultiple(PurchaseOrderItem::classname());
+	            Model::loadMultiple($modelsPurchaseOrderItem, Yii::$app->request->post());
+		
+		         // validate all models
+		        $valid = $model->validate();
+		        $valid = Model::validateMultiple($modelsPurchaseOrderItem) && $valid;
+	
+	            if ($valid) {
+	                $transaction = \Yii::$app->db->beginTransaction();
+	                try {
+	                    if ($flag = $model->save(false)) {
+	                        foreach ($modelsPurchaseOrderItem as $modelPurchaseOrderItem) {
+	                            $modelPurchaseOrderItem->purchase_order_id = $model->id;
+	                            if (! ($flag = $modelPurchaseOrderItem->save(false))) {
+	                                $transaction->rollBack();
+	                                break;
+	                            }
+	                        }
+	                      }
+	                    if ($flag) {
+	                        $transaction->commit();
+	                        return $this->redirect(['view', 'id' => $model->id]);
+	                    }
+		                } catch (Exception $e) {
+		                   // $transaction->rollBack();
+		                   echo "$e  is alredy exist";
+	                }
+	            }
+				else {
+	            return $this->render('create', [
+	                'model' => $model,
+	                'modelsPurchaseOrderItem' =>  $modelsPurchaseOrderItem            ]);
+	        }
+	            
+	        } else {
+	            return $this->render('create', [
+	                'model' => $model,
+	                'modelsPurchaseOrderItem' => (empty($modelsPurchaseOrderItem)) ? [new PurchaseOrderItem] : $modelsPurchaseOrderItem            ]);
+	        }
+    }
+
+
+    /**
+     * Updates an existing PurchaseOrder model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+
+       $modelsPurchaseOrderItem  = $model->purchaseOrderItems;
+	   
+	  // assingning value to the variable of purchase order
+		$model->purchase_order_update_ops = "UPD";
+		$model->purchase_order_status = "UPD";
+
+        if ($model->load(Yii::$app->request->post())) {
+
+            $oldIDs = ArrayHelper::map($modelsPurchaseOrderItem , 'id', 'id');
+            $modelsPurchaseOrderItem  = Model::createMultiple(PurchaseOrderItem ::classname(), $modelsPurchaseOrderItem );
+            Model::loadMultiple($modelsPurchaseOrderItem , Yii::$app->request->post());
+            $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelsPurchaseOrderItem , 'id', 'id')));
+
+           
+
+            // validate all models
+            $valid = $model->validate();
+            $valid = Model::validateMultiple($modelsPurchaseOrderItem ) && $valid;
+
+            if ($valid) {
+                $transaction = \Yii::$app->db->beginTransaction();
+                try {
+                    if ($flag = $model->save(false)) {
+                        if (! empty($deletedIDs)) {
+                            PurchaseOrderItem::deleteAll(['id' => $deletedIDs]);
+                        }
+                        foreach ($modelsPurchaseOrderItem  as $modelPurchaseOrderItem ) {
+                        $modelPurchaseOrderItem ->purchase_order_id = $model->id;
+                            if (! ($flag = $modelPurchaseOrderItem ->save(false))) {
+                                $transaction->rollBack();
+                                break;
+                            }
+                        }
+                    }
+                    if ($flag) {
+                        $transaction->commit();
+                        return $this->redirect(['view', 'id' => $model->id]);
+                    }
+                } catch (Exception $e) {
+                    $transaction->rollBack();
+                }
+            }else
+				{
+					 return $this->render('update', [
+                                         'model' => $model,
+                                        'modelsPurchaseOrderItem' =>  $modelsPurchaseOrderItem ]);
+				}
+        }
+
+        return $this->render('update', [
+            'model' => $model,
+            'modelsPurchaseOrderItem' => (empty($modelsPurchaseOrderItem )) ? [new PurchaseOrderItem ] : $modelsPurchaseOrderItem 
+        ]);
+    }
+
+    /**
+     * Deletes an existing PurchaseOrder model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionDelete($id)
+    {
+        $this->findModel($id)->delete();
+
+        return $this->redirect(['index']);
+    }
+
+    /**
+     * Finds the PurchaseOrder model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return PurchaseOrder the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = PurchaseOrder::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+	
+	//_________________________________________________________
+	
+	
+	public function actionGetitemdetail($item_id,$uom_id)
+    {
+    // function to find the Item details on select an item in sales order
+    if($uom_id==0 || $uom_id=="0")
+    	{
+	    $item = Item::findOne(['id'=>$item_id]);
+		$uom_id=$item->item_def_uom;
+    	$itemuom = Itemuom::findOne(['item_id'=>$item_id,'uom_id'=>$uom_id]);
+    	echo Json::encode($itemuom);
+    	}
+    else
+    	{
+    	$itemuom = Itemuom::findOne(['item_id'=>$item_id,'uom_id'=>$uom_id]);
+    	//$itemuom = Item::find(['id'=>$item_id,'uom_id'=>$item->item_def_uom])->joinWith('itemUoms');
+    	echo Json::encode($itemuom);
+    	}
+    }
+	
+   public function actionChangeuom($item_id,$uom_id)
+    {
+    // function to find the Item details on select an item in sales order
+    	$item = Item::findOne($item_id);
+    	echo Json::encode($item);
+    }
+
+    public function actionUomlist($id)
+    {
+    	/*$item = new Item;
+    	$item = Item::findOne($id);
+    	if(!$item->item_def_uom=="")
+    		{
+    		$d_uom = Uom::findOne($item->item_def_uom);
+    		echo '<option value="'.$d_uom->id.'">'.$d_uom->uom_code.'</option>';
+    		}*/
+    	
+    	$items = new Itemuom;   // varaible of itemuom
+		$countItem = new Itemuom;
+    	$countItem = Itemuom::find()->where(['item_id' => $id])->count();
+		$items = Itemuom::find()->where(['item_id' => $id])->all();
+    	if($countItem > 0)
+    		{
+    			foreach($items as $item )
+    					{
+    					    $d_uom = Uom::findOne($item->uom_id);
+							echo '<option value="'.$d_uom->id.'">'.$d_uom->uom_code.'</option>';
+                   		}
+			}
+		else 
+		{ 
+			                 $ITEM = new Item; // varaible of item	
+			                 $ITEM = Item::findOne($id);
+						     $d_uom = Uom::findOne($ITEM->item_def_uom);
+			    		      echo '<option value="'.$d_uom->id.'">'.$d_uom->uom_code.'</option>';
+					  
+		}
+    }
+	
+	public function actionItemlist($id)
+    {
+    
+	      $_SESSION['k']= $id;
+	}
+}
