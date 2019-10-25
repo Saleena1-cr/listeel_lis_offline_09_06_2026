@@ -96,7 +96,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'sales_order_remarks',
 			//['class' => 'yii\grid\ActionColumn'],
 			
-            [
+            /*[
 				'value'=>function($model) {
 					if($model->labour_lock=='0')
 						return Html::a('Labour', ['create-job', 'sales_order_no'=>$model->sales_order_no], ['data-confirm'=>'Create Job for this order?', 'class'=>'btn-xs btn btn-primary']);
@@ -104,7 +104,7 @@ $this->params['breadcrumbs'][] = $this->title;
 						return '<i class="glyphicon glyphicon-stop" title="Stock Distribution created"></i>';
 				},
 				'format' => 'raw'
-			],
+			],*/
             [
 	            'header' => 'Action',
 	            'headerOptions' => ['width' => '80'],

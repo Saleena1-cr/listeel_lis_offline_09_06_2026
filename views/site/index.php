@@ -2,7 +2,7 @@
 use yii\helpers\Html;
 use yii\helpers\ArrayHelper;
 use app\modules\stock\models\Stock;
-use app\modules\setup\models\ItemUom;
+use app\modules\setup\models\Itemuom;
 use app\modules\sales\models\Salesorder;
 use app\modules\stock\models\StockReceipt;
 
@@ -217,7 +217,7 @@ for($i = 1; $i <= 12; $i++)
     
     <?php
                  $stocks = Stock::find()->all();
-                 $items  = ItemUom::find()->all();
+                 $items  = Itemuom::find()->all();
                  $stockReceipt = StockReceipt::find()->all();
                  $sales_check = Salesorder::find()->all();
 
