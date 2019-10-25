@@ -72,7 +72,7 @@ class SalesOrderOnline extends \yii\db\ActiveRecord
     }
 	
 	public function getCustomer() {
-		return $this->hasOne(customer::className(), ['online_id' => 'client_id']);
+		return $this->hasOne(Customer::className(), ['online_id' => 'client_id']);
 	}
 	
 	public function getName() {

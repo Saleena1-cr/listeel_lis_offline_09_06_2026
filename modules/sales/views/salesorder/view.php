@@ -81,10 +81,28 @@ $this->params['breadcrumbs'][] = $this->title;
 						'method' => 'post',
 					],
 				]);
-				
-			
-        }
-		?>
+
+			Modal::begin(['id'=>'labour-modal']);
+			Modal::end();
+			if($model->labour_lock == '0') {		// labour not yet created (order was just submitted)
+				$this->registerJs('
+					$("#labour-modal").modal("show").find(".modal-body")
+					.load("index.php?r=sales/salesorder/labour&sales_order_no='.$model->sales_order_no.'");
+				');
+			} else if($model->labour_lock == '1') {	// stock dist labour created ?>
+				<div class="pull-right" title="Action taken by <?= $model->sdn_by ?>">
+					<span class="labourinfo"><small>Stock Distribution Labour Charge was created for this Sales Order.</small></span>
+				</div>
+			<?php } else if($model->labour_lock == '2') {	// normal labour created ?>
+				<div class="pull-right" title="Action taken by <?= $model->labour_by ?>">
+					<span class="labourinfo"><small>Labour was created for this Sales Order.</small></span>
+				</div>
+			<?php } else if($model->labour_lock == '3') {	// labour skipped ?>
+				<div class="pull-right" title="Action taken by <?= $model->labour_by ?>">
+					<span class="labourinfo"><small>Labour job was skipped for this Sales Order.</small></span>
+				</div>
+			<?php } ?>
+        <?php } ?>
 		 
 		<?php
 		if($model->sales_order_status!="CAN"){
@@ -343,6 +361,16 @@ if($model->sales_order_status!=='RSV')
 <?php
 }
 ?>
+
+<style type="text/css">
+.labourinfo {
+	border: thin solid #9fa6ff;
+	background-color: #e6e8ff;
+	padding: 2px 4px;
+	border-radius: 3px;
+}
+</style>
+
 <?php
 	$this->registerJs("
 		$(window).on('load', function() {

@@ -70,16 +70,20 @@ class SalesorderController extends Controller
             // print_r($itemArray);die;
             $flag = Yii::$app->db3->createCommand()->batchInsert('job_listing_items', ['job_listing_id', 'product_id', 'qty', 'created_by'], $itemArray)->execute();
             if($flag) {
+                $so = Salesorder::find()->where(['sales_order_no'=>$sales_order_no])->one();
+                $so->labour_lock = '2';
+                $so->labour_by = Yii::$app->user->identity->username;
+                $so->save(false);
                 $transaction->commit();
                 // Yii::$app->db->createCommand("UPDATE sales_order SET job_created='1' WHERE sales_order_no='".$sales_order_no."'")->execute();
-                Yii::$app->session->setFlash('success', 'Job successfully created!');
+                Yii::$app->session->setFlash('success', 'Labour Charge successfully created!');
             } else {
                 $transaction->rollback();
-                Yii::$app->session->setFlash('danger', 'Failed to create Job!. Please try again!');
+                Yii::$app->session->setFlash('danger', 'Failed to create Labour Charge!. Please try again!');
             }
         } else {
             $transaction->rollback();
-            Yii::$app->session->setFlash('danger', 'Failed to create Job!. Please try again!');
+            Yii::$app->session->setFlash('danger', 'Failed to create Labour Charge!. Please try again!');
         }
     }
     /**
@@ -97,9 +101,26 @@ class SalesorderController extends Controller
         ]);
     }
 
+    // labour create confirmation form
+    public function actionLabour($sales_order_no) {
+        return $this->renderAjax('labour', [
+            'sales_order_no' => $sales_order_no
+        ]);
+    }
+
     public function actionCreateJob($sales_order_no) {
         $this->createJob($sales_order_no);
 
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    // when labour charge is not needed
+    public function actionNolabour($sales_order_no) {
+        $so = Salesorder::find()->where(['sales_order_no'=>$sales_order_no])->one();
+        $so->labour_lock = '3';
+        $so->labour_by = Yii::$app->user->identity->username;
+        $so->save(false);
+        Yii::$app->session->setFlash('info', 'Labour Charge skipped for this sales order');
         return $this->redirect(Yii::$app->request->referrer);
     }
     
