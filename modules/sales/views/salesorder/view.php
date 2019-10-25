@@ -82,11 +82,11 @@ $this->params['breadcrumbs'][] = $this->title;
 					],
 				]);
 
-			Modal::begin(['id'=>'labour-modal']);
+			Modal::begin(['id'=>'labour-modal', 'clientOptions'=>['backdrop'=>'static', 'keyboard'=>false]]);
 			Modal::end();
 			if($model->labour_lock == '0') {		// labour not yet created (order was just submitted)
 				$this->registerJs('
-					$("#labour-modal").modal("show").find(".modal-body")
+					$("#labour-modal").modal("show").find(".modal-content")
 					.load("index.php?r=sales/salesorder/labour&sales_order_no='.$model->sales_order_no.'");
 				');
 			} else if($model->labour_lock == '1') {	// stock dist labour created ?>
