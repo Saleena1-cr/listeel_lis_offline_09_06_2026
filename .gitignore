@@ -36,9 +36,13 @@ phpunit.xml
 
 # ignore generated files
 /index.php
+_backup/*
 assets/
 vagrant/*
 vendor/*
+api/finger.php
+api/*
+.bowerrc
 *.log
 *.txt
 *.jpg
@@ -46,6 +50,7 @@ vendor/*
 *.png
 *.zip
 *.sh
+*.sql
 uploads/*
 /config/*
 phpmyadmin/*
