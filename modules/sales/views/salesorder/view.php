@@ -89,19 +89,9 @@ $this->params['breadcrumbs'][] = $this->title;
 					$("#labour-modal").modal("show").find(".modal-content")
 					.load("index.php?r=sales/salesorder/labour&sales_order_no='.$model->sales_order_no.'");
 				');
-			} else if($model->labour_lock == '1') {	// stock dist labour created ?>
-				<div class="pull-right" title="Action taken by <?= $model->sdn_by ?>">
-					<span class="labourinfo"><small>Stock Distribution Labour Charge was created for this Sales Order.</small></span>
-				</div>
-			<?php } else if($model->labour_lock == '2') {	// normal labour created ?>
-				<div class="pull-right" title="Action taken by <?= $model->labour_by ?>">
-					<span class="labourinfo"><small>Labour was created for this Sales Order.</small></span>
-				</div>
-			<?php } else if($model->labour_lock == '3') {	// labour skipped ?>
-				<div class="pull-right" title="Action taken by <?= $model->labour_by ?>">
-					<span class="labourinfo"><small>Labour job was skipped for this Sales Order.</small></span>
-				</div>
-			<?php } ?>
+			}
+			?>
+
         <?php } ?>
 		 
 		<?php
@@ -208,6 +198,21 @@ $this->params['breadcrumbs'][] = $this->title;
 			}
 			
 		?>
+
+		<?php if($model->labour_lock == '1') {	// stock dist labour created ?>
+			<div class="pull-right" title="Action taken by <?= $model->sdn_by ?>">
+				<span class="labourinfo"><small>Stock Distribution Labour Charge was created for this Sales Order.</small></span>
+			</div>
+		<?php } else if($model->labour_lock == '2') {	// normal labour created ?>
+			<div class="pull-right" title="Action taken by <?= $model->labour_by ?>">
+				<span class="labourinfo"><small>Labour was created for this Sales Order.</small></span>
+			</div>
+		<?php } else if($model->labour_lock == '3') {	// labour skipped ?>
+			<div class="pull-right" title="Action taken by <?= $model->labour_by ?>">
+				<span class="labourinfo"><small>Labour job was skipped for this Sales Order.</small></span>
+			</div>
+		<?php } ?>
+
 		<?= Html::a('Go Back', ['index'], ['class' => 'btn btn-success']);?>
     </p>
 <!--
