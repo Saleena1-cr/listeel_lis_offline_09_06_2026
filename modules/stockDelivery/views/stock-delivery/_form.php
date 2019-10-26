@@ -212,8 +212,9 @@ use yii\widgets\Pjax;
                                                         var j=id.split('-');
                                                         var c=j[1];
                                                         var stock = $('#delivereditem-'+c+'-stock_qty').val();
-                                                        if($(this).val() > parseFloat(stock))
-                                                        {                                                       alert('Insufficient stock!!');
+                                                        if($(this).val() > parseFloat(stock) && $(this).val()!='0')
+                                                        {
+                                                            alert('Insufficient stock!!');
                                                             return $(this).val('');
                                                         }
 
