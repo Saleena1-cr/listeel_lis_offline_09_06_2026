@@ -43,8 +43,8 @@ class Customer extends \yii\db\ActiveRecord
             [['customer_updated_on'], 'safe'],
             [['customer_no', 'customer_updated_by'], 'string', 'max' => 10],
             [['customer_active_status'], 'string', 'max' => 1],
-            [['customer_name', 'customer_phone'], 'string', 'max' => 45],
-            [['customer_address', 'customer_remarks'], 'string', 'max' => 100],
+            [['customer_phone'], 'string', 'max' => 45],
+            [['customer_name', 'customer_address', 'customer_remarks'], 'string', 'max' => 255],
             [['customer_update_ops'], 'string', 'max' => 3]
         ];
     }
