@@ -254,8 +254,11 @@ use app\models\User;
 											discount = $("#salesorder-sales_order_discount_amt").val();
 											if(discount=="")
 												discount=0;
+											reward_point_discount = $("#salesorder-reward_point_discount").val();
+										    if(reward_point_discount=="")
+										        reward_point_discount=0;
 											total = parseInt(transport)+total;
-											total = total - parseInt(discount);
+											total = total - parseInt(discount) - parseInt(reward_point_discount);
 											$("#salesorder-sales_order_net_total").attr("value",total);
 											payment_amount = $("#salespayment-sales_payment_amt").val();
 											if(payment_amount=="")
@@ -481,6 +484,15 @@ use app\models\User;
 
     <div class="row col-sm-7" style="float:right">
         <div class="col-sm-3" style="float:right">
+            <?= $form->field($salesorder, 'reward_point_discount')->label(false) ?>
+        </div>
+        <div class="col-sm-3" style="float:right">
+            <label class="control-label">Reward Point Discount</label>
+        </div>
+    </div>
+
+    <div class="row col-sm-7" style="float:right">
+        <div class="col-sm-3" style="float:right">
             <?= $form->field($salesorder, 'sales_order_net_total')->textInput(['maxlength' => true, 'readonly'=>true,])->label(false) ?>
         </div>
         <div class="col-sm-3" style="float:right">
@@ -672,8 +684,11 @@ function calculate_total(){
     discount = $('#salesorder-sales_order_discount_amt').val();
     if(discount=="")
         discount=0;
+    reward_point_discount = $('#salesorder-reward_point_discount').val();
+    if(reward_point_discount=="")
+        reward_point_discount=0;
     total = parseInt(transport)+total;
-    total = total - parseInt(discount);
+    total = total - parseInt(discount) - parseInt(reward_point_discount);
     $('#salesorder-sales_order_net_total').attr('value',total);
 
 

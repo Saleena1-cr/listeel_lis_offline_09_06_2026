@@ -23,7 +23,7 @@ use Yii;
  * @property StockLedger[] $stockLedgers
  * @property StockReceipt[] $stockReceipts
  */
-class Financialyear extends \yii\db\ActiveRecord
+class FinancialYear extends \yii\db\ActiveRecord
 {
     /**
      * @inheritdoc

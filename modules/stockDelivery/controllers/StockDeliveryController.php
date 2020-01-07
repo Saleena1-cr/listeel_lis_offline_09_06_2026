@@ -28,12 +28,12 @@ use app\modules\setup\models\FinancialYear;
 use app\modules\setup\models\Item;
 use app\modules\setup\models\Truck;
 use app\modules\setup\models\Uom;
-use app\modules\setup\models\ItemUom;
+use app\modules\setup\models\Itemuom;
 use app\modules\distribution\models\Warehouse;
 use app\modules\purchase\models\Entries;
 use app\modules\purchase\models\Entryitems;
 use app\modules\purchase\models\Entrytypes;
-use app\modules\Distribution\models\Branch;
+use app\modules\distribution\models\Branch;
 
 use app\modules\setup\models\Ledgers;
 use app\models\UserBranch;
@@ -580,6 +580,22 @@ class StockDeliveryController extends Controller
 									}
 								}
 								
+							}
+
+							// point calculation
+							if ( $modelSalesOrder->online == 'Y' ) {
+								$salesOnline = SalesOrderOnline::find()->where(['sales_order_no' => $modelSalesOrder->sales_order_no])->one();
+								if ( $salesOnline ) {
+									// calculate point from salesItem total and insert into reward points here
+									// transport charge has been excluded from point calculation
+									$total_amt = $modelSalesOrder->sales_order_net_total - $modelSalesOrder->sales_order_transport_charge;
+									$point = $total_amt * 0.01;
+									$start_date = date('Y-m-d');
+									$expire_date = date('Y-m-d', strtotime($start_date.'+15days'));
+									Yii::$app->db2->createCommand('INSERT INTO reward_point(client_id, sales_order_id, point, start_date, expire_date) VALUES ('.$salesOnline->client_id.', '.$salesOnline->id.', '.$point.', "'.$start_date.'", "'.$expire_date.'")')->execute();
+
+									// may send SMS here
+								}
 							}
 							
 							////////////

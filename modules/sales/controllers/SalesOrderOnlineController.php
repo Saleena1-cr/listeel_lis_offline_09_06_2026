@@ -115,6 +115,7 @@ class SalesOrderOnlineController extends Controller
 		$salesItemCount = SalesItemOnline::find()->where(['sales_order_id' => $id])->count();
 		
 		$salesorder = new Salesorder();
+		$salesorder->reward_point_discount = $model->reward_point_discount;
         //$salesorder->status = $status;
         $salesitem = [new SalesItemOnlineTemp];
 		$salesitem = SalesItemOnlineTemp::find()->where(['sales_order_id' => $id])->all();
@@ -920,6 +921,7 @@ class SalesOrderOnlineController extends Controller
 					$salesorder->refer_by = $row["reffer_by"];
 					$salesorder->new_order = 'Y';
 					$salesorder->coupon_code = $row["coupon_code"];
+					$salesorder->reward_point_discount = $row["reward_point_discount"];
 					$flag = $salesorder->save(false);
 					if ( $flag ) 
 					{

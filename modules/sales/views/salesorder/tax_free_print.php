@@ -209,6 +209,12 @@ function print_bills() {
 				<th style="text-align:right" colspan="2">Discount =</th>
 				<th><?php echo $model->sales_order_discount_amt;?></th>
 			</tr>
+			<?php if($model->reward_point_discount > 0) { ?>
+				<tr>
+					<th style="text-align:right" colspan="2">Reward Point Discount =</th>
+					<th><?php echo $model->reward_point_discount;?></th>
+				</tr>
+			<?php } ?>
 			<tr>
 				<th style="text-align:right" colspan="2">Net Total =</th>
 				<th><?php echo $net_total = $model->sales_order_net_total;?></th>
@@ -313,6 +319,12 @@ function print_bills() {
 				<th style="text-align:right" colspan="2">Discount =</th>
 				<th><?php echo $model->sales_order_discount_amt;?></th>
 			</tr>
+			<?php if($model->reward_point_discount > 0) { ?>
+				<tr>
+					<th style="text-align:right" colspan="2">Reward Point Discount =</th>
+					<th><?php echo $model->reward_point_discount;?></th>
+				</tr>
+			<?php } ?>
 			<tr>
 				<th style="text-align:right" colspan="2">Net Total =</th>
 				<th><div id='net'><?php echo $net_total = $model->sales_order_net_total;?></div></th>

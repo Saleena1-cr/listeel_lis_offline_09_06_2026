@@ -1346,6 +1346,7 @@ class SalesorderController extends Controller
                 }
             // end for sales-item tax
             }
+            $total_discount_price_with_tax = $total_discount_price_with_tax - $salesorder->reward_point_discount;
             //print_r($total_tax);
             //die();
             $transaction = \Yii::$app->db->beginTransaction();
@@ -1726,6 +1727,11 @@ class SalesorderController extends Controller
             if($flag){
                 $deliveryCancel = $this->deliveryCancel($salesorder->id);
                 Yii::$app->getSession()->setFlash('success','Also Canceled the Delivey on Date: '.$deliveryCancel);
+
+                // reward point restore for online sales
+                if($salesorder->online == 'Y')
+                    $this->reward_point_restore($salesorder->sales_order_no);
+
                 $transaction->commit();
                 return $this->redirect(['index']);
                // return $this->render('view',['id'=>$id, 'model'=>$salesorder]);
@@ -2495,4 +2501,11 @@ class SalesorderController extends Controller
         }
     }
     // Updated Sushil stop
+
+    // restore reward point for online order upon order cancellation
+    public function reward_point_restore($sales_order_no) {
+        $online_sales_id = SalesOrderOnline::find()->asArray()->select('id')->where(['sales_order_no'=>$sales_order_no])->one();
+        if($online_sales_id)
+            Yii::$app->db2->createCommand("UPDATE reward_point SET status='0' WHERE redeemed_sales_order_id=".$online_sales_id['id'])->execute();
+    }
 }

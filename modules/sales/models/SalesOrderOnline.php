@@ -46,6 +46,7 @@ class SalesOrderOnline extends \yii\db\ActiveRecord
             [['status'], 'string', 'max' => 45],
 			[['new_order'], 'string', 'max' => 1],
 			[['refer_by','coupon_code'],'safe'],
+            [['reward_point_discount'], 'number', 'min'=>0]
         ];
     }
 

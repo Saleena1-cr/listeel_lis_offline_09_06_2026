@@ -5,7 +5,7 @@ namespace app\modules\stockDelivery\models;
 use Yii;
 
 
-use app\modules\Distribution\models\Branch;
+use app\modules\distribution\models\Branch;
 use app\modules\setup\models\Status;
 use app\modules\setup\models\Driver;
 //use app\modules\sales\models\Salesorder;

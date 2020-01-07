@@ -396,7 +396,13 @@ $this->params['breadcrumbs'][] = $this->title;
 											{
 											transport = 0;
 										}
-									net_total = net_total + transport - discount;
+									reward_point_discount = $("#salesorder-reward_point_discount").val();
+									reward_point_discount=parseInt(reward_point_discount);
+									if(isNaN(reward_point_discount))
+											{
+											reward_point_discount = 0;
+										}
+									net_total = net_total + transport - discount - reward_point_discount;
 									//alert(net_total);
 									$("#salesorder-sales_order_net_total").val(net_total);
 									
@@ -458,6 +464,16 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
         <div class="col-sm-6">
             <?= $form->field($salesorder, 'sales_order_discount_amt')->textInput(['maxlength' => true])->label(false) ?>
+        </div>
+        
+    </div>
+
+    <div class="">
+		<div class="col-sm-6">
+            <label class="control-label">Reward Point Discount</label>
+        </div>
+        <div class="col-sm-6">
+            <?= $form->field($salesorder, 'reward_point_discount')->label(false) ?>
         </div>
         
     </div>
@@ -649,7 +665,13 @@ $this->params['breadcrumbs'][] = $this->title;
 					{
 					transport = 0;
 				}
-			net_total = net_total + transport - discount;
+			reward_point_discount = $('#salesorder-reward_point_discount').val();
+			reward_point_discount=parseInt(reward_point_discount);
+			if(isNaN(reward_point_discount))
+					{
+					reward_point_discount = 0;
+				}
+			net_total = net_total + transport - discount - reward_point_discount;
 			//alert(net_total);
 			$('#salesorder-sales_order_net_total').val(net_total);
 			
@@ -674,9 +696,10 @@ $this->params['breadcrumbs'][] = $this->title;
 			$('#salesorder-sales_order_discount_amt').keyup(function(){
 				total_cal();
 			});
-			
-			
 
+			$('#salesorder-reward_point_discount').keyup(function(){
+				total_cal();
+			});
 			
 			$('#salespayment-sales_payment_amt').keyup(function(){
 				net_amt = $('#salesorder-sales_order_net_total').val();

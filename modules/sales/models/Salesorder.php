@@ -73,6 +73,7 @@ class Salesorder extends \yii\db\ActiveRecord
             [['sales_order_updated_by'], 'string', 'max' => 10],
             [['sales_order_remarks', 'customer_name'], 'string', 'max' => 100],
 			[['month','branch_n','month1','refer_by','start_date','end_date', 'labour_lock', 'sdn_by'],'safe'],
+            [['reward_point_discount'], 'number', 'min'=>0]
         ];
     }
 
@@ -147,7 +148,7 @@ class Salesorder extends \yii\db\ActiveRecord
 
     public function getSalesItems()
     {
-        return $this->hasMany(SalesItem::className(), ['sales_order_id' => 'id']);
+        return $this->hasMany(Salesitem::className(), ['sales_order_id' => 'id']);
     }
 
     /**
@@ -155,7 +156,7 @@ class Salesorder extends \yii\db\ActiveRecord
      */
     public function getSalesOrderInvoices()
     {
-        return $this->hasOne(SalesOrderInvoice::className(), ['sales_order_id' => 'id']);
+        return $this->hasOne(Salesorderinvoice::className(), ['sales_order_id' => 'id']);
     }
 
     /**

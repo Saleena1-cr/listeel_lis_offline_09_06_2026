@@ -6,7 +6,7 @@ use Yii;
 
 
 use app\modules\setup\models\Item;
-use app\modules\Distribution\models\Warehouse;
+use app\modules\distribution\models\Warehouse;
 use app\modules\setup\models\Uom;
 
 

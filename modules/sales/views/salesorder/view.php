@@ -256,6 +256,7 @@ $this->params['breadcrumbs'][] = $this->title;
 		<th>Show Tax</th>
 		<th>Transport Charge</th>
 		<th>Discount Amt</th>
+		<th>Reward Point Discount</th>
 		<th>Net Total</th>
 		<th>Net Balance</th>
 		<th>Update By</th>
@@ -269,6 +270,7 @@ $this->params['breadcrumbs'][] = $this->title;
 		<td><?php if($model->sales_order_show_tax=="Y" || $model->sales_order_show_tax=="y") echo "Yes"; else echo "No";?></td>
 		<td><?php echo $model->sales_order_transport_charge;?></td>
 		<td><?php echo $model->sales_order_discount_amt;?></td>
+		<td><?php echo $model->reward_point_discount;?></td>
 		<td><?php echo $model->sales_order_net_total;?></td>
 		<td><?php if($model->sales_order_status=='RSV') echo $model->sales_order_net_total; else  echo $model->netBalance;?></td>
 		<td><?php echo $model->sales_order_updated_by;?></td>
