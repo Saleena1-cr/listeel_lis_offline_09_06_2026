@@ -589,7 +589,7 @@ class StockDeliveryController extends Controller
 									// calculate point from salesItem total and insert into reward points here
 									// transport charge has been excluded from point calculation
 									$total_amt = $modelSalesOrder->sales_order_net_total - $modelSalesOrder->sales_order_transport_charge;
-									$point = $total_amt * 0.01;
+									$point = floor($total_amt * 0.01);
 									$start_date = date('Y-m-d');
 									$expire_date = date('Y-m-d', strtotime($start_date.'+15days'));
 									Yii::$app->db2->createCommand('INSERT INTO reward_point(client_id, sales_order_id, point, start_date, expire_date) VALUES ('.$salesOnline->client_id.', '.$salesOnline->id.', '.$point.', "'.$start_date.'", "'.$expire_date.'")')->execute();
