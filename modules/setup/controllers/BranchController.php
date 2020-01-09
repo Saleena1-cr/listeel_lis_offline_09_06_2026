@@ -9,6 +9,7 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use app\modules\setup\models\RewardPointSetting;
 
 /**
  * BranchController implements the CRUD actions for Branch model.
@@ -40,6 +41,17 @@ class BranchController extends Controller
            ];
 		    return $behaviors;
 
+    }
+
+
+    public function actionRewardSetup() {
+        $model = RewardPointSetting::findOne(1);
+
+        if($model->load(Yii::$app->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Updated successfully!');
+        }
+
+        return $this->render('reward-setup');
     }
 
 	/*
