@@ -588,7 +588,7 @@ class StockDeliveryController extends Controller
 								if ( $salesOnline ) {
 									// calculate point from salesItem total and insert into reward points here
 									// transport charge has been excluded from point calculation
-									$rew_setting = Yii::$app->db->createCommand("SELECT percentage/100, validity FROM reward_point_settings")->queryOne();
+									$rew_setting = Yii::$app->db->createCommand("SELECT percentage/100 AS percentage, validity FROM reward_point_settings")->queryOne();
 
 									$total_amt = $modelSalesOrder->sales_order_net_total - $modelSalesOrder->sales_order_transport_charge;
 									$point = floor($total_amt * $rew_setting['percentage']);
