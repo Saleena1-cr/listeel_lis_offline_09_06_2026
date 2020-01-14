@@ -1100,6 +1100,22 @@ class SalesorderController extends Controller
                         $item->id = $counter_item->value;
                         $item->sales_order_id = $salesorder->id;
                         $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
+                        if(!$default) {
+                            if(!$item->sales_item_uom) {
+                                $itemdetail=Item::findOne($item->item_id);
+                                $item->sales_item_uom = $itemdetail->item_def_uom;
+                                $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
+                                if(!$default) {
+                                    Yii::$app->session->setFlash('warning', 'Unable to fetch UOM for item: <b>'.$itemdetail->item_code.'</b>');
+                                    return $this->redirect(['create']);
+                                }
+                            } else {
+                                $itemdetail=Item::findOne($item->item_id);
+                                Yii::$app->session->setFlash('warning', 'Unable to fetch item: <b>'.$itemdetail->item_code.'</b>. Please try again.');
+                                return $this->redirect(['create']);
+                            }
+                        }
+
                         //$price=$this->get_salesprice_tax($item->item_id,$item->sales_item_uom);
                         $itemdetail=Item::findOne($item->item_id);
 

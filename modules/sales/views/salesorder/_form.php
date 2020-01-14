@@ -221,10 +221,15 @@ use app\models\User;
 											$("#salesitem-"+c+"-sub_total").attr("placeholder",sub_total);
 											calculate_total();
 										});
+
+										$("#save-btn").prop("disabled", true);
+										$("#save-btn").text("Loading...");
 										$.post("index.php?r=sales/salesorder/uomlist&id="+$(this).val(), function(data) {
 											var j=id.split("-");
 											var c=j[1];
 											$("select#salesitem-"+c+"-sales_item_uom").html(data);
+											$("#save-btn").prop("disabled", false);
+											$("#save-btn").text("Save");
 										});
 
 										function calculate_total()
@@ -593,7 +598,7 @@ if(isset($salesorder->id))
 			'placement' => PopoverX::ALIGN_RIGHT_BOTTOM,
 			'content' => $content,
 			'footer' => Html::submitButton($salesorder->isNewRecord ? 'Create' : 'Submit', ['class' => $salesorder->isNewRecord ? 'btn btn-success' : 'btn btn-primary']),
-			'toggleButton' => ['label'=>'  Save  ', 'class'=>'btn btn-info'],
+			'toggleButton' => ['label'=>'  Save  ', 'class'=>'btn btn-info', 'id'=>'save-btn', 'disabled'=>true],
     ]);
     ?>
         </div>
