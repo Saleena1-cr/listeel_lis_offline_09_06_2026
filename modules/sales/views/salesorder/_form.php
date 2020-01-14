@@ -598,7 +598,7 @@ if(isset($salesorder->id))
 			'placement' => PopoverX::ALIGN_RIGHT_BOTTOM,
 			'content' => $content,
 			'footer' => Html::submitButton($salesorder->isNewRecord ? 'Create' : 'Submit', ['class' => $salesorder->isNewRecord ? 'btn btn-success' : 'btn btn-primary']),
-			'toggleButton' => ['label'=>'  Save  ', 'class'=>'btn btn-info', 'id'=>'save-btn', 'disabled'=>true],
+			'toggleButton' => ['label'=>'  Save  ', 'class'=>'btn btn-info', 'id'=>'save-btn'],
     ]);
     ?>
         </div>
