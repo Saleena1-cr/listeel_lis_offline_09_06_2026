@@ -29,6 +29,8 @@ $count_cash_transfer=count($cash_transfer);
 
 $transection = $count_deposite+$count_cash_transfer;
 
+$exp_request_count = Yii::$app->db3->createCommand("SELECT COUNT(expense_request_id) AS c FROM expense_request WHERE record_status='1'")->queryOne();
+$exp_request_count = $exp_request_count['c'];
 
 ?>
 <?php $this->beginPage() ?>
@@ -265,7 +267,12 @@ $transection = $count_deposite+$count_cash_transfer;
 								  ];
 				}
 
-				$menuItems[]=['label' => 'Expenditure', 'url' => ['/expenditure/expenditure']];
+				$menuItems[]=['label' => 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'items' => [
+						['label' => 'Expenditures', 'url' => ['/expenditure/expenditure']],
+						'<li class="divider"></li>',
+						['label' => 'Pending Expenditure (Labour Charge) '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/labour-charge-requests']]
+					]
+				];
 				$menuItems[]=['label' => 'Recovery', 'url' => ['/recovery/recovery']];
 				
 				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Deposite')){
@@ -274,7 +281,7 @@ $transection = $count_deposite+$count_cash_transfer;
 					//'label' => 'Transaction',
 					'label' => 'Transaction' .'  '. Html::tag('span' , $transection?$transection:'', ['class' => 'badge']),
 					'items' => [
-								 ['label' => 'Deposite'.'  '. Html::tag('span' , $count_deposite?$count_deposite:'', ['class' => 'badge']), 'url' => ['/deposit/deposit']],
+								 ['label' => 'Deposit'.'  '. Html::tag('span' , $count_deposite?$count_deposite:'', ['class' => 'badge']), 'url' => ['/deposit/deposit']],
 								 '<li class="divider"></li>',
 								 ['label' => 'Branch Cash Transfer'.'  '. Html::tag('span' , $count_cash_transfer?$count_cash_transfer:'', ['class' => 'badge']), 'url' => ['/deposit/branch-cash-transfer']],
 								 

@@ -29,6 +29,7 @@ class ExpenditureController extends Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'delete' => ['post'],
+                    'reject' => ['post'],
                 ],
             ],
         ];
@@ -62,12 +63,8 @@ class ExpenditureController extends Controller
         ]);
     }
 
-    /**
-     * Creates a new Expenditure model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return mixed
-     */
-    public function actionCreate()
+    // $id is the id of expense_request from labour_charge database. When called from labour charge pending expenditures page, $id will be sent
+    public function actionCreate($id=0)
     {
         $model = new Expenditure();
         $modelEntries = new Entries();
@@ -77,6 +74,23 @@ class ExpenditureController extends Controller
         $model->status = "NEW";
         $model->updated_by = Yii::$app->user->identity->username;
         $model->updated_on = date('Y-m-d H:m:s');
+
+        // if request if labour charge expenditure request
+        if($id) {
+            if(Expenditure::find()->where(['labour_charge_expense_request_id'=>$id])->exists()) {
+                Yii::$app->session->setFlash('danger', 'Labour Charge Expense already created!');
+                return $this->redirect(['index']);
+            }
+            $lc_expense_request = Yii::$app->db3->createCommand("SELECT * FROM expense_request WHERE expense_request_id=".$id)->queryOne();
+            if(!$lc_expense_request) {
+                Yii::$app->session->setFlash('danger', 'Labour Charge Expense Request not found!');
+                return $this->redirect(['index']);
+            }
+            $model->branch_id = $lc_expense_request['branch_id'];
+            $model->d_ledger_id = '113';
+            $model->amount = $lc_expense_request['total_amount'];
+            $model->labour_charge_expense_request_id = $id;
+        }
 
         if ($model->load(Yii::$app->request->post()))
         {
@@ -178,6 +192,14 @@ class ExpenditureController extends Controller
                         }
 
                         if($flag){
+                            // if create request is labour charge expenditure request
+                            if($id) {
+                                Yii::$app->db3->createCommand("
+                                    UPDATE expense_request SET record_status='2' WHERE expense_request_id=".$id.";
+                                    UPDATE expenses_paid SET record_status='2' WHERE expense_request_id=".$id
+                                )->execute();
+                            }
+                            Yii::$app->session->setFlash('success', 'Expenditure successfully created!');
 							//echo "transaction commit success"; echo "<br/>";
                             $transaction->commit();
                             return $this->redirect(['view', 'id' => $model->id]);
@@ -213,6 +235,7 @@ class ExpenditureController extends Controller
 			echo "model load fail"; echo "<br/>";
             return $this->render('create', [
                 'model' => $model,
+                'id' => $id
             ]);
         }
     }
@@ -244,7 +267,7 @@ class ExpenditureController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $this->findModel($id)->re();
 
         return $this->redirect(['index']);
     }
@@ -336,7 +359,15 @@ class ExpenditureController extends Controller
                         }
 
                         if($flag){
+                            // if labour charge expenditure (from request)
+                            if($model->labour_charge_expense_request_id && $model->labour_charge_expense_request_id!=0) {
+                                Yii::$app->db3->createCommand("
+                                    UPDATE expense_request SET record_status='0' WHERE expense_request_id=".$model->labour_charge_expense_request_id.";
+                                    UPDATE expenses_paid SET record_status='0' WHERE expense_request_id=".$model->labour_charge_expense_request_id
+                                )->execute();
+                            }
                             $transaction->commit();
+                            Yii::$app->session->setFlash('success', 'Successfully cancelled!');
                             return $this->redirect(['index']);
                         }
 
@@ -356,5 +387,26 @@ class ExpenditureController extends Controller
         return $this->render('print', [
             'model' => $this->findModel($id),
         ]);
+    }
+
+    // list of pending labour charge expenditure requests
+    public function actionLabourChargeRequests() {
+        $exp_requests = Yii::$app->db3->createCommand("SELECT * FROM expense_request WHERE record_status='1'")->queryAll();
+
+        return $this->render('labour-charge-requests', [
+            'exp_requests' => $exp_requests
+        ]);
+    }
+
+    // where $id is the expense_request_id from labour_charge database
+    public function actionReject($id) {
+        Yii::$app->db3->createCommand("
+            UPDATE expense_request SET record_status='0' WHERE expense_request_id=".$id.";
+            UPDATE expenses_paid SET record_status='0' WHERE expense_request_id=".$id
+        )->execute();
+
+        Yii::$app->session->setFlash('success', 'Expenditure request rejected!');
+
+        return $this->redirect(Yii::$app->request->referrer);
     }
 }

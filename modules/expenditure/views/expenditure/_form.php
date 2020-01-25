@@ -19,7 +19,7 @@ use app\modules\distribution\models\Branch;
 
 <div class="expenditure-form">
 
-    <?php $form = ActiveForm::begin(); ?>
+    <?php $form = ActiveForm::begin(['id'=>'expenditure-form']); ?>
 	<?php echo $form->errorSummary($model, NULL, NULL, array("class" => "standard-error-summary")); ?>
     <div class = "row">
         <div class = "col-sm-2">
@@ -55,17 +55,13 @@ use app\modules\distribution\models\Branch;
        
             <?php
 				$group = Groups::findOne(['code' => "Acc"]);
-				echo $form->field($model, 'c_ledger_id')->widget(Select2::classname(), [
-                                        'data' => ArrayHelper:: map(Ledgers::find()->where(['in', 'code', ['Cash', 'Bank']])->all(),'id','name'),
-                                        'language' => 'en',
-                                        'options' => ['placeholder' => 'enter Credit Ledger',
-                                                    ],
-                                        'pluginOptions' => [
-                                            'allowClear' => true
-                                        ],
-                                    ]);?>
+				echo $form->field($model, 'c_ledger_id')->radioList(ArrayHelper::map(Ledgers::find()->where(['in', 'code', ['Cash', 'Bank']])->all(),'id','name'));?>
         
             <?php
+            if($id) {
+                echo '<label>Debit Ledger:</label><div><b class="text-primary">LABOUR CHARGE</b></div>';
+                echo '<div class="hidden">';
+            }
 			$group = Groups::findOne(['code' => "DailyEx"]);
 			echo $form->field($model, 'd_ledger_id')->widget(Select2::classname(), [
                                         'data' => ArrayHelper:: map(Ledgers::find()->where(['in', 'group_id', (new Query())->select('id')->from('groups')->where(['parent_id' => $group->id])])->all(),'id','name'),
@@ -75,7 +71,11 @@ use app\modules\distribution\models\Branch;
                                         'pluginOptions' => [
                                             'allowClear' => true
                                         ],
-                                    ]);?>
+                                    ]);
+            if($id) {
+                echo '</div>';
+            }
+            ?>
         </div>
         <div class = "col-sm-4">
             <?= $form->field($model, 'remark')->textarea(['rows' => 6]) ?>
@@ -88,9 +88,18 @@ use app\modules\distribution\models\Branch;
     
 
     <div class="form-group">
-        <?= Html::submitButton($model->isNewRecord ? 'Create' : 'Update', ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
+        <?= Html::submitButton($model->isNewRecord ? 'Create' : 'Update', ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary', 'id'=>'submit-btn']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
 
 </div>
+
+<?php
+$this->registerJs(<<<JS
+$("#expenditure-form").on("beforeSubmit", function() {
+    $("#submit-btn").prop("disabled", true);
+    $("#submit-btn").text("Saving...");
+});
+JS
+);

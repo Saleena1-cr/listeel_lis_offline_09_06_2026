@@ -1,0 +1,1 @@
+ALTER TABLE `expenditure` ADD `labour_charge_expense_request_id` INT NULL DEFAULT NULL COMMENT 'id of expense_request in labour_charge database' AFTER `updated_on`; 
