@@ -164,7 +164,7 @@ class SalesOrderOnlineController extends Controller
 				//sales_item_discount_price_with_tax
 			}
 		}
-		
+
         $salesorderinvoice = new Salesorderinvoice();
         $salespayment = new Salespayment();
         $counter_order = new Counter();
@@ -1053,6 +1053,7 @@ class SalesOrderOnlineController extends Controller
 	}
 	
 	public function actionCheckOnline() {
+		return "Boom";
 		$con = mysqli_connect("globizsdemo.com","gdemo_marappuser","Marketing@54321","gdemo_marketing_app");
 		// Check connection
 		if (mysqli_connect_errno())

@@ -329,7 +329,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
 						<div class="col-sm-1">
-							<?= $form->field($item, "[{$i}]sales_item_discount_price_with_tax")->textInput(['maxlength' => true, 'class' => 'form-control','placeholder'=>'Discount Price',
+							<?= $form->field($item, "[{$i}]sales_item_discount_price_with_tax")->textInput(['maxlength' => true, 'class' => 'form-control autokeyup','placeholder'=>'Discount Price',
 							'onkeyup' => '
 								var j=id.split("-");
 								var c=j[1];
@@ -587,6 +587,7 @@ $this->params['breadcrumbs'][] = $this->title;
 	} */
 	
 	$this->registerJs("
+		setTimeout(function() { $('.autokeyup').keyup(); }, 500);
 		$('#online-sales-form').on('beforeSubmit', function() {
 			$('#submitbtn').prop('disabled', true);
 			$('#submitbtn').text('Saving...');
