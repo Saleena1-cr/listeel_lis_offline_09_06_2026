@@ -587,7 +587,6 @@ $this->params['breadcrumbs'][] = $this->title;
 	} */
 	
 	$this->registerJs("
-		setTimeout(function() { $('.autokeyup').keyup(); }, 500);
 		$('#online-sales-form').on('beforeSubmit', function() {
 			$('#submitbtn').prop('disabled', true);
 			$('#submitbtn').text('Saving...');
@@ -611,18 +610,8 @@ $this->params['breadcrumbs'][] = $this->title;
 			}
 		});
 		
-		$.ajax({
-			url: 'index.php?r=sales/sales-order-online/check-online', function(data) {
-				if ( data ) {
-					alert(boom);
-				}
-			}
-		});
-		
 		$(window).on('load', function() {
-			
 			total_cal();
-			
 		});
 		
 		function total_cal()
@@ -639,7 +628,7 @@ $this->params['breadcrumbs'][] = $this->title;
 			while ( foo == true ) {
 				qty =  $('#salesitemonlinetemp-'+i+'-sales_item_qty').val();
 				price =  $('#salesitemonlinetemp-'+i+'-sales_item_discount_price_with_tax').val();
-				var sub_total = parseInt(qty) * parseInt(price);
+				var sub_total = parseFloat(qty) * parseFloat(price);
 				$('#salesitemonlinetemp-'+i+'-sub_total').val(sub_total);
 				//alert(sub_total);
 				
@@ -709,19 +698,6 @@ $this->params['breadcrumbs'][] = $this->title;
 				
 				$('#salesorder-sales_order_due').val(due_amt);
 				$('#due').val(due_amt);
-				
 			});
-			
-		
-		/* $.ajax({
-			url: 'globizsdemo.com',
-			success: function(data) {
-				alert('Connection.');
-			},
-			error: function(data) {
-				alert('No Connection.');
-			}
-		}); */
-		
 	");
 ?>
