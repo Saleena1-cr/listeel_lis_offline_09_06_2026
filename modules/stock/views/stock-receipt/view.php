@@ -3,28 +3,42 @@
 
 use yii\helpers\Html;
 use yii\grid\GridView;
-
 use app\modules\stock\models\StockReceiptSearch;
 use app\modules\stock\models\StockReceiptViewSearch;
 use app\modules\stock\models\ReceivedItemSearch;
-/* @var $this yii\web\View */
-/* @var $searchModel app\modules\stock\models\StockReceiptSearch */
-/* @var $dataProvider yii\data\ActiveDataProvider */
+use yii\bootstrap\Modal;
 
 $this->title = 'Stock Receipts';
 $this->params['breadcrumbs'][] = $this->title;
+
+Modal::begin(['id'=>'labour-modal', 'clientOptions'=>['backdrop'=>'static', 'keyboard'=>false]]);
+Modal::end();
+if($modelsStockReceipt->labour_lock == '0') {        // labour not yet created (order was just submitted)
+    $this->registerJs('
+        $("#labour-modal").modal("show").find(".modal-content")
+        .load("index.php?r=stock/stock-receipt/labour&id='.$modelsStockReceipt->id.'");
+    ');
+}
 ?>
 <div class="stock-receipt-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+
+    <?php if($modelsStockReceipt->labour_lock == '1') {   // normal labour created ?>
+        <div class="pull-right" title="Action taken by <?= $modelsStockReceipt->labour_by ?>">
+            <span class="labourinfo"><small>Labour was created for this Stock Receipt.</small></span>
+        </div>
+    <?php } else if($modelsStockReceipt->labour_lock == '2') {   // labour skipped ?>
+        <div class="pull-right" title="Action taken by <?= $modelsStockReceipt->labour_by ?>">
+            <span class="labourinfo"><small>Labour job was skipped for this Stock Receipt.</small></span>
+        </div>
+    <?php } // else null. For old data ?>
 
     <p><?= Html::a(' Go Back ', ['back'], ['class' => 'btn btn-success']) ?></p>
 
    <?php
         $searchModel_item = new StockReceiptViewSearch(['id'=>$modelsStockReceipt->id]);
         $dataProvider = $searchModel_item->search(Yii::$app->request->queryParams);
-
     ?>
 
     <?= GridView::widget([
@@ -128,4 +142,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
 </div>
 
+<style type="text/css">
+.labourinfo {
+    border: thin solid #9fa6ff;
+    background-color: #e6e8ff;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+</style>
 

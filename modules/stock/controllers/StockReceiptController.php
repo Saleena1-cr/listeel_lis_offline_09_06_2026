@@ -195,6 +195,64 @@ class StockReceiptController extends Controller
         ]);
     }
 
+    // to create Job Listing for the Labour Charge application
+    public function createJob($id) {
+        $so = StockReceipt::find()->where(['id'=>$id])->one();
+        $items = ReceivedItem::find()->asArray()->where(['stock_receipt_id'=>$so->id])->andWhere(['>', 'def_item_qty', 0])->all();
+
+        $transaction = Yii::$app->db3->beginTransaction();
+
+        $username = Yii::$app->user->identity->username;
+        $jobListing = Yii::$app->db3->createCommand("INSERT INTO job_listing(sales_order_no, created_by) VALUE('".$so->stock_receipt_no."', '".$username."')")->execute();
+
+        if($jobListing) {
+            // order by desc added in case labour job is created twice, then the items will be added under the latest job created
+            $jobListing = Yii::$app->db3->createCommand("SELECT job_listing_id FROM job_listing where sales_order_no='".$so->stock_receipt_no."' AND record_status='1' ORDER BY job_listing_id DESC")->queryOne();
+            $jobListingId = $jobListing['job_listing_id'];
+            $itemArray = [];
+            foreach ($items as $item) {
+                $itemArray[] = [$jobListingId, $item['item_id'], $item['def_item_qty'], $username];
+            }
+            // print_r($itemArray);die;
+            $flag = Yii::$app->db3->createCommand()->batchInsert('job_listing_items', ['job_listing_id', 'product_id', 'qty', 'created_by'], $itemArray)->execute();
+            if($flag) {
+                $so->labour_lock = '1';
+                $so->labour_by = $username;
+                $so->save(false);
+                $transaction->commit();
+                // Yii::$app->db->createCommand("UPDATE sales_order SET job_created='1' WHERE sales_order_no='".$sales_order_no."'")->execute();
+                Yii::$app->session->setFlash('success', 'Labour Charge successfully created!');
+            } else {
+                $transaction->rollback();
+                Yii::$app->session->setFlash('danger', 'Failed to create Labour Charge!. Please try again!');
+            }
+        } else {
+            $transaction->rollback();
+            Yii::$app->session->setFlash('danger', 'Failed to create Labour Charge!. Please try again!');
+        }
+    }
+
+    // labour create confirmation form
+    public function actionLabour($id) {
+        return $this->renderAjax('labour', [
+            'id' => $id
+        ]);
+    }
+
+    public function actionCreateJob($id) {
+        $this->createJob($id);
+
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    public function actionNolabour($id) {
+        $so = StockReceipt::find()->where(['id'=>$id])->one();
+        $so->labour_lock = '2';
+        $so->labour_by = Yii::$app->user->identity->username;
+        $so->save(false);
+        Yii::$app->session->setFlash('info', 'Labour Charge skipped for this Stock Receipt');
+        return $this->redirect(Yii::$app->request->referrer);
+    }
 
     /**
      * Displays a single PurchaseOrder model.

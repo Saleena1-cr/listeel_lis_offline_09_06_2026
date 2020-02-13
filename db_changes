@@ -1,1 +1,5 @@
-ALTER TABLE `expenditure` ADD `labour_charge_expense_request_id` INT NULL DEFAULT NULL COMMENT 'id of expense_request in labour_charge database' AFTER `updated_on`; 
+ALTER TABLE `stock_receipt` ADD `labour_lock` CHAR(1) NULL DEFAULT NULL COMMENT 'null-old data; 0-to create, 1-created, 2-not needed' AFTER `stock_receipt_remarks`;
+ALTER TABLE `stock_receipt` ADD `labour_by` VARCHAR(255) NULL DEFAULT NULL AFTER `labour_lock`;
+
+create permission: stock/stock-receipt/labour, stock/stock-receipt/nolabour, stock/stock-receipt/create-job
+add these permissions to role: stock receipt
