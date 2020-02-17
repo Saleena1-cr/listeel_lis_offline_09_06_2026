@@ -17,9 +17,8 @@ use app\modules\sales\models\Customer;
 use app\modules\sales\models\Salespayment;
 use app\modules\sales\models\Paymentoption;
 use app\models\User;
-/* @var $this yii\web\View */
-/* @var $salesorder app\modules\sales\models\Salesorder */
-/* @var $form yii\widgets\ActiveForm */
+
+$canEditDiscount = Yii::$app->user->can('Can Edit Discount');
 ?>
 
 <div class="salesorder-form">
@@ -264,6 +263,9 @@ use app\models\User;
 										        reward_point_discount=0;
 											total = parseInt(transport)+total;
 											total = total - parseInt(discount) - parseInt(reward_point_discount);
+											// rounding off at 10s place
+										    var remainder = total % 10;
+										    total = total - remainder;
 											$("#salesorder-sales_order_net_total").attr("value",total);
 											payment_amount = $("#salespayment-sales_payment_amt").val();
 											if(payment_amount=="")
@@ -363,6 +365,13 @@ use app\models\User;
 														discount=0;
 													total = parseInt(transport)+total;
 													total = total - parseInt(discount);
+													var reward_point_discount = $("#salesorder-reward_point_discount").val();
+												    if(reward_point_discount=="")
+												        reward_point_discount=0;
+												    total = total - parseInt(reward_point_discount);
+													// rounding off at 10s place
+												    var remainder = total % 10;
+												    total = total - remainder;
 													$("#salesorder-sales_order_net_total").attr("value",total);
 													payment_amount = $("#salespayment-sales_payment_amt").val();
 													if(payment_amount=="")
@@ -430,7 +439,7 @@ use app\models\User;
 
 
 						<div class="col-sm-1">
-							<?= $form->field($item, "[{$i}]sales_item_discount_price_with_tax")->textInput(['maxlength' => true, 'class' => 'form-control','placeholder'=>'Discount Price',])->label(false) ?>
+							<?= $form->field($item, "[{$i}]sales_item_discount_price_with_tax")->textInput(['maxlength' => true, 'class' => 'form-control','placeholder'=>'Discount Price', 'readonly'=>($canEditDiscount?false:true)])->label(false) ?>
 						</div>
 						<div class="col-sm-2">
 							<?= $form->field($item, "[{$i}]sub_total")->textInput(['maxlength' => true, 'class' => 'form-control','placeholder'=>'Sub-Total','readonly'=>true])->label(false) ?>
@@ -480,7 +489,7 @@ use app\models\User;
 
     <div class="row col-sm-7" style="float:right">
         <div class="col-sm-3" style="float:right">
-            <?= $form->field($salesorder, 'sales_order_discount_amt')->textInput(['maxlength' => true])->label(false) ?>
+        	<?= $form->field($salesorder, 'sales_order_discount_amt')->textInput(['maxlength' => true, 'readonly'=>($canEditDiscount?false:true)])->label(false) ?>
         </div>
         <div class="col-sm-3" style="float:right">
             <label class="control-label">Discount Amount</label>
@@ -489,7 +498,7 @@ use app\models\User;
 
     <div class="row col-sm-7" style="float:right">
         <div class="col-sm-3" style="float:right">
-            <?= $form->field($salesorder, 'reward_point_discount')->label(false) ?>
+        	<?= $form->field($salesorder, 'reward_point_discount')->textInput(['readonly'=>($canEditDiscount?false:true)])->label(false) ?>
         </div>
         <div class="col-sm-3" style="float:right">
             <label class="control-label">Reward Point Discount</label>
@@ -694,6 +703,9 @@ function calculate_total(){
         reward_point_discount=0;
     total = parseInt(transport)+total;
     total = total - parseInt(discount) - parseInt(reward_point_discount);
+    // rounding off at 10s place
+    var remainder = total % 10;
+    total = total - remainder;
     $('#salesorder-sales_order_net_total').attr('value',total);
 
 

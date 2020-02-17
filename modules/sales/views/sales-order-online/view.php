@@ -15,12 +15,13 @@ use wbraganca\dynamicform\DynamicFormWidget;
 use app\modules\sales\models\Paymentoption;
 use kartik\popover\PopoverX;
 use app\modules\setup\models\OnlineStatus;
-/* @var $this yii\web\View */
-/* @var $model app\modules\sales\models\SalesOrderOnline */
 
 $this->title = $model->id;
 $this->params['breadcrumbs'][] = ['label' => 'Sales Order Onlines', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$canEditDiscount = Yii::$app->user->can('Can Edit Discount');
+
 ?>
 <div class="sales-order-online-view">
 
@@ -326,10 +327,8 @@ $this->params['breadcrumbs'][] = $this->title;
 							<?= $form->field($item, "[{$i}]sales_item_price_with_tax")->textInput(['maxlength' => true, 'class' => 'form-control','placeholder'=>'Unit Price', 'readonly' => true])->label(false) ?>
 							
 						</div>
-
-
 						<div class="col-sm-1">
-							<?= $form->field($item, "[{$i}]sales_item_discount_price_with_tax")->textInput(['maxlength' => true, 'class' => 'form-control autokeyup','placeholder'=>'Discount Price',
+							<?= $form->field($item, "[{$i}]sales_item_discount_price_with_tax")->textInput(['maxlength' => true, 'class' => 'form-control autokeyup','placeholder'=>'Discount Price', 'readonly'=>($canEditDiscount ? false : true),
 							'onkeyup' => '
 								var j=id.split("-");
 								var c=j[1];
@@ -349,18 +348,11 @@ $this->params['breadcrumbs'][] = $this->title;
 								{
 									alert("there is no stock for this item");
 									//$("#salesitemonlinetemp-"+c+"-sales_item_qty").val("");
-								} 
-								
-
-								
-								
-								
-								
+								}
 								total_cal();
 								
 								function total_cal()
 									{
-										
 										var i = 0;
 										var foo = true;
 										var total = 0;
@@ -414,11 +406,7 @@ $this->params['breadcrumbs'][] = $this->title;
 									
 									temp = $("#salesorder-sales_order_net_total").val();
 									temp = parseInt(temp);	
-										
-										
 									}
-								
-								
 							'
 							])->label(false) ?>
 						</div>
@@ -463,9 +451,8 @@ $this->params['breadcrumbs'][] = $this->title;
             <label class="control-label">Discount Amount</label>
         </div>
         <div class="col-sm-6">
-            <?= $form->field($salesorder, 'sales_order_discount_amt')->textInput(['maxlength' => true])->label(false) ?>
+            <?= $form->field($salesorder, 'sales_order_discount_amt')->textInput(['maxlength' => true, 'readonly'=>($canEditDiscount?false:true)])->label(false) ?>
         </div>
-        
     </div>
 
     <div class="">

@@ -2,21 +2,23 @@
 error_reporting(0);
 use yii\helpers\Html;
 use yii\grid\GridView;
-use yii\widgets\LinkPager;   
-/* @var $this yii\web\View */
-/* @var $searchModel app\models\StockreceiptSearch */
-/* @var $dataProvider yii\data\ActiveDataProvider */
+use yii\widgets\LinkPager;
+use yii\helpers\ArrayHelper;
+use kartik\select2\Select2;
 
 $this->title = 'Sales Order Detailed Reports';
 $this->params['breadcrumbs'][] = $this->title;
 
 $request = Yii::$app->request; 
 
- $host=$request->hostInfo;
- $root=$request->scriptUrl; 
-//echo $url=$request->queryString;
-//echo $url=$request->url;
-//$absoluteUrl=$host.$url;
+$host=$request->hostInfo;
+$root=$request->scriptUrl;
+
+$customer_list = ArrayHelper::map(Yii::$app->db->createCommand("SELECT DISTINCT customer_name FROM daily_sales_report_detail")->queryAll(), 'customer_name', 'customer_name');
+$cust_name = isset($_GET['cust_name']) ? $_GET['cust_name'] : null;
+
+$user_list = ArrayHelper::map(Yii::$app->db->createCommand("SELECT username FROM user")->queryAll(), 'username', 'username');
+$updated_by = isset($_GET['updated_by']) ? $_GET['updated_by'] : null;
 ?>
 <script type="text/javascript">
 
@@ -24,7 +26,9 @@ $request = Yii::$app->request;
   {	  	 
      var itemid= document.getElementById('itemlist').value;	
      var bid= document.getElementById('branch').value;	 	 
-     window.location.href="<?php echo $host.$root;?>?r=reporting/default/salesorder&action=fix&range="+v+"&itemid="+itemid+"&branch="+bid;
+     var cust_name= document.getElementById('cust_name').value;
+     var updated_by= document.getElementById('updated_by').value;
+     window.location.href="<?php echo $host.$root;?>?r=reporting/default/salesorder&action=fix&range="+v+"&itemid="+itemid+"&branch="+bid+"&cust_name="+cust_name+"&updated_by="+updated_by;
   }
 
   function getdata()
@@ -32,11 +36,13 @@ $request = Yii::$app->request;
     var action=document.querySelector('input[name="range"]:checked').value;	 
      if(action=="fix")
 	  {
-		var v= document.getElementById('fix').value;	 	  
+		var v= document.getElementById('fix').value;
 		  
-	   var itemid= document.getElementById('itemlist').value;	
-       var bid= document.getElementById('branch').value;	 	 
-       window.location.href="<?php echo $host.$root;?>?r=reporting/default/salesorder&action=fix&range="+v+"&itemid="+itemid+"&branch="+bid;
+	   var itemid= document.getElementById('itemlist').value
+       var bid= document.getElementById('branch').value;
+       var cust_name= document.getElementById('cust_name').value;
+       var updated_by= document.getElementById('updated_by').value;
+       window.location.href="<?php echo $host.$root;?>?r=reporting/default/salesorder&action=fix&range="+v+"&itemid="+itemid+"&branch="+bid+"&cust_name="+cust_name+"&updated_by="+updated_by;
 	  }
 	 if(action=="custom")
 	  {
@@ -49,10 +55,13 @@ $request = Yii::$app->request;
 		 var startd= document.getElementById('startDate').value;
 		 var startm= document.getElementById('startMonth').value;
 		 var starty= document.getElementById('startYear').value;
+
+		 var cust_name= document.getElementById('cust_name').value;
+		 var updated_by= document.getElementById('updated_by').value;
 		 
 		 var end=endy+"-"+endm+"-"+endd;
 		 var start=starty+"-"+startm+"-"+startd;
-		 window.location.href="<?php echo $host.$root;?>?r=reporting/default/salesorder&action=custom&startdate="+start+"&enddate="+end+"&itemid="+itemid+"&branch="+bid; 
+		 window.location.href="<?php echo $host.$root;?>?r=reporting/default/salesorder&action=custom&startdate="+start+"&enddate="+end+"&itemid="+itemid+"&branch="+bid+"&cust_name="+cust_name+"&updated_by="+updated_by; 
 	  }
   }  
  </script>
@@ -85,8 +94,16 @@ $request = Yii::$app->request;
  <?php }?>
  </select>
  </div>
- 
- 
+ <div class="col-sm-2">Customer Name</div>
+	 <div class="col-sm-3">
+	 	<?= Select2::widget([
+		    'name' => 'cust_name',
+		    'value' => $cust_name,
+		    'data' => $customer_list,
+		    'options' => ['id'=>'cust_name', 'placeholder' => 'Filter By Customer'],
+		    'pluginOptions' => ['allowClear'=>true]
+		]); ?>
+	</div>
  </div> 
 
 <div class="row">  
@@ -108,6 +125,18 @@ $request = Yii::$app->request;
  <option value="cy" <?php if($_REQUEST['range']=="cy"){?> selected <?php }?>>This Year</option>
  </select>
  </div>
+ <div class="col-sm-2">
+ 	Updated By
+ </div>
+ <div class="col-sm-3">
+ 	<?= Select2::widget([
+	    'name' => 'updated_by',
+	    'value' => $updated_by,
+	    'data' => $user_list,
+	    'options' => ['id'=>'updated_by', 'placeholder' => 'Filter Updated By'],
+	    'pluginOptions' => ['allowClear'=>true]
+	]); ?>
+ </div>
  
 
  </div>
@@ -122,9 +151,9 @@ $request = Yii::$app->request;
 </div>  
 
 <?php 
- $curMonth=date('F');
- $curDate=date('d');
- $curYear=date('Y');
+ $curMonth=isset($_GET['startdate']) ? date('F', strtotime($_GET['startdate'])) : date('F');
+ $curDate= isset($_GET['startdate']) ? date('d', strtotime($_GET['startdate'])) : date('d');
+ $curYear=isset($_GET['startdate']) ? date('Y', strtotime($_GET['startdate'])) : date('Y');
  $month=array("01"=>"January","02"=>"February","03"=>"March","04"=>"April","05"=>"May","06"=>"June","07"=>"July","08"=>"August","09"=>"September","10"=>"October","11"=>"November","12"=>"December");?>
  
  <div class="row"> 
@@ -149,6 +178,11 @@ $request = Yii::$app->request;
   <?php }?>
   </select>
 </div>
+<?php
+$curMonth=isset($_GET['enddate']) ? date('F', strtotime($_GET['enddate'])) : date('F');
+$curDate= isset($_GET['enddate']) ? date('d', strtotime($_GET['enddate'])) : date('d');
+$curYear=isset($_GET['enddate']) ? date('Y', strtotime($_GET['enddate'])) : date('Y');
+?>
 <div class="col-sm-1" style="text-align:center">To</div>
 <div class="col-sm-1"> 
   <select id="endDate" name="endDate" class="form-control">
@@ -192,7 +226,7 @@ $request = Yii::$app->request;
 		{
 			$stdate=$_GET['startdate']; 
             $endate=$_GET['enddate'];
-			$params="&startdate=".$stdate."&enddate=".$endate."&action=".$_GET['action']."&range=".$_GET['range']."&itemid=".$_GET['itemid']."&branch=".$_GET['branch'];
+			$params="&startdate=".$stdate."&enddate=".$endate."&action=".$_GET['action']."&range=".$_GET['range']."&itemid=".$_GET['itemid']."&branch=".$_GET['branch']."&cust_name=".$_GET['cust_name']."&updated_by=".$_GET['updated_by'];
 		}else{ $params=""; }
      
 	    /* if(isset($_GET['action']) && isset($_GET['range']))
@@ -209,7 +243,7 @@ $request = Yii::$app->request;
 " width="25px;"/> Excel</a></div>
 	</div> 
 	
-<table class="table table-striped table-bordered"><thead>
+<table id="report-table" class="table table-striped table-bordered"><thead>
 <tr>
 <th><a data-sort="stock_receipt_id" href="#">CHALLAN</a></th>
 <th><a data-sort="financial_year" href="#">DATE</a></th>
@@ -237,15 +271,15 @@ $request = Yii::$app->request;
          $odate=date('d-M,Y',$date);	  
 	   
 			 ?>	 
-			 <tr data-key="1"><td ><?php if($old_so != $data['sales_order_no']){ echo $data['sales_order_no'];} ?></td>
-			 <td ><?php if($old_date!=$odate) echo $odate=date('d-M,Y',$date);?></td>
+			 <tr data-key="1"><td ><?php if($old_so != $data['sales_order_no']){ echo $data['sales_order_no'];} else echo'<div class="hidden">'.$old_so.'</div>'; // to enable datatable sorting} ?></td>
+			 <td ><?php if($old_date!=$odate) echo $odate=date('d-M,Y',$date); else echo'<div class="hidden">'.$old_date.'</div>'; // to enable datatable sorting};?></td>
 			 <td><?php echo $data['customer_name'];?></td>	
 			 <td><?php echo $data['item_desc'];?></td>
 			 <td><?php echo $data['sales_item_qty'];?></td>	 
 			 <td><?php echo $data['sales_item_discount_price_with_tax'];?></td>	 	
 			 <td><?php echo $total_payment=$data['sales_item_qty']*$data['sales_item_discount_price_with_tax'];?></td>	
-			 <td><?php if($old_branch!=$data['branch_name']) echo $data['branch_name']; ?></td>
-			 </tr>	 	
+			 <td><?php if($old_branch!=$data['branch_name']) echo $data['branch_name']; else echo'<div class="hidden">'.$old_branch.'</div>'; // to enable datatable sorting}; ?></td>
+			 </tr>
 			 <?php 	$old_branch = $data['branch_name']; 
 					$old_so = $data['sales_order_no']; 
 					$old_date = $odate; 
@@ -335,7 +369,7 @@ $request = Yii::$app->request;
  		<td><b>BANK ADVANCE AMOUNT</b></td><td><?php echo number_format(($advance),2); ?></td>
  	</tr-->
     <tr> 
-   		<td rowspan="2"><b><a href="<?php echo $host.$root."?r=reporting/default/recovery&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']; ?>" target="_blank" title="Click here for detail">TOTAL RECOVERY AMOUNT</a></b></td><td rowspan="2"><?php echo number_format($total_recovery,2); ?></td>
+   		<td rowspan="2"><b><a href="<?php echo $host.$root."?r=reporting/default/recovery&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']."&cust_name=".$_GET['cust_name']."&updated_by=".$_GET['updated_by']; ?>" target="_blank" title="Click here for detail">TOTAL RECOVERY AMOUNT</a></b></td><td rowspan="2"><?php echo number_format($total_recovery,2); ?></td>
    		<td><b>CASH RECOVERY AMOUNT</b></td><td><?php echo number_format($total_cash_recovery,2); ?></td>
     </tr>
 
@@ -346,7 +380,7 @@ $request = Yii::$app->request;
 	</tr>
 
     <tr>
-   		<td ><b><a href="<?php echo $host.$root."?r=reporting/default/expenditure&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']; ?>" target="_blank" title="Click here for detail">EXPENDITURE AMOUNT</a></b></td><td><?php echo number_format($total_expenditure,2); ?></td>
+   		<td ><b><a href="<?php echo $host.$root."?r=reporting/default/expenditure&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']."&cust_name=".$_GET['cust_name']."&updated_by=".$_GET['updated_by']; ?>" target="_blank" title="Click here for detail">EXPENDITURE AMOUNT</a></b></td><td><?php echo number_format($total_expenditure,2); ?></td>
          
     </tr>
     <tr>
@@ -373,3 +407,12 @@ $request = Yii::$app->request;
    
 </table>
 </div>
+
+<?php
+$this->registerJs(<<<JS
+$("#report-table").DataTable({
+	"paging": false,
+	"order": []
+});
+JS
+);

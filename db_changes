@@ -1,5 +1,36 @@
+For Stock Receipt to Labour:
 ALTER TABLE `stock_receipt` ADD `labour_lock` CHAR(1) NULL DEFAULT NULL COMMENT 'null-old data; 0-to create, 1-created, 2-not needed' AFTER `stock_receipt_remarks`;
 ALTER TABLE `stock_receipt` ADD `labour_by` VARCHAR(255) NULL DEFAULT NULL AFTER `labour_lock`;
 
 create permission: stock/stock-receipt/labour, stock/stock-receipt/nolabour, stock/stock-receipt/create-job
 add these permissions to role: stock receipt
+
+-------------------
+
+For Discount Editable:
+New Role: 'Can Edit Discount'
+
+-------------------
+
+For Sales Closing:
+CREATE TABLE `sales_closing` (
+  `id` int(11) NOT NULL,
+  `closed_by` varchar(255) NOT NULL,
+  `closing_date` datetime NOT NULL,
+  `remark` varchar(255) NOT NULL,
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '0-pending; 1-closed; 2-escalated to accounts;',
+  `accepted_by` varchar(255) DEFAULT NULL,
+  `accounts_approved_by` varchar(255) DEFAULT NULL,
+  `created_by` varchar(255) NOT NULL,
+  `created_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `record_status` char(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+ALTER TABLE `sales_closing`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `closed_by` (`closed_by`),
+  ADD KEY `closing_date` (`closing_date`),
+  ADD KEY `status` (`status`);
+ALTER TABLE `sales_closing`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+

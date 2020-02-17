@@ -283,7 +283,7 @@ class DefaultController extends Controller
 		$total = count($rows); 
 				
 		$pagination = new Pagination([
-		'defaultPageSize' => 10,
+		'defaultPageSize' => 20,
 		'totalCount' => $query->count(),
 		]);
 		$reports = $query->orderBy('stock_delivery_updated_on asc')
@@ -672,12 +672,19 @@ class DefaultController extends Controller
 		->FROM('`branch`')
 		->orderby('branch_name asc')
 		->all();     
-		
-		
-
 
 	    if(isset($_GET['action']))
 		{
+			$cust_name = isset($_GET['cust_name']) ? $_GET['cust_name'] : null;
+			$updated_by = isset($_GET['updated_by']) ? $_GET['updated_by'] : null;
+
+			if($updated_by && strlen($updated_by)>0) {
+				$sales_order_ids = \yii\helpers\ArrayHelper::map(Yii::$app->db->createCommand("SELECT id FROM sales_order WHERE sales_order_updated_by='".$updated_by."'")->queryAll(), 'id', 'id');
+				if(!$sales_order_ids)		// to disable showing all records when above query is null
+					$sales_order_ids = '-1';
+			} else {
+				$sales_order_ids = null;
+			}
 			 if($_GET['action']=="fix")
 			 {
 				$range=$_GET['range']; 
@@ -773,7 +780,7 @@ class DefaultController extends Controller
 				case "all":$trsfer_where="";
 				break;				
 			      }
-			
+
             $total_query = new \yii\db\Query();
 			$total_report=$total_query->select('*')
             ->from('daily_sales_report_detail')			
@@ -781,6 +788,8 @@ class DefaultController extends Controller
             //->andwhere($iwhere)			
 			->andwhere($bwhere)
 			->andwhere('`sales_order_status` <> "CAN"')
+			->andFilterWhere(['customer_name'=>$cust_name])
+			->andFilterWhere(['sales_order_id'=>$sales_order_ids])
 			->all();			
 				  
 			$query = new \yii\db\Query(); // Query to get detail Sales
@@ -789,12 +798,16 @@ class DefaultController extends Controller
 			->where($where)            
            // ->andwhere($iwhere)			
 			->andwhere($bwhere)
+			->andFilterWhere(['customer_name'=>$cust_name])
+			->andFilterWhere(['sales_order_id'=>$sales_order_ids])
 			->andwhere('`sales_order_status` <> "CAN"');		
 
             $sum_query = new \yii\db\Query(); // Query to get total Sales
 			$total_sale=$sum_query->select('SUM(sales_item_qty*sales_item_discount_price_with_tax) as total_sale')
-            ->from('daily_sales_report_detail')			
+            ->from('daily_sales_report_detail')
 			->where($where)            
+            ->andFilterWhere(['customer_name'=>$cust_name])
+            ->andFilterWhere(['sales_order_id'=>$sales_order_ids])
            // ->andwhere($iwhere)			
 			->andwhere($bwhere)
 			->andwhere('`sales_order_status` <> "CAN"')		
@@ -893,6 +906,8 @@ class DefaultController extends Controller
                 ->from('daily_sales_report_detail')
 				->where(['between', '`sales_item_updated_on`',$stdate.' 00:00:00',$endate.' 23:59:59'])
 				->andwhere('`sales_order_status` <> "CAN"')
+				->andFilterWhere(['customer_name'=>$cust_name])
+				->andFilterWhere(['sales_order_id'=>$sales_order_ids])
 				//->andwhere($iwhere)			
 				->andwhere($bwhere)
 				->all();
@@ -902,6 +917,8 @@ class DefaultController extends Controller
                 ->from('daily_sales_report_detail')
 				->where(['between', '`sales_item_updated_on`',$stdate.' 00:00:00',$endate.' 23:59:59'])
 				->andwhere('`sales_order_status` <> "CAN"')
+				->andFilterWhere(['customer_name'=>$cust_name])
+				->andFilterWhere(['sales_order_id'=>$sales_order_ids])
 				//->andwhere($iwhere)			
 				->andwhere($bwhere);
 
@@ -909,6 +926,8 @@ class DefaultController extends Controller
 			 $total_sale=$sum_query->select('SUM(sales_item_qty*sales_item_discount_price_with_tax) as total_sale')
             ->from('daily_sales_report_detail')			
 			->where(['between', '`sales_item_updated_on`',$stdate.' 00:00:00',$endate.' 23:59:59'])       
+			->andFilterWhere(['customer_name'=>$cust_name])
+			->andFilterWhere(['sales_order_id'=>$sales_order_ids])
             //->andwhere($iwhere)			
 			->andwhere($bwhere)
 			->andwhere('`sales_order_status` <> "CAN"')		

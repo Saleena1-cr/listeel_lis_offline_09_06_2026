@@ -65,6 +65,7 @@ class SiteController extends Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'logout' => ['post'],
+                    'login-as' => ['post'],
                 ],
             ],
         ];
@@ -299,7 +300,24 @@ class SiteController extends Controller
         return $this->render('login', [
             'model' => $model,
         ]);
-    } 
+    }
+
+    public function actionLoginAsList() {
+        $users = User::find()->asArray()->select('id, username')->where(['!=', 'id', Yii::$app->user->id])->orderBy('username ASC')->all();
+
+        return $this->render('login-as-list', [
+            'users' => $users
+        ]);
+    }
+
+    public function actionLoginAs($user_id) {
+        $user = User::findOne($user_id);
+        if($user) {
+            // Yii::$app->user->logout();
+            Yii::$app->user->login($user);
+        }
+        return $this->redirect(['index']);
+    }
     
     public function actionAdmin_login()
     {
