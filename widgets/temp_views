@@ -1,0 +1,52 @@
+CREATE VIEW stock_rep_new AS
+SELECT
+item_id as itm_id
+,warehouse_id
+, 'RECV' as tran
+,ri.def_item_qty as itm_qty
+,stock_receipt_updated_on as updated_on
+,DATE (stock_receipt_updated_on) as updated_date
+,stock_receipt_no as ref_no
+FROM stock_receipt r, received_item ri
+where r.id = ri.stock_receipt_id
+   AND stock_receipt_status <> 'FOP'
+
+UNION
+
+SELECT
+  item_id as itm_id
+,warehouse_id
+, 'DELV' as tran
+,item_qty * -1 as itm_qty
+,stock_delivery_updated_on as updated_on
+,DATE (stock_delivery_updated_on) as updated_date
+,stock_delivery_id as ref_no
+FROM stock_delivery, delivered_item
+Where stock_delivery.id = delivered_item.stock_delivery_id
+
+UNION
+
+SELECT
+  distributed_item.item_id as itm_id
+,source_warehouse_id as warehouse_id
+, 'DELG' as tran
+,distributed_item.def_qty * -1 as itm_qty
+,stock_distribution_updated_on as updated_on
+,DATE (stock_distribution_updated_on) as updated_date
+,distribution_no as ref_no
+FROM stock_distribution, distributed_item
+where stock_distribution.id = stock_distribution_id
+
+UNION
+
+SELECT
+  distributed_item.item_id as itm_id
+,target_warehouse_id as warehouse_id
+, 'RECG' as tran
+,distributed_item.def_qty  as itm_qty
+,stock_distribution_updated_on as updated_on
+,DATE (stock_distribution_updated_on) as updated_date
+,distribution_no as ref_no
+FROM stock_distribution, distributed_item
+where stock_distribution.id = stock_distribution_id
+; 
