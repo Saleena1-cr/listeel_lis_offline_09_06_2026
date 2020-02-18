@@ -8,10 +8,10 @@ use Yii;
 
 
 use app\modules\setup\models\Item;
-use app\modules\setup\models\ItemUom;
+use app\modules\setup\models\Itemuom;
 use app\modules\setup\models\Uom;
 use app\modules\distribution\models\Warehouse;
-use app\modules\Distribution\models\Branch;
+use app\modules\distribution\models\Branch;
 /**
  * This is the model class for table "stock".
  *

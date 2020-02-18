@@ -160,7 +160,7 @@ $request = Yii::$app->request;
 " width="25px;"/> Excel</a></div>
 	</div> 
 	
-<table class="table table-striped table-bordered"><thead>
+<table id="report-table" class="table table-striped table-bordered"><thead>
 <tr>
 <th><a data-sort="stock_receipt_id" href="#">Stock Receipt No</a></th>
 <th><a data-sort="stock_receipt_status" href="#">Receipt updated on</a></th>
@@ -195,3 +195,12 @@ $request = Yii::$app->request;
 	<?= LinkPager::widget(['pagination' => $pagination]) ?>
 
 </div>
+
+<?php
+$this->registerJs(<<<JS
+$("#report-table").DataTable({
+	"paging": false,
+	"order": []
+});
+JS
+);

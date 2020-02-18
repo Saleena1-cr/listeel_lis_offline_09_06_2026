@@ -6,7 +6,7 @@ use yii\widgets\Breadcrumbs;
 use app\assets\AppAsset;
 use app\widgets\Alert;
 
-
+use app\modules\sales\models\SalesClosing;
 use app\modules\stock\models\Salesorder;
 use app\modules\stock\models\StockReceipt;
 use app\modules\stock\models\Stock;
@@ -87,7 +87,7 @@ $exp_request_count = $exp_request_count['c'];
 				{
 				   if(Yii::$app->user->can('admin')){
                                    $menuItems []= [
-                				    'label' => 'Users',
+                				    'label' => 'Admin',
                 					 'items' => [
 											 ['label' => 'Opening Stock', 'url' => 'index.php?r=openingStock/stock-receipt'],
                 							 '<li class="divider"></li>',
@@ -98,11 +98,10 @@ $exp_request_count = $exp_request_count['c'];
                                            //   ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'],
                                             '<li class="divider"></li>',
                 							 ['label' => 'Admin Module', 'url' => 'index.php?r=admin'],
-                							  '<li class="divider"></li>',
+                							  '<li class="divider"></li>'],
                 							 //['label' => 'Audit Module', 'url' => 'index.php?r=audit'],
-                							    ],
                                ];
-                               $menuItems []= ['label' => 'Data BackUp', 'url' => ['/purchase/purchase-order/backup']];
+                               $menuItems [] = ['label' => 'Data BackUp', 'url' => ['/purchase/purchase-order/backup']];
                     }else{
 					$menuItems []= ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'];
                     }
@@ -261,13 +260,29 @@ $exp_request_count = $exp_request_count['c'];
 
 											 '<li class="divider"></li>',
 											 ['label' => 'Tax Report', 'url' => ['/reporting/default/saletax']],
-											 
-											 
 										],
 								  ];
+				    $username = Yii::$app->user->identity->username;
+				    $isAccounts = Yii::$app->user->can('Accounts');
+					if($isAccounts) {
+						$sales_closing_escalated = SalesClosing::find()->where(['status'=>'2', 'record_status'=>'1'])->exists();
+					} else {
+						$sales_closing_escalated = 0;
+					}
+					$sales_closing_prompt = SalesClosing::find()->where(['status'=>'0', 'handover_to'=>$username, 'record_status'=>'1'])->exists();
+					/*$menuItems[] = [
+						'label' => ($sales_closing_prompt||$sales_closing_escalated) ? 'Closing'.Html::tag('span', '!', ['class'=>'badge']) : 'Closing',
+						'items' => [
+							['label'=>'Accounts Closing', 'url' => ['/sales/account-closing/index'], 'visible'=>$isAccounts],
+							'<li class="divider"></li>',
+							['label'=>$sales_closing_prompt || ($isAccounts && $sales_closing_escalated) ? 'Sales Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Sales Closing', 'url' => ['/sales/sales-closing/index']],
+							'<li class="divider"></li>',
+							['label'=>'Stock Closing', 'url' => ['/stock/stock-closing/index']],
+						]
+					];*/
 				}
 
-				$menuItems[]=['label' => 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'items' => [
+				$menuItems[]=['label' => $exp_request_count ? 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']) : 'Expenditures', 'items' => [
 						['label' => 'Expenditures', 'url' => ['/expenditure/expenditure']],
 						'<li class="divider"></li>',
 						['label' => 'Pending Expenditure (Labour Charge) '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/labour-charge-requests']]
@@ -291,7 +306,7 @@ $exp_request_count = $exp_request_count['c'];
 				}
 				
 			    $menuItems[] = [
-                    'label' => 'Logout (' . Yii::$app->user->identity->username . ')',
+                    'label' => 'Logout <small><small>(' . Yii::$app->user->identity->username . ')</small></small>',
                     'url' => ['/site/logout'],
                     'linkOptions' => ['data-method' => 'post']
                ];

@@ -268,7 +268,7 @@ $root=$request->scriptUrl;
 <div style="display:none; float:right; margin:0px 300px 0px 0px;width: 202px"><b>Opening Balance:</b> <div style="margin-left:30px;float: right"><b><?php //if($O_opbalance==0){echo $Obalance; }else{ echo $O_opbalance;};?></b></div></div>
 </div> 
 	
-<table class="table table-striped table-bordered"><thead>
+<table id="report-table" class="table table-striped table-bordered"><thead>
 <tr>
 <th><a data-sort="stock_receipt_id" href="#">Receipt / Sales Order No</a></th>
 <th><a data-sort="financial_year" href="#">Date</a></th>
@@ -498,3 +498,12 @@ $root=$request->scriptUrl;
 	<?= LinkPager::widget(['pagination' => $pagination]) ?>
 
 </div>
+
+<?php
+$this->registerJs(<<<JS
+$("#report-table").DataTable({
+	"paging": false,
+	"order": []
+});
+JS
+);

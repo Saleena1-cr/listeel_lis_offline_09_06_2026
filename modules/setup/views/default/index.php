@@ -103,7 +103,12 @@ $this->title = 'Setup';
 		<h2>Truck Assign</h2>
 		<?= Html::a('Assign Truck', ['/setup/truck-assign/index'], ['class' => 'btn btn-success']) ?>
 	</div>
-	
+</div>
+<div class="row">
+    <div class="col-sm-4">
+        <h2>Sales Closing Heads</h2>
+        <?= Html::a('Sales Closing Head Types', ['/sales/sales-closing-type'], ['class'=>'btn btn-success']) ?>
+    </div>
 </div>
 
 </div>
