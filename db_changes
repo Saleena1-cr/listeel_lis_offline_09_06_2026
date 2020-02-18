@@ -67,3 +67,69 @@ ALTER TABLE `sales_closing_items`
   ADD CONSTRAINT `sales_closing_items_ibfk_1` FOREIGN KEY (`sales_closing_type_id`) REFERENCES `sales_closing_type` (`id`);
 
 New role: 'Accounts' (need to assign account users to this role)
+
+
+
+--------------------------
+
+
+CREATE TABLE `sales_closing` (
+  `id` int(11) NOT NULL,
+  `closed_by` varchar(255) NOT NULL,
+  `closing_date` date NOT NULL,
+  `handover_to` varchar(255) DEFAULT NULL,
+  `remark` varchar(255) DEFAULT NULL,
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '0-pending; 1-closed; 2-escalated to accounts;',
+  `accepted_by` varchar(255) DEFAULT NULL,
+  `accepted_time` datetime DEFAULT NULL,
+  `escalated_to_accounts_time` datetime DEFAULT NULL,
+  `accounts_approved_by` varchar(255) DEFAULT NULL,
+  `accounts_approved_time` datetime DEFAULT NULL,
+  `created_by` int(11) NOT NULL,
+  `created_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `record_status` char(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+ALTER TABLE `sales_closing`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `closed_by` (`closed_by`),
+  ADD KEY `closing_date` (`closing_date`),
+  ADD KEY `status` (`status`),
+  ADD KEY `handover_to` (`handover_to`),
+  ADD KEY `record_status` (`record_status`);
+ALTER TABLE `sales_closing`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+
+CREATE TABLE `sales_closing_items` (
+  `id` int(11) NOT NULL,
+  `sales_closing_id` int(11) NOT NULL,
+  `sales_closing_type_id` int(11) NOT NULL,
+  `amount` decimal(11,2) NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `created_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `record_status` char(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+ALTER TABLE `sales_closing_items`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `sales_closing_type_id` (`sales_closing_type_id`),
+  ADD KEY `sales_closing_id` (`sales_closing_id`),
+  ADD KEY `record_status` (`record_status`);
+ALTER TABLE `sales_closing_items`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `sales_closing_items`
+  ADD CONSTRAINT `sales_closing_items_ibfk_1` FOREIGN KEY (`sales_closing_type_id`) REFERENCES `sales_closing_type` (`id`),
+  ADD CONSTRAINT `sales_closing_items_ibfk_2` FOREIGN KEY (`sales_closing_id`) REFERENCES `sales_closing` (`id`);
+
+
+
+CREATE TABLE `sales_closing_type` (
+  `id` int(11) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `created_date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `record_status` char(1) NOT NULL DEFAULT '1'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+ALTER TABLE `sales_closing_type`
+  ADD PRIMARY KEY (`id`);
+ALTER TABLE `sales_closing_type`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
