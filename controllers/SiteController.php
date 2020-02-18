@@ -417,4 +417,44 @@ class SiteController extends Controller
         ]);
     }
 
+    public function actionTest() {
+        $data1 = Yii::$app->db->createCommand("Select DATE (updated_date) as updated_date1, item_id, warehouse_id, 'AUDT', SUM(quantity_added) AS qty from stock_audit GROUP BY updated_date1, item_id, warehouse_id ORDER BY updated_date1, item_id, warehouse_id ")->queryAll();
+        $data2 = Yii::$app->db->createCommand("Select DATE(updated_date) as updated_date2, itm_id, warehouse_id, tran, SUM(itm_qty) AS qty from stock_rep_new GROUP BY DATE (updated_date), itm_id, warehouse_id, tran ORDER BY DATE (updated_date), itm_id, warehouse_id, tran ")->queryAll();
+        $max1 = count($data1);
+        $max2 = count($data2);
+        $max = $max1>$max2 ? $max1 : $max2;
+
+        $d1 = $d2 = 0;
+        for ($i=0; $i < $max; $i++) { 
+            if(!isset($data1[$d1])) {
+                echo 'End of data 1'; break;
+            } else if(!isset($data2[$d2])) {
+                echo 'End of data 2'; break;
+            }
+            $date_1 = $data1[$d1]['updated_date1'];
+            $date_2 = $data2[$d2]['updated_date2'];
+            $w_1 = $data1[$d1]['warehouse_id'];
+            $w_2 = $data2[$d2]['warehouse_id'];
+            $item_1 = $data1[$d1]['item_id'];
+            $item_2 = $data2[$d2]['itm_id'];
+            $qty_1 = $data1[$d1]['qty'];
+            $qty_2 = $data2[$d2]['qty'];
+            if($date_1 > $date_2) {
+                $d2++;
+                continue;
+            } else if($date_1 < $date_2) {
+                $d1++;
+                continue;
+            }
+            // dates are equal
+            if($w_1==$w_2 && $item_1==$item_2) {
+                if($qty_1!=$qty_2) {
+                    echo 'Qty mismatch ('.$data2[$d2]['tran'].'): '.$date_1.':&emsp; Warehouse: '.$w_1.'&emsp;  Item: '.$item_1.'&emsp; Qty1: '.$qty_1.';&emsp; Qty2: '.$qty_2.'<br>';
+                }
+                $d1++; $d2++;
+            } else {
+                $d2++;
+            }
+        }
+    }
 }
