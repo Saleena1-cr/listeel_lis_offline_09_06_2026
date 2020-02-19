@@ -279,6 +279,9 @@ class StockDeliveryController extends Controller
 				$modelsDeliveredItem[$i]->display_def_uom = $uom->uom_code;
 
 				$stock = Stock::findOne(['item_id' => $item_name->id, 'uom_id' => $uom->id ]);
+				if(!$stock) {
+					echo '<h1>Please create stock for item: '.$item_name->item_code.'</h1>'; die;
+				}
 				$modelsDeliveredItem[$i]->stock_qty = $stock->quantity;
 
 				$uom = $this->uomListAlt($item_name->id);
