@@ -419,7 +419,7 @@ class SiteController extends Controller
 
     public function actionTest() {
         $data1 = Yii::$app->db->createCommand("Select DATE (updated_date) as updated_date1, item_id, warehouse_id, 'AUDT', SUM(quantity_added) AS qty from stock_audit GROUP BY updated_date1, item_id, warehouse_id ORDER BY updated_date1, item_id, warehouse_id ")->queryAll();
-        $data2 = Yii::$app->db->createCommand("Select DATE(updated_date) as updated_date2, itm_id, warehouse_id, tran, SUM(itm_qty) AS qty from stock_rep_new GROUP BY DATE (updated_date), itm_id, warehouse_id, tran ORDER BY DATE (updated_date), itm_id, warehouse_id, tran ")->queryAll();
+        $data2 = Yii::$app->db->createCommand("Select DATE(updated_date) as updated_date2, itm_id, warehouse_id,  SUM(itm_qty) AS qty from stock_rep_new GROUP BY DATE (updated_date), itm_id, warehouse_id ORDER BY DATE (updated_date), itm_id, warehouse_id ")->queryAll();
         $max1 = count($data1);
         $max2 = count($data2);
         $max = $max1>$max2 ? $max1 : $max2;
@@ -449,7 +449,7 @@ class SiteController extends Controller
             // dates are equal
             if($w_1==$w_2 && $item_1==$item_2) {
                 if($qty_1!=$qty_2) {
-                    echo 'Qty mismatch ('.$data2[$d2]['tran'].'): '.$date_1.':&emsp; Warehouse: '.$w_1.'&emsp;  Item: '.$item_1.'&emsp; Qty1: '.$qty_1.';&emsp; Qty2: '.$qty_2.'<br>';
+                    echo 'Qty mismatch: '.$date_1.':&emsp; Warehouse: '.$w_1.'&emsp;  Item: '.$item_1.'&emsp; Qty1: '.$qty_1.';&emsp; Qty2: '.$qty_2.'<br>';
                 }
                 $d1++; $d2++;
             } else {

@@ -18,7 +18,7 @@ use yii\helpers\Json;
 
 use app\modules\stockManual\models\ReceivedItem;
 use app\modules\stockManual\models\Model;
-use app\modules\stockManual\models\stock;
+use app\modules\stockManual\models\Stock;
 use app\modules\setup\models\Item;
 use app\modules\setup\models\Itemuom;
 use app\modules\setup\models\Uom;

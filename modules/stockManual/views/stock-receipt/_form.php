@@ -13,7 +13,7 @@ use app\modules\distribution\models\Warehouse;
 use app\modules\distribution\models\Branch;
 use app\modules\setup\models\Itemuom;
 use app\modules\setup\models\Uom;
-use app\modules\setup\models\ItemType;
+use app\modules\setup\models\Itemtype;
 use app\modules\purchase\models\SupIteView;
 /* @var $this yii\web\View */
 /* @var $modelsStockReceipt app\modules\stock\models\StockReceipt */
