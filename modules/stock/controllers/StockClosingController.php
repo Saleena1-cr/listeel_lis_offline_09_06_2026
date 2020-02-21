@@ -95,7 +95,7 @@ class StockClosingController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-        $modelitems = $model->StockClosingItems;
+        $modelitems = $model->stockClosingItems;
 
         if ($model->load(Yii::$app->request->post())) {
             $oldIDs = ArrayHelper::map($modelitems, 'id', 'id');

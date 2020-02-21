@@ -2,7 +2,7 @@
 
 use yii\helpers\Html;
 
-$sales_closing_items = $model->salesClosingItems;
+$stock_closing_items = $model->stockClosingItems;
 
 $close_status = ['0'=>'New', '1'=>'Closed', '2'=>'Escalated to Accounts'];
 
@@ -31,25 +31,27 @@ $isAccounts = Yii::$app->user->can('Accounts');
 <hr>
 <table class="table table-condensed table-bordered">
     <tr>
-        <th>Sl</th><th>Particular</th><th>Amount / Qty</th>
+        <th>Sl</th><th>Warehouse</th><th>Item</th><th>Uom</th><th>Qty</th>
     </tr>
-    <?php foreach($sales_closing_items as $sl => $item) { ?>
+    <?php foreach($stock_closing_items as $sl => $item) { ?>
         <tr>
             <td><?= $sl+1 ?></td>
-            <td><?= $item->salesClosingType->name ?></td>
-            <td><?= $item->amount ?></td>
+            <td><?= $item->warehouse->warehouse_name ?></td>
+            <td><?= $item->item->item_code ?></td>
+            <td><?= $item->uom->uom_code ?></td>
+            <td><?= $item->qty ?></td>
         </tr>
     <?php } ?>
 </table>
 
 <?php if($model->status=='0' && $model->handover_to==Yii::$app->user->identity->username) { ?>
     <div class="text-center">
-        <?= Html::a('Accept', ['accept', 'id'=>$model->id], ['class'=>'btn btn-success', 'data-method'=>'POST', 'data-confirm'=>'Accept this Sales Closing?']) ?>
-        <?= Html::a('Escalate to Accounts', ['escalate', 'id'=>$model->id], ['class'=>'btn btn-warning pull-right', 'data-method'=>'POST', 'data-confirm'=>'Escalate this Sales Closing to Acounts?']) ?>
+        <?= Html::a('Accept', ['accept', 'id'=>$model->id], ['class'=>'btn btn-success', 'data-method'=>'POST', 'data-confirm'=>'Accept this Stock Closing?']) ?>
+        <?= Html::a('Escalate to Accounts', ['escalate', 'id'=>$model->id], ['class'=>'btn btn-warning pull-right', 'data-method'=>'POST', 'data-confirm'=>'Escalate this Stock Closing to Acounts?']) ?>
     </div>
 <?php } else if($model->status=='2' && $isAccounts) { ?>
     <div class="text-center">
-        <?= Html::a('Accept', ['accept-by-accounts', 'id'=>$model->id], ['class'=>'btn btn-success', 'data-method'=>'POST', 'data-confirm'=>'Accept this Sales Closing?']) ?>
+        <?= Html::a('Accept', ['accept-by-accounts', 'id'=>$model->id], ['class'=>'btn btn-success', 'data-method'=>'POST', 'data-confirm'=>'Accept this Stock Closing?']) ?>
     </div>
 <?php } else if($model->status=='1') { ?>
         <?php if($model->accounts_approved_by) { ?>

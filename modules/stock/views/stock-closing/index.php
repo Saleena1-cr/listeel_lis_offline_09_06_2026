@@ -5,7 +5,7 @@ use yii\grid\GridView;
 use yii\bootstrap\Modal;
 use dosamigos\datepicker\DatePicker;
 
-$this->title = 'Sales Closings';
+$this->title = 'Stock Closings';
 $this->params['breadcrumbs'][] = $this->title;
 
 $statusList = ['1'=>'Active', '0'=>'Inactive'];
@@ -16,14 +16,14 @@ $username = Yii::$app->user->identity->username;
 $isAdmin = 0;//Yii::$app->user->can('admin');
 $isAccounts = Yii::$app->user->can('Accounts');
 
-Modal::begin(['id'=>'sales-closing-modal']);
+Modal::begin(['id'=>'stock-closing-modal', 'size'=>'modal-lg', 'clientOptions'=>['backdrop'=>'static']]);
 Modal::end();
 
 ?>
 <h2><?= Html::encode($this->title) ?></h2>
 
 <p>
-    <?= Html::a('Create Sales Closing', ['create'], ['class' => 'btn btn-success openModal']) ?>
+    <?= Html::a('Create Stock Closing', ['create'], ['class' => 'btn btn-success openModal']) ?>
 </p>
 
 <?= GridView::widget([
@@ -40,7 +40,7 @@ Modal::end();
                 return date('d-m-Y', strtotime($model->closing_date));
             },
             'filter' => DatePicker::widget([
-                'name' => 'SalesClosingSearch[closing_date]',
+                'name' => 'StockClosingSearch[closing_date]',
                 'value' => $searchModel->closing_date?date('d-m-Y', strtotime($searchModel->closing_date)):null,
                 'clientOptions' => [
                     'autoclose' => true,
@@ -108,7 +108,7 @@ Modal::end();
 <?php
 $this->registerJs(<<<JS
 $('.openModal').click(function() {
-    $('#sales-closing-modal').modal('show').find('.modal-body')
+    $('#stock-closing-modal').modal('show').find('.modal-body')
     .load($(this).attr('href'));
     return false;
 });
