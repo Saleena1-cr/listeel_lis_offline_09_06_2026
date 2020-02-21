@@ -801,6 +801,10 @@ class SalesorderController extends Controller
                                             echo 2;die;
                                         }*/
                                         $online_sales_item= SalesItemOnline::find()->where(['sales_order_id'=>$online_sales_order->id,'product_id'=>$itemdetail->id])->one();
+                                        if(!$online_sales_item) {
+                                            echo '<h1>New item addition from online sales order not yet implemented</h1>';die;
+                                            // echo $online_sales_order->id.' - '.$itemdetail->id;die;
+                                        }
                                         
                                         $amount = $item->sales_item_discount_price_with_tax*$item->sales_item_qty;
                                         $online_sales_item->quantity=$item->sales_item_qty;
