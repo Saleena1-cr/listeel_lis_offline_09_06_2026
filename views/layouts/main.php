@@ -211,6 +211,12 @@ $exp_request_count = $exp_request_count['c'];
 							['label' => 'Stock Account', 
 							'url' => ['/stockDelivery/stock-delivery/stockaccount'],
 							'visible'=>Yii::$app->user->can('admin'),],
+							 '<li class="divider"></li>',
+							 ['label' => 'Stock Mismatch', 'url' => 'index.php?r=site/test'],
+							 '<li class="divider"></li>',
+							 ['label' => 'Stock Transactions', 'url' => 'index.php?r=site/check'],
+							 '<li class="divider"></li>',
+							 ['label' => 'Stock Mismatch 2', 'url' => 'index.php?r=site/check'],
 							 ],
 					   ];
 
