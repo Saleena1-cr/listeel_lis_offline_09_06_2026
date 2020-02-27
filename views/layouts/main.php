@@ -216,7 +216,7 @@ $exp_request_count = $exp_request_count['c'];
 							 '<li class="divider"></li>',
 							 ['label' => 'Stock Transactions', 'url' => 'index.php?r=site/check'],
 							 '<li class="divider"></li>',
-							 ['label' => 'Stock Mismatch 2', 'url' => 'index.php?r=site/check'],
+							 ['label' => 'Stock Mismatch 2', 'url' => 'index.php?r=site/test2'],
 							 ],
 					   ];
 
