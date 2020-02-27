@@ -417,19 +417,35 @@ class SiteController extends Controller
         ]);
     }
 
-    public function actionTest() {
-        $data1 = Yii::$app->db->createCommand("Select DATE (updated_date) as updated_date1, item_id, warehouse_id, 'AUDT', SUM(quantity_added) AS qty from stock_audit GROUP BY updated_date1, item_id, warehouse_id ORDER BY updated_date1, item_id, warehouse_id ")->queryAll();
-        $data2 = Yii::$app->db->createCommand("Select DATE(updated_date) as updated_date2, itm_id, warehouse_id,  SUM(itm_qty) AS qty from stock_rep_new GROUP BY DATE (updated_date), itm_id, warehouse_id ORDER BY DATE (updated_date), itm_id, warehouse_id ")->queryAll();
+    public function actionTest($date=null, $item=null) {
+        $warehouses = \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Warehouse::find()->all(), 'id', 'warehouse_name');
+        $items = \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Item::find()->all(), 'id', 'item_desc');
+        $sql1 = "SELECT DATE (updated_date) as updated_date1, item_id, warehouse_id, 'AUDT', SUM(quantity_added) AS qty from stock_audit";
+        $sql2 = "SELECT DATE(updated_date) as updated_date2, itm_id, warehouse_id,  SUM(itm_qty) AS qty from stock_rep_new";
+        if($date && $item) {
+            $sql1.= " WHERE DATE (updated_date)='$date' AND item_id=$item";
+        } else if($date) {
+            $sql1.= " WHERE DATE (updated_date)='$date'";
+            $sql2.= " WHERE DATE (updated_date)='$date'";
+        } else if($item) {
+            $sql1.= " WHERE item_id=$item";
+            $sql2.= " WHERE itm_id=$item";
+        }
+        $sql1.= " GROUP BY updated_date1, item_id, warehouse_id ORDER BY updated_date1, item_id, warehouse_id";
+        $sql2.= " GROUP BY DATE (updated_date), itm_id, warehouse_id ORDER BY DATE (updated_date), itm_id, warehouse_id";
+        $data1 = Yii::$app->db->createCommand($sql1)->queryAll();
+        $data2 = Yii::$app->db->createCommand($sql2)->queryAll();
         $max1 = count($data1);
         $max2 = count($data2);
         $max = $max1>$max2 ? $max1 : $max2;
 
+        $str = '<table class="table table-bordered">';
         $d1 = $d2 = 0;
         for ($i=0; $i < $max; $i++) { 
             if(!isset($data1[$d1])) {
-                echo 'End of data 1'; break;
+                $str.= '<tr><td>End of data 1</td></tr>'; break;
             } else if(!isset($data2[$d2])) {
-                echo 'End of data 2'; break;
+                $str.= '<tr><td>End of data 2</td></tr>'; break;
             }
             $date_1 = $data1[$d1]['updated_date1'];
             $date_2 = $data2[$d2]['updated_date2'];
@@ -449,11 +465,156 @@ class SiteController extends Controller
             // dates are equal
             if($w_1==$w_2 && $item_1==$item_2) {
                 if($qty_1!=$qty_2) {
-                    echo 'Qty mismatch: '.$date_1.':&emsp; Warehouse: '.$w_1.'&emsp;  Item: '.$item_1.'&emsp; Qty1: '.$qty_1.';&emsp; Qty2: '.$qty_2.'<br>';
+                    $ww = isset($warehouses[$w_1]) ? $warehouses[$w_1] : $w_1;
+                    $ii = isset($items[$item_1]) ? $items[$item_1] : $item_1;
+                    $str.= '<tr><td>'.$date_1.'</td><td>'.$ww.'</td><td><a href="index.php?r=site/check&i='.$item_1.'&d='.$date_1.'" target="_blank">'.$ii.'</a></td><td>Qty1: '.$qty_1.'</td><td>Qty2: '.$qty_2.'</td></tr>';
                 }
                 $d1++; $d2++;
             } else {
                 $d2++;
+            }
+        }
+
+        $str.= '</table>';
+
+        return $this->render('test', [
+            'str' => $str,
+            'date' => $date,
+            'item' => $item,
+            'items' => $items
+        ]);
+    }
+
+    // same as actionTest but without GROUP BY
+    public function actionTest2($date=null, $item=null) {
+        $warehouses = \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Warehouse::find()->all(), 'id', 'warehouse_name');
+        $items = \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Item::find()->all(), 'id', 'item_desc');
+        $sql1 = "SELECT DATE (updated_date) as updated_date1, item_id, warehouse_id, 'AUDT', quantity_added AS qty from stock_audit";
+        $sql2 = "SELECT DATE(updated_date) as updated_date2, itm_id, warehouse_id,  itm_qty AS qty from stock_rep_new";
+        if($date && $item) {
+            $sql1.= " WHERE DATE (updated_date)='$date' AND item_id=$item";
+        } else if($date) {
+            $sql1.= " WHERE DATE (updated_date)='$date'";
+            $sql2.= " WHERE DATE (updated_date)='$date'";
+        } else if($item) {
+            $sql1.= " WHERE item_id=$item";
+            $sql2.= " WHERE itm_id=$item";
+        }
+        $sql1.= " ORDER BY updated_date1, item_id, warehouse_id";
+        $sql2.= " ORDER BY DATE (updated_date), itm_id, warehouse_id";
+        $data1 = Yii::$app->db->createCommand($sql1)->queryAll();
+        $data2 = Yii::$app->db->createCommand($sql2)->queryAll();
+        $max1 = count($data1);
+        $max2 = count($data2);
+        $max = $max1>$max2 ? $max1 : $max2;
+
+        $str = '<table class="table table-bordered">';
+        $d1 = $d2 = 0;
+        for ($i=0; $i < $max; $i++) { 
+            if(!isset($data1[$d1])) {
+                $str.= '<tr><td>End of data 1</td></tr>'; break;
+            } else if(!isset($data2[$d2])) {
+                $str.= '<tr><td>End of data 2</td></tr>'; break;
+            }
+            $date_1 = $data1[$d1]['updated_date1'];
+            $date_2 = $data2[$d2]['updated_date2'];
+            $w_1 = $data1[$d1]['warehouse_id'];
+            $w_2 = $data2[$d2]['warehouse_id'];
+            $item_1 = $data1[$d1]['item_id'];
+            $item_2 = $data2[$d2]['itm_id'];
+            $qty_1 = $data1[$d1]['qty'];
+            $qty_2 = $data2[$d2]['qty'];
+            if($date_1 > $date_2) {
+                $d2++;
+                continue;
+            } else if($date_1 < $date_2) {
+                $d1++;
+                continue;
+            }
+            // dates are equal
+            if($w_1==$w_2 && $item_1==$item_2) {
+                if($qty_1!=$qty_2) {
+                    $ww = isset($warehouses[$w_1]) ? $warehouses[$w_1] : $w_1;
+                    $ii = isset($items[$item_1]) ? $items[$item_1] : $item_1;
+                    $str.= '<tr><td>'.$date_1.'</td><td>'.$ww.'</td><td><a href="index.php?r=site/check&i='.$item_1.'&d='.$date_1.'" target="_blank">'.$ii.'</a></td><td>Qty1: '.$qty_1.'</td><td>Qty2: '.$qty_2.'</td></tr>';
+                }
+                $d1++; $d2++;
+            } else {
+                $d2++;
+            }
+        }
+
+        $str.= '</table>';
+
+        return $this->render('test', [
+            'str' => $str,
+            'date' => $date,
+            'item' => $item,
+            'items' => $items
+        ]);
+    }
+
+    public function actionCheck($i=1, $d=null) {
+        if(!$d)
+            $d = date('Y-m-d');
+        $stockDist = Yii::$app->db->createCommand("SELECT stock_distribution_id, item_id, def_qty FROM distributed_item WHERE stock_distribution_id IN (SELECT id FROM stock_distribution WHERE DATE(stock_distribution_updated_on)='$d') AND item_id = $i")->queryAll();
+        $stockRect = Yii::$app->db->createCommand("SELECT stock_receipt_id, item_id, warehouse_id, def_item_qty FROM received_item WHERE stock_receipt_id IN (SELECT id FROM stock_receipt WHERE DATE(stock_receipt_updated_on)='$d') AND item_id = $i")->queryAll();
+        $stockDel = Yii::$app->db->createCommand("SELECT stock_delivery_id, item_id, warehouse_id, item_qty FROM delivered_item WHERE stock_delivery_id IN (SELECT id FROM stock_delivery WHERE DATE(stock_delivery_updated_on)='$d') AND item_id = $i")->queryAll();
+        $stockAudit = Yii::$app->db->createCommand("SELECT item_id, warehouse_id, quantity_added FROM stock_audit WHERE DATE(updated_date)='$d' AND item_id = $i ORDER BY DATE(updated_date)")->queryAll();
+        return $this->render('check', [
+            'i' => $i,
+            'd' => $d,
+            'warehouses' => \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Warehouse::find()->all(), 'id', 'warehouse_name'),
+            'items' => \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Item::find()->all(), 'id', 'item_desc'),
+            'stockDist' => $stockDist,
+            'stockRect' => $stockRect,
+            'stockDel' => $stockDel,
+            'stockAudit' => $stockAudit
+        ]);
+    }
+
+    public function actionTest3() {
+        $distributions = \app\modules\stockDelivery\models\StockDelivery::find()->asArray()->select('id, DATE(stock_delivery_updated_on) AS del_date')->where(['!=', 'stock_delivery_status', 'CAN'])->limit(100)->all();
+        foreach ($distributions as $key => $distribution) {
+            $ids[$distribution['del_date']][] = $distribution['id'];
+        }
+
+        foreach ($ids as $date => $id) {
+            $items = \app\modules\stockDelivery\models\DeliveredItem::find()->asArray()->select('item_id, warehouse_id, ("'.$date.'") AS del_date, SUM(item_qty) AS qty')->where(['stock_delivery_id'=>$id])->groupBy('item_id, warehouse_id')->all();
+            foreach ($items as $item) {
+                $audit = \app\modules\sales\models\StockAudit::find()->asArray()->select('item_id, warehouse_id, SUM(quantity_added) AS qty')->where(['item_id'=>$item['item_id'], 'warehouse_id'=>$item['warehouse_id'], 'DATE(updated_date)'=>$item['del_date']])->groupBy('item_id, warehouse_id')->one();
+                if(!$audit) {
+                    echo 'NOT FOUND!<br>';
+                    continue;
+                }
+                if($audit['qty'] != ($item['qty'])*-1) {
+                    // for source warehouse
+                    $stock_dist_ids = \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\StockDistribution::find()->asArray()->where(['DATE(stock_distribution_updated_on)' => $date, 'source_warehouse_id'=>$audit['warehouse_id']])->all(), 'id', 'id');
+                    $diff = ($audit['qty']*-1) - $item['qty'];
+                    $dist_qty = \app\modules\distribution\models\DistributedItem::find()->where(['stock_distribution_id'=>$stock_dist_ids, 'item_id'=>$audit['item_id']])->sum('def_qty');
+                    if(!$dist_qty) {
+                        // target warehouse
+                        $stock_dist_ids = \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\StockDistribution::find()->asArray()->where(['DATE(stock_distribution_updated_on)' => $date, 'target_warehouse_id'=>$audit['warehouse_id']])->all(), 'id', 'id');
+                        $dist_qty = \app\modules\distribution\models\DistributedItem::find()->where(['stock_distribution_id'=>$stock_dist_ids, 'item_id'=>$audit['item_id']])->sum('def_qty');
+                        if(!$dist_qty) {
+                            echo 'Dist not found!<br>';
+                            continue;
+                        }
+                        $dist_qty*= -1;
+                        if($diff != $dist_qty) {
+                            echo $diff.' : '.$dist_qty.' Mismatch on '.$date.' -> Item: '.$audit['item_id'].', WH: '.$audit['warehouse_id'].'<br>';
+                            die;
+                            continue;
+                        }
+                    }
+                    if($diff != $dist_qty) {
+                        $audit = \app\modules\sales\models\StockAudit::find()->asArray()->select('item_id, warehouse_id, SUM(quantity_added) AS qty')->where(['item_id'=>$item['item_id'], 'warehouse_id'=>$item['warehouse_id'], 'DATE(updated_date)'=>$item['del_date']])->groupBy('item_id, warehouse_id')->one();
+                        echo ($audit['qty']*-1).' - '.$item['qty'].'<br>';
+                        echo $diff.' : '.$dist_qty.' Mismatch on '.$date.' -> Item: '.$audit['item_id'].', WH: '.$audit['warehouse_id'].'<br>';
+                        die;
+                        continue;
+                    }
+                }
             }
         }
     }

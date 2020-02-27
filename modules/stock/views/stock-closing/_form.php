@@ -90,13 +90,13 @@ if($model->isNewRecord) {
                         <?= $form->field($item, "[{$i}]warehouse_id")->dropDownList($warehouseList, ['prompt'=>'-- Select Warehouse --']) ?>
                     </div>
                     <div class="col-sm-3">
-                        <?= $form->field($item, "[{$i}]item_id")->dropDownList($itemList, ['prompt'=>'-- Select Item --', 'class'=>'form-control uom_change', 'index'=>$i]) ?>
+                        <?= $form->field($item, "[{$i}]item_id")->dropDownList($itemList, ['prompt'=>'-- Select Item --', 'class'=>'form-control uom_change']) ?>
+                    </div>
+                    <div class="col-sm-2">
+                        <?= $form->field($item, "[{$i}]item_uom_id")->dropDownList($uomList, ['prompt'=>'-- Select Uom --', 'class'=>'form-control']) ?>
                     </div>
                     <div class="col-sm-3">
                         <?= $form->field($item, "[{$i}]qty") ?>
-                    </div>
-                    <div class="col-sm-2">
-                        <?= $form->field($item, "[{$i}]item_uom_id")->dropDownList($uomList, ['prompt'=>'-- Select Uom --', 'class'=>'form-control item_uom_id', 'index'=>$i]) ?>
                     </div>
                     <div class="col-sm-1">
                         <button type="button" class="remove-item btn btn-danger btn-xs"><i class="glyphicon glyphicon-minus"></i></button>
@@ -116,6 +116,15 @@ if($model->isNewRecord) {
 
 </div>
 
+<style type="text/css">
+.select2-container .select2-selection--single {
+    height: 34px;
+}
+.select2-container {
+    width: 100% !important;
+}
+</style>
+
 <?php
 $this->registerJs(<<<JS
 $("#stock-closing-form").on("beforeSubmit", function() {
@@ -128,11 +137,18 @@ $(".select2").select2({
 });
 
 $(document).on("change", ".uom_change", function(data) {
-    var index = $(this).attr("index");
-    var target = $(".item_uom_id[index="+index+"]");
-    $.post("index.php?r=sales/salesorder/uomlist&id="+$(this).val(), function() {
-        target.html(data);
+    var id = $(this).attr("id");
+    var j = id.split("-");
+    var c = j[1];
+    $("select#salesitem-"+c+"-sales_item_uom").html(data);
+    $.post("index.php?r=sales/salesorder/uomlist&id="+$(this).val(), function(data) {
+        $("#stockclosingitems-"+c+"-item_uom_id").html(data);
     });
+});
+
+$(".dynamicform_wrapper").on("beforeDelete", function(e, item) {
+    if(!confirm('Confirm Delete?'))
+        return false;
 });
 JS
 );

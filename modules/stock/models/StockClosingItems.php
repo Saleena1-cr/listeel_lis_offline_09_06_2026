@@ -4,6 +4,8 @@ namespace app\modules\stock\models;
 
 use Yii;
 use app\modules\sales\models\Item;
+use app\modules\setup\models\Warehouse;
+use app\modules\setup\models\Uom;
 
 class StockClosingItems extends \yii\db\ActiveRecord
 {
@@ -27,11 +29,23 @@ class StockClosingItems extends \yii\db\ActiveRecord
     {
         return [
             'item_id' => 'Item',
+            'warehouse_id' => 'Warehouse',
+            'item_uom_id' => 'Uom'
         ];
     }
 
     public function getItem()
     {
         return $this->hasOne(Item::className(), ['id' => 'item_id']);
+    }
+
+    public function getWarehouse()
+    {
+        return $this->hasOne(Warehouse::className(), ['id' => 'warehouse_id']);
+    }
+
+    public function getUom()
+    {
+        return $this->hasOne(Uom::className(), ['id' => 'item_uom_id']);
     }
 }

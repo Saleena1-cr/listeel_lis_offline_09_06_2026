@@ -16,7 +16,7 @@ $username = Yii::$app->user->identity->username;
 $isAdmin = 0;//Yii::$app->user->can('admin');
 $isAccounts = Yii::$app->user->can('Accounts');
 
-Modal::begin(['id'=>'sales-closing-modal']);
+Modal::begin(['id'=>'sales-closing-modal', 'size'=>'modal-lg', 'clientOptions'=>['backdrop'=>'static']]);
 Modal::end();
 
 ?>
