@@ -448,7 +448,7 @@ class StockDeliveryController extends Controller
 							if ( $modelsStockDelivery->delivery_truck_no == 'Y' ) {
 								if ( $modelSalesOrder->online != 'Y' ) {
 									// config => host name, user name, password, database name
-									$con = mysqli_connect("liandsons.com","root","listeel","marketing_app_clone");
+									$con = mysqli_connect("liandsons.com","root","listeel","marketing_app");
 									$flag = false;
 									if ( !($con) ) {
 										$transaction->rollBack();
