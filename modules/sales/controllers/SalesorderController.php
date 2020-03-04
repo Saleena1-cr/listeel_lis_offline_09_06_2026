@@ -2463,7 +2463,7 @@ class SalesorderController extends Controller
 
         $orderdetails = null;
         // NEW UPDATE SUSHIL START
-        if($tasktype == 1) {    // NEW task
+        if($tasktype == 1 || $tasktype == 2) {    // NEW task
         // NEW UPDATE SUSHIL STOP
             $orderdetails = array();
             $order = Salesorder::find()->asArray()->select('id')->where(['sales_order_no'=>$orderno])->one();
