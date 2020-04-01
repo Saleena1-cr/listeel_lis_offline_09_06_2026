@@ -28,13 +28,27 @@ $this->title = 'Stocks';
         'striped'=>true,
         'hover'=>true,
         'panel'=>['type'=>'primary', 'heading'=>'Stock item'],
-
-
+        'exportConfig' => [
+            GridView::CSV => [
+                'filename' => 'Stock View',
+                'mime' => 'application/csv',
+            ],
+            GridView::EXCEL => [
+                'filename' => 'Stock View',
+                'mime' => 'application/vnd.ms-excel',
+            ],
+            GridView::PDF => [
+                'filename' => 'Stock View',
+                'config' => [
+                    'format' => 'A4',
+                ]
+            ],
+        ],
         'columns' => [
             ['class' => 'kartik\grid\SerialColumn'],
 
             
-			'id',
+            'id',
 
                 [
                     'attribute'=>'warehouse_id',
@@ -48,8 +62,8 @@ $this->title = 'Stocks';
                         'pluginOptions'=>['allowClear'=>true],
                     ],
                     'filterInputOptions'=>['placeholder'=>'Any category'],
-                    'group'=>true,  // enable grouping
-                    'subGroupOf'=>1 // supplier column index is the parent group
+                    // 'group'=>true,  // enable grouping
+                    // 'subGroupOf'=>1 // supplier column index is the parent group
                 ],
                 [
                     'attribute'=>'item_id',
@@ -63,8 +77,8 @@ $this->title = 'Stocks';
                         'pluginOptions'=>['allowClear'=>true],
                     ],
                     'filterInputOptions'=>['placeholder'=>'Any category'],
-                    'group'=>true,  // enable grouping
-                    'subGroupOf'=>1 // supplier column index is the parent group
+                    // 'group'=>true,  // enable grouping
+                    // 'subGroupOf'=>1 // supplier column index is the parent group
                 ],
                 [
                     "attribute" => 'uom.uom_code',
