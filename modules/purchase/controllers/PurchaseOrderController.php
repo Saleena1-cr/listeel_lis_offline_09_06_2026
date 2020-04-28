@@ -1101,6 +1101,10 @@ public function actionViewNoInvoice($id)
                                             if($stockwarehouse->item_id == $modelReceivedItem->item_id && $stockwarehouse->uom_id == $modelReceivedItem->def_item_uom)
                                             {
                                                 $stockwarehouse->quantity = $stockwarehouse->quantity - $modelReceivedItem->def_item_qty;
+                                                $stockwarehouse->last_transaction_type = 'REC';
+			                                    $stockwarehouse->last_transaction_id = $receipt->id;
+			                                    $stockwarehouse->last_transaction_item_id = $modelReceivedItem->id;
+			                                    $stockwarehouse->last_transaction_status = 'CAN';
                                                 if(!($flag = $stockwarehouse->save(false)))
                                                 {
                                                     Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the def stock .');
@@ -1126,6 +1130,10 @@ public function actionViewNoInvoice($id)
                                                 if($stockwarehouse->item_id == $modelReceivedItem->item_id && $stockwarehouse->uom_id == $modelReceivedItem->alt_item_uom)
                                                 {
                                                     $stockwarehouse->quantity = $stockwarehouse->quantity - $modelReceivedItem->alt_item_qty;
+                                                    $stockwarehouse->last_transaction_type = 'REC';
+				                                    $stockwarehouse->last_transaction_id = $receipt->id;
+				                                    $stockwarehouse->last_transaction_item_id = $modelReceivedItem->id;
+				                                    $stockwarehouse->last_transaction_status = 'CAN';
                                                     if(!($flag = $stockwarehouse->save(false)))
                                                     {
                                                         Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the alt stock .');

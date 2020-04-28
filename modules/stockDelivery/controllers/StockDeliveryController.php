@@ -329,6 +329,10 @@ class StockDeliveryController extends Controller
 										{
 											if($stockwarehouse->item_id == $modelDeliveredItem->item_id && $stockwarehouse->uom_id == $modelDeliveredItem->item_uom) {
 												$stockwarehouse->quantity = $stockwarehouse->quantity - $modelDeliveredItem->item_qty;
+												$stockwarehouse->last_transaction_type = 'DEL';
+                                                $stockwarehouse->last_transaction_id = $modelsStockDelivery->id;
+                                                $stockwarehouse->last_transaction_item_id = $modelDeliveredItem->id;
+                                                $stockwarehouse->last_transaction_status = 'ACT';
 												$itemNotFound = 0;
 												if(!($flag = $stockwarehouse->save(false))) {
 													$transaction->rollBack();
@@ -388,6 +392,10 @@ class StockDeliveryController extends Controller
 											if($stockwarehouse->item_id == $modelDeliveredItem->item_id && $stockwarehouse->uom_id == $modelDeliveredItem->alt_item_uom)
 											{
 												$stockwarehouse->quantity = $stockwarehouse->quantity - $modelDeliveredItem->alt_item_qty;
+												$stockwarehouse->last_transaction_type = 'DEL';
+                                                $stockwarehouse->last_transaction_id = $modelsStockDelivery->id;
+                                                $stockwarehouse->last_transaction_item_id = $modelDeliveredItem->id;
+                                                $stockwarehouse->last_transaction_status = 'ACT';
 												$itemNotFound = 0;
 												if(!($flag = $stockwarehouse->save(false)))
 												{
@@ -908,6 +916,10 @@ class StockDeliveryController extends Controller
 										//else{
      											$stockwarehouse->quantity = $stockwarehouse->quantity + $modelDeliveredItem->item_qty;
 										//}
+     									$stockwarehouse->last_transaction_type = 'DEL';
+                                        $stockwarehouse->last_transaction_id = $modelsStockDelivery->id;
+                                        $stockwarehouse->last_transaction_item_id = $modelDeliveredItem->id;
+                                        $stockwarehouse->last_transaction_status = 'CAN';
 										if(!($flag = $stockwarehouse->save(false)))
                                         {
                                             Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the def stock .');
@@ -935,6 +947,10 @@ class StockDeliveryController extends Controller
                                         if($stockwarehouse->item_id == $modelDeliveredItem->item_id && $stockwarehouse->uom_id == $modelDeliveredItem->alt_item_uom)
                                         {
                                             $stockwarehouse->quantity = $stockwarehouse->quantity - $modelDeliveredItem->alt_item_qty;
+                                            $stockwarehouse->last_transaction_type = 'DEL';
+	                                        $stockwarehouse->last_transaction_id = $modelsStockDelivery->id;
+	                                        $stockwarehouse->last_transaction_item_id = $modelDeliveredItem->id;
+	                                        $stockwarehouse->last_transaction_status = 'CAN';
                                             if(!($flag = $stockwarehouse->save(false)))
                                             {
                                                 Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the alt stock .');

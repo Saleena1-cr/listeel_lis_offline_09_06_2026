@@ -254,6 +254,10 @@ class StockReceiptController extends Controller
                                                     if($stockwarehouse->item_id == $modelIncreasedItem->item_id && $stockwarehouse->uom_id == $modelIncreasedItem->def_item_uom)
                                                     {
                                                         $stockwarehouse->quantity = $stockwarehouse->quantity + $modelIncreasedItem->def_item_qty;
+                                                        $stockwarehouse->last_transaction_type = 'REC';
+                                                        $stockwarehouse->last_transaction_id = $modelIncreased->id;
+                                                        $stockwarehouse->last_transaction_item_id = $modelIncreasedItem->id;
+                                                        $stockwarehouse->last_transaction_status = 'ACT';
                                                         if(!($flag = $stockwarehouse->save(false)))
                                                         {
                                                             $transaction->rollBack();
@@ -432,6 +436,10 @@ class StockReceiptController extends Controller
                                                     if($stockwarehouse->item_id ==  $modelDecreasedItem->item_id && $stockwarehouse->uom_id ==  $modelDecreasedItem->item_uom)
                                                     {
                                                         $stockwarehouse->quantity = ($stockwarehouse->quantity -  $modelDecreasedItem->item_qty);
+                                                        $stockwarehouse->last_transaction_type = 'DEL';
+                                                        $stockwarehouse->last_transaction_id = $modelDecreased->id;
+                                                        $stockwarehouse->last_transaction_item_id = $modelDecreasedItem->id;
+                                                        $stockwarehouse->last_transaction_status = 'ACT';
                                                         
                                                         if(!($flag = $stockwarehouse->save(false)))
                                                         {

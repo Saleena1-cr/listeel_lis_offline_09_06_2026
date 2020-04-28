@@ -123,12 +123,20 @@ class StockDistributionController extends Controller
 						if( $stockSourceWarehouse != NULL )
 						{
 							$stockSourceWarehouse->quantity = $stockSourceWarehouse->quantity - $modelsDistributedItem->def_qty;
+              $stockSourceWarehouse->last_transaction_type = 'DIS';
+              $stockSourceWarehouse->last_transaction_id = $modelsStockDistribution->id;
+              $stockSourceWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+              $stockSourceWarehouse->last_transaction_status = 'CAN';
 
 							if($flag = $stockSourceWarehouse->save(false))
 							 {
 								if($stockTargetWarehouse != NULL)
 								{
 									$stockTargetWarehouse->quantity = $stockTargetWarehouse->quantity + $modelsDistributedItem->def_qty;
+                  $stockTargetWarehouse->last_transaction_type = 'DIS';
+                  $stockTargetWarehouse->last_transaction_id = $modelsStockDistribution->id;
+                  $stockTargetWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+                  $stockTargetWarehouse->last_transaction_status = 'CAN';
 									if(!($flag = $stockTargetWarehouse->save(false)))
 									{
 									   Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -142,6 +150,10 @@ class StockDistributionController extends Controller
 									{
 										$modelStockItemTarget->uom_id = $modelsDistributedItem->def_uom;
 										$modelStockItemTarget->quantity = $modelsDistributedItem->def_qty;
+                    $modelStockItemTarget->last_transaction_type = 'DIS';
+                    $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                    $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                    $modelStockItemTarget->last_transaction_status = 'CAN';
 										if(!($flag = $modelStockItemTarget->save(false)))
 										{
 											Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -154,6 +166,10 @@ class StockDistributionController extends Controller
 										$modelStockItemTarget->item_id = $modelsDistributedItem->item_id;
 										$modelStockItemTarget->uom_id = $modelsDistributedItem->def_uom;
 										$modelStockItemTarget->quantity = $modelsDistributedItem->def_qty;
+                    $modelStockItemTarget->last_transaction_type = 'DIS';
+                    $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                    $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                    $modelStockItemTarget->last_transaction_status = 'CAN';
 										if(!($falg = $modelStockItemTarget->save(false)))
 										{
 											Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -193,12 +209,20 @@ class StockDistributionController extends Controller
                         if( $stockSourceWarehouse != NULL )
                         {
                             $stockSourceWarehouse->quantity = $stockSourceWarehouse->quantity - $modelsDistributedItem->alt_qty;
+                            $stockSourceWarehouse->last_transaction_type = 'DIS';
+                            $stockSourceWarehouse->last_transaction_id = $modelsStockDistribution->id;
+                            $stockSourceWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+                            $stockSourceWarehouse->last_transaction_status = 'CAN';
 
                             if($flag = $stockSourceWarehouse->save(false))
                              {
                                 if($stockTargetWarehouse != NULL)
                                 {
                                     $stockTargetWarehouse->quantity = $stockTargetWarehouse->quantity + $modelsDistributedItem->alt_qty;
+                                    $stockTargetWarehouse->last_transaction_type = 'DIS';
+                                    $stockTargetWarehouse->last_transaction_id = $modelsStockDistribution->id;
+                                    $stockTargetWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+                                    $stockTargetWarehouse->last_transaction_status = 'CAN';
                                     if(!($flag = $stockTargetWarehouse->save(false)))
                                     {
                                        Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -212,6 +236,10 @@ class StockDistributionController extends Controller
                                     {
                                         $modelStockItemTarget->uom_id = $modelsDistributedItem->alt_uom;
                                         $modelStockItemTarget->quantity = $modelsDistributedItem->alt_qty;
+                                        $modelStockItemTarget->last_transaction_type = 'DIS';
+                                        $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                                        $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                                        $modelStockItemTarget->last_transaction_status = 'CAN';
                                         if(!($flag = $modelStockItemTarget->save(false)))
                                         {
                                             Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -224,6 +252,10 @@ class StockDistributionController extends Controller
                                         $modelStockItemTarget->item_id = $modelsDistributedItem->item_id;
                                         $modelStockItemTarget->uom_id = $modelsDistributedItem->alt_uom;
                                         $modelStockItemTarget->quantity = $modelsDistributedItem->alt_qty;
+                                        $modelStockItemTarget->last_transaction_type = 'DIS';
+                                        $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                                        $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                                        $modelStockItemTarget->last_transaction_status = 'CAN';
                                         if(!($falg = $modelStockItemTarget->save(false)))
                                         {
                                             Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -897,12 +929,19 @@ class StockDistributionController extends Controller
 								if( $stockSourceWarehouse != NULL )
 								{
 									$stockSourceWarehouse->quantity = $stockSourceWarehouse->quantity - $modelsDistributedItem->def_qty;
-
+                  $stockSourceWarehouse->last_transaction_type = 'DIS';
+                  $stockSourceWarehouse->last_transaction_id = $modelsStockDistribution->id;
+                  $stockSourceWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+                  $stockSourceWarehouse->last_transaction_status = 'ACT';
 									if($flag = $stockSourceWarehouse->save(false))
 									 {
 										if($stockTargetWarehouse != NULL)
 										{
 											$stockTargetWarehouse->quantity = $stockTargetWarehouse->quantity + $modelsDistributedItem->def_qty;
+                      $stockTargetWarehouse->last_transaction_type = 'DIS';
+                      $stockTargetWarehouse->last_transaction_id = $modelsStockDistribution->id;
+                      $stockTargetWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+                      $stockTargetWarehouse->last_transaction_status = 'ACT';
 											if(!($flag = $stockTargetWarehouse->save(false)))
 											{
 											   Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -916,6 +955,10 @@ class StockDistributionController extends Controller
 											{
 												$modelStockItemTarget->uom_id = $modelsDistributedItem->def_uom;
 												$modelStockItemTarget->quantity = $modelsDistributedItem->def_qty;
+                        $modelStockItemTarget->last_transaction_type = 'DIS';
+                        $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                        $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                        $modelStockItemTarget->last_transaction_status = 'ACT';
 												if(!($flag = $modelStockItemTarget->save(false)))
 												{
 													Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -928,6 +971,10 @@ class StockDistributionController extends Controller
 												$modelStockItemTarget->item_id = $modelsDistributedItem->item_id;
 												$modelStockItemTarget->uom_id = $modelsDistributedItem->def_uom;
 												$modelStockItemTarget->quantity = $modelsDistributedItem->def_qty;
+                        $modelStockItemTarget->last_transaction_type = 'DIS';
+                        $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                        $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                        $modelStockItemTarget->last_transaction_status = 'ACT';
 												if(!($falg = $modelStockItemTarget->save(false)))
 												{
 													Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -968,12 +1015,20 @@ class StockDistributionController extends Controller
                                 if( $stockSourceWarehouse != NULL )
                                 {
                                     $stockSourceWarehouse->quantity = $stockSourceWarehouse->quantity - $modelsDistributedItem->alt_qty;
+                                    $stockSourceWarehouse->last_transaction_type = 'DIS';
+                                    $stockSourceWarehouse->last_transaction_id = $modelsStockDistribution->id;
+                                    $stockSourceWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+                                    $stockSourceWarehouse->last_transaction_status = 'ACT';
 
                                     if($flag = $stockSourceWarehouse->save(false))
                                      {
                                         if($stockTargetWarehouse != NULL)
                                         {
                                             $stockTargetWarehouse->quantity = $stockTargetWarehouse->quantity + $modelsDistributedItem->alt_qty;
+                                            $stockTargetWarehouse->last_transaction_type = 'DIS';
+                                            $stockTargetWarehouse->last_transaction_id = $modelsStockDistribution->id;
+                                            $stockTargetWarehouse->last_transaction_item_id = $modelsDistributedItem->id;
+                                            $stockTargetWarehouse->last_transaction_status = 'ACT';
                                             if(!($flag = $stockTargetWarehouse->save(false)))
                                             {
                                                Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -987,6 +1042,10 @@ class StockDistributionController extends Controller
                                             {
                                                 $modelStockItemTarget->uom_id = $modelsDistributedItem->alt_uom;
                                                 $modelStockItemTarget->quantity = $modelsDistributedItem->alt_qty;
+                                                $modelStockItemTarget->last_transaction_type = 'DIS';
+                                                $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                                                $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                                                $modelStockItemTarget->last_transaction_status = 'ACT';
                                                 if(!($flag = $modelStockItemTarget->save(false)))
                                                 {
                                                     Yii::$app->getSession()->setFlash('error',"canot save the stock target");
@@ -999,6 +1058,10 @@ class StockDistributionController extends Controller
                                                 $modelStockItemTarget->item_id = $modelsDistributedItem->item_id;
                                                 $modelStockItemTarget->uom_id = $modelsDistributedItem->alt_uom;
                                                 $modelStockItemTarget->quantity = $modelsDistributedItem->alt_qty;
+                                                $modelStockItemTarget->last_transaction_type = 'DIS';
+                                                $modelStockItemTarget->last_transaction_id = $modelsStockDistribution->id;
+                                                $modelStockItemTarget->last_transaction_item_id = $modelsDistributedItem->id;
+                                                $modelStockItemTarget->last_transaction_status = 'ACT';
                                                 if(!($falg = $modelStockItemTarget->save(false)))
                                                 {
                                                     Yii::$app->getSession()->setFlash('error',"canot save the stock target");

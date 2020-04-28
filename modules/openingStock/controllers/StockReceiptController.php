@@ -169,6 +169,10 @@ class StockReceiptController extends Controller
                                         {
                                             $stockwarehouse->quantity = $stockwarehouse->quantity + $modelReceivedItem->def_item_qty;
                                             $itemNotFound = 0;
+                                            $stockwarehouse->last_transaction_type = 'REC';
+                                            $stockwarehouse->last_transaction_id = $modelsStockReceipt->id;
+                                            $stockwarehouse->last_transaction_item_id = $modelReceivedItem->id;
+                                            $stockwarehouse->last_transaction_status = 'ACT';
                                             if(!($flag = $stockwarehouse->save(false)))
                                             {
                                                 $transaction->rollBack();
@@ -194,6 +198,10 @@ class StockReceiptController extends Controller
                                         $modelStockItem->item_id = $modelReceivedItem->item_id;
                                         $modelStockItem->uom_id = $modelReceivedItem->def_item_uom;
                                         $modelStockItem->quantity = $modelReceivedItem->def_item_qty;
+                                        $modelStockItem->last_transaction_type = 'REC';
+                                        $modelStockItem->last_transaction_id = $modelsStockReceipt->id;
+                                        $modelStockItem->last_transaction_item_id = $modelReceivedItem->id;
+                                        $modelStockItem->last_transaction_status = 'ACT';
                                         if(!($flag = $modelStockItem->save(false)))
                                         {
                                             $transaction->rollBack();
@@ -212,6 +220,10 @@ class StockReceiptController extends Controller
                                     $modelStockItem->item_id = $modelReceivedItem->item_id;
                                     $modelStockItem->uom_id = $modelReceivedItem->def_item_uom;
                                     $modelStockItem->quantity = $modelReceivedItem->def_item_qty;
+                                    $modelStockItem->last_transaction_type = 'REC';
+                                    $modelStockItem->last_transaction_id = $modelsStockReceipt->id;
+                                    $modelStockItem->last_transaction_item_id = $modelReceivedItem->id;
+                                    $modelStockItem->last_transaction_status = 'ACT';
                                     if(!($flag = $modelStockItem->save(false)))
                                     {
                                         $transaction->rollBack();
@@ -237,6 +249,10 @@ class StockReceiptController extends Controller
                                             if($stockwarehouse->item_id == $modelReceivedItem->item_id && $stockwarehouse->uom_id == $modelReceivedItem->alt_item_uom)
                                             {
                                                 $stockwarehouse->quantity = $stockwarehouse->quantity + $modelReceivedItem->alt_item_qty;
+                                                $stockwarehouse->last_transaction_type = 'REC';
+                                                $stockwarehouse->last_transaction_id = $modelsStockReceipt->id;
+                                                $stockwarehouse->last_transaction_item_id = $modelReceivedItem->id;
+                                                $stockwarehouse->last_transaction_status = 'ACT';
                                                 $itemNotFound = 0;
                                                 if(!($flag = $stockwarehouse->save(false)))
                                                 {
@@ -260,6 +276,10 @@ class StockReceiptController extends Controller
                                                 $modelStockItem->item_id = $modelReceivedItem->item_id;
                                                 $modelStockItem->uom_id = $modelReceivedItem->alt_item_uom;
                                                 $modelStockItem->quantity = $modelReceivedItem->alt_item_qty;
+                                                $modelStockItem->last_transaction_type = 'REC';
+                                                $modelStockItem->last_transaction_id = $modelsStockReceipt->id;
+                                                $modelStockItem->last_transaction_item_id = $modelReceivedItem->id;
+                                                $modelStockItem->last_transaction_status = 'ACT';
                                                 if(!($flag = $modelStockItem->save(false)))
                                                 {
                                                         $transaction->rollBack();
@@ -278,6 +298,10 @@ class StockReceiptController extends Controller
                                                 $modelStockItem->item_id = $modelReceivedItem->item_id;
                                                 $modelStockItem->uom_id = $modelReceivedItem->alt_item_uom;
                                                 $modelStockItem->quantity = $modelReceivedItem->alt_item_qty;
+                                                $modelStockItem->last_transaction_type = 'REC';
+                                                $modelStockItem->last_transaction_id = $modelsStockReceipt->id;
+                                                $modelStockItem->last_transaction_item_id = $modelReceivedItem->id;
+                                                $modelStockItem->last_transaction_status = 'ACT';
                                                 if(!($flag = $modelStockItem->save(false)))
                                                 {
                                                         $transaction->rollBack();
@@ -574,6 +598,10 @@ class StockReceiptController extends Controller
                                 if($stockwarehouse->item_id == $modelReceivedItem->item_id && $stockwarehouse->uom_id == $modelReceivedItem->def_item_uom)
                                 {
                                     $stockwarehouse->quantity = $stockwarehouse->quantity - $modelReceivedItem->def_item_qty;
+                                    $stockwarehouse->last_transaction_type = 'REC';
+                                    $stockwarehouse->last_transaction_id = $modelsStockReceipt->id;
+                                    $stockwarehouse->last_transaction_item_id = $modelReceivedItem->id;
+                                    $stockwarehouse->last_transaction_status = 'CAN';
                                     if(!($flag = $stockwarehouse->save(false)))
                                     {
                                         Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the def stock .');
@@ -605,6 +633,10 @@ class StockReceiptController extends Controller
                                     if($stockwarehouse->item_id == $modelReceivedItem->item_id && $stockwarehouse->uom_id == $modelReceivedItem->alt_item_uom)
                                     {
                                         $stockwarehouse->quantity = $stockwarehouse->quantity - $modelReceivedItem->alt_item_qty;
+                                        $stockwarehouse->last_transaction_type = 'REC';
+                                        $stockwarehouse->last_transaction_id = $modelsStockReceipt->id;
+                                        $stockwarehouse->last_transaction_item_id = $modelReceivedItem->id;
+                                        $stockwarehouse->last_transaction_status = 'CAN';
                                         if(!($flag = $stockwarehouse->save(false)))
                                         {
                                             Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the alt stock .');
