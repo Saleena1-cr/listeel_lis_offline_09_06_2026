@@ -1,0 +1,2 @@
+ALTER TABLE `item_uom` ADD `real_sales_price` DECIMAL(11,2) NULL DEFAULT NULL AFTER `item_factory_price`;
+ALTER TABLE `sales_item` ADD `real_sales_price` DECIMAL(11,2) NULL DEFAULT NULL AFTER `sales_item_discount_price_with_tax`;

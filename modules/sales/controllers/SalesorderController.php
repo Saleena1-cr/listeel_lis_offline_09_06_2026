@@ -767,6 +767,16 @@ class SalesorderController extends Controller
                                     $item->id = $counter_item->value;
                                     $item->sales_order_id = $salesorder->id;
                                     $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
+
+                                    //for GST
+                                    if(!$default->real_sales_price) {
+                                        $transaction->rollback();
+                                        $itemdetail=Item::findOne($item->item_id);
+                                        Yii::$app->session->setFlash('warning', 'Please set <b>REAL SALES PRICE</b> for item: '.$itemdetail->item_code);
+                                        return $this->redirect(Yii::$app->request->referrer);
+                                    }
+                                    $item->real_sales_price = $default->real_sales_price;
+
                                     //$price=$this->get_salesprice_tax($item->item_id,$item->sales_item_uom);
                                     $itemdetail=Item::findOne($item->item_id);
 
@@ -1110,10 +1120,12 @@ class SalesorderController extends Controller
                                 $item->sales_item_uom = $itemdetail->item_def_uom;
                                 $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
                                 if(!$default) {
+                                    $transaction->rollback();
                                     Yii::$app->session->setFlash('warning', 'Unable to fetch UOM for item: <b>'.$itemdetail->item_code.'</b>');
                                     return $this->redirect(['create']);
                                 }
                             } else {
+                                $transaction->rollback();
                                 $itemdetail=Item::findOne($item->item_id);
                                 Yii::$app->session->setFlash('warning', 'Unable to fetch item: <b>'.$itemdetail->item_code.'</b>. Please try again.');
                                 return $this->redirect(['create']);
@@ -1124,6 +1136,15 @@ class SalesorderController extends Controller
                         $itemdetail=Item::findOne($item->item_id);
 
                         $item->sales_item_price_with_tax = $default->item_sales_price;
+
+                        // for GST
+                        if(!$default->real_sales_price) {
+                            $transaction->rollback();
+                            Yii::$app->session->setFlash('warning', 'Please set <b>REAL SALES PRICE</b> for item: '.$itemdetail->item_code);
+                            return $this->redirect(['create']);
+                        }
+                        $item->real_sales_price = $default->real_sales_price;
+
                         //for accounting transaction
                         $total_sales_item_price_with_tax = $total_sales_item_price_with_tax + ($item->sales_item_price_with_tax * $item->sales_item_qty);
 

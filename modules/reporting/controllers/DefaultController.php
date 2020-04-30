@@ -6,10 +6,13 @@ use yii\web\Controller;
 
 use Yii;
 use app\modules\sales\models\Salespayment; 
-//use app\models\StockReceipt;
-//use app\models\Branch;
-//use app\models\ReceivedItem;
-//use app\models\PurchaseOrder;
+use app\modules\sales\models\Salesorder;
+use app\modules\sales\models\Salesitem;
+use app\modules\sales\models\Itemtax;
+use app\modules\sales\models\Item;
+use app\modules\sales\models\Uom;
+use app\modules\setup\models\Tax;
+use yii\helpers\ArrayHelper;
 use yii\data\Pagination;
 use kartik\mpdf\Pdf;
 
@@ -22,6 +25,75 @@ class DefaultController extends Controller
     public function actionIndex()
     {
         return $this->render('index');
+    }
+
+    public function actionGst($s='',$e='',$col='', $showsp='') {
+    	if(!$col)
+	    	$col = 'real_sales_price';
+    	if(!$s || !$e)
+    		$s = $e = date('Y-m-d');
+    	else {
+    		$s = date('Y-m-d', strtotime($s));
+    		$e = date('Y-m-d', strtotime($e));
+    	}
+
+    	$tax_codes = ArrayHelper::map(Tax::find()->all(), 'id', 'tax_code');
+    	$item_taxes = Itemtax::find()->asArray()->select('item_type_id, item_tax_id, item_tax_value')->all();
+    	$item_type_tax = [];
+    	foreach ($item_taxes as $item_tax) {
+    		$item_type_tax[$item_tax['item_type_id']][$item_tax['item_tax_id']] = $item_tax['item_tax_value'];
+    	}
+
+    	$item_types = ArrayHelper::map(Item::find()->asArray()->select('id, item_type_id')->all(), 'id', 'item_type_id');
+    	$uoms = ArrayHelper::map(Uom::find()->all(), 'id', 'uom_code');
+    	$items = ArrayHelper::map(Item::find()->all(), 'id', 'item_code');
+
+    	$sales = Salesorder::find()->asArray()->select('sales_order_no, created_date, item_id, sales_item_uom, sales_item_qty, real_sales_price, sales_item_discount_price, sales_item_cost_price, sales_item_discount_price_with_tax')
+    		->leftJoin('sales_item', 'sales_order.id=sales_order_id')
+    		->where(['BETWEEN', 'created_date', $s, $e])->andWhere(['sales_order_status'=>'FDL'])->orderBy('sales_order.id ASC')->all();
+
+    	$data = [];
+    	$sales_item = [];
+		$tax_rows = [];
+    	foreach ($sales as $i => $sale) {
+    		if(!isset($items[$sale['item_id']])) {
+    			echo '<h3>Item id not found - item_id: '.$sale['item_id'].' ('.$sale['sales_order_no'].')</h3>';
+    			die;
+    		}
+
+    		$sales_item['item'] = $items[$sale['item_id']];
+    		$sales_item['uom'] = isset($uoms[$sale['sales_item_uom']]) ? $uoms[$sale['sales_item_uom']] : '';
+    		$sales_item['sales_item_qty'] = round($sale['sales_item_qty'],2);
+    		$sales_item['real_sales_price'] = $sale[$col];
+    		$sales_item['tax'] = [];		// need reset
+
+    		if(!isset($item_types[$sale['item_id']])) {
+    			echo '<h3>Item type missing for item id: '.$items[$sale['item_id']].' ('.$sale['sales_order_no'].')</h3>';
+    			die;
+    		}
+    		$item_type = $item_types[$sale['item_id']];
+    		foreach ($item_type_tax[$item_type] as $tax_id => $tax_value) {
+    			$sales_item['tax'][$tax_codes[$tax_id].' ('.$tax_value.'%)'] = round(($sales_item['real_sales_price'] * $sale['sales_item_qty'] * $tax_value) / 100, 2);
+
+    			// tax types counter for each sales order
+				$tax_rows[$sale['sales_order_no']] = isset($tax_rows[$sale['sales_order_no']]) ? $tax_rows[$sale['sales_order_no']]+1 : 1;
+    		}
+
+    		$sales_item['sp'] = $sale['sales_item_discount_price_with_tax'];
+
+    		$created_date = date('d-M-Y', strtotime($sale['created_date']));
+    		$data[$sale['sales_order_no']]['created_date'] = date('d-M-Y', strtotime($sale['created_date']));
+    		$data[$sale['sales_order_no']]['tax_rows'] = $tax_rows[$sale['sales_order_no']];
+    		$data[$sale['sales_order_no']]['items'][] = $sales_item;
+    	}
+
+    	return $this->render('gst', [
+    		'data' => $data,
+    		's' => $s,
+    		'e' => $e,
+    		'showsp' => $showsp,
+    		'col' => $col
+    	]);
     }
 	
 	public function actionStockreceipt()

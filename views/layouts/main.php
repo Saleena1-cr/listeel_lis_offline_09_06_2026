@@ -266,6 +266,9 @@ $exp_request_count = $exp_request_count['c'];
 
 											 '<li class="divider"></li>',
 											 ['label' => 'Tax Report', 'url' => ['/reporting/default/saletax']],
+
+											 '<li class="divider"></li>',
+											 ['label' => 'GST Report', 'url' => ['/reporting/default/gst']],
 										],
 								  ];
 				    $username = Yii::$app->user->identity->username;

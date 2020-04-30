@@ -38,6 +38,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'item_show_price',
             'item_cost_price',
 			'item_factory_price',
+            'real_sales_price',
             'item_updated_by',
             'item_updated_on',
             'item_update_ops',

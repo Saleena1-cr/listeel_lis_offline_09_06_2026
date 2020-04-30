@@ -322,6 +322,14 @@ class SalesOrderOnlineController extends Controller
 			die();*/
 						//$price=$this->get_salesprice_tax($item->item_id,$item->sales_item_uom);
 						$itemdetail=Item::findOne($item->item_id);
+
+						// for GST
+						if(!$default->real_sales_price) {
+                            $transaction->rollback();
+                            Yii::$app->session->setFlash('warning', 'Please set <b>REAL SALES PRICE</b> for item: '.$itemdetail->item_code);
+                            return $this->redirect(Yii::$app->request->referrer);
+                        }
+                        $salesModel->real_sales_price = $default->real_sales_price;
 						
 						//$salesModel->sales_item_price_with_tax = $default->item_sales_price;
 						$salesModel->sales_item_price_with_tax = $item->sales_item_price_with_tax;

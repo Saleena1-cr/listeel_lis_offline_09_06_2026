@@ -38,8 +38,9 @@ class Itemuom extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['item_id', 'uom_id','item_cost_price','item_sales_price','item_reorder_qty','item_factory_price'], 'required'],
+            [['item_id', 'uom_id','item_cost_price','item_sales_price','item_reorder_qty','item_factory_price','real_sales_price'], 'required'],
             [['item_id', 'uom_id'], 'integer'],
+            ['real_sales_price', 'number', 'min'=>1],
 			[['item_id', 'uom_id'], 'unique', 'targetAttribute' => ['item_id','uom_id']],
             [['item_reorder_qty', 'item_sales_price', 'item_show_price', 'item_cost_price','item_factory_price'], 'number'],
             [['item_updated_on'], 'safe'],

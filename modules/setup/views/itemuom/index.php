@@ -37,6 +37,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'uom.uom_code',
             'item_reorder_qty',
             'item_sales_price',
+            'real_sales_price',
             // 'item_show_price',
             // 'item_cost_price',
             // 'item_updated_by',

@@ -46,6 +46,8 @@ use app\modules\setup\models\Uom;
 
     <?= $form->field($model, 'item_cost_price')->textInput(['maxlength' => true]) ?>
 
+    <?= $form->field($model, 'real_sales_price') ?>
+
     <?= $form->field($model, 'item_updated_by')->hiddenInput()->label(false); ?>
 
     <?= $form->field($model, 'item_updated_on')->hiddenInput()->label(false); ?>
