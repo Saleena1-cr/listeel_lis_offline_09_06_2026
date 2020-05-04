@@ -51,7 +51,7 @@ for($i = 1; $i <= 12; $i++)
         
         $mon=date('M',strtotime($start_month));
         $month=date('Y-m',strtotime($start_month));
-        $sales_y[$mon] = Salesorder::find()->where(['like','created_date',$month])->andwhere(['!=','sales_order_status','CAN'])->sum('sales_order_net_total');
+        $sales_y[$mon] = Salesorder::find()->where(['like','created_date',$month])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['NOT',['LIKE', 'sales_order_no','OPEN']])->sum('sales_order_net_total');
 
         $purchase_y[$mon] = PurchaseOrder::find()->where(['like','purchase_order_date',$month])->andwhere(['!=','purchase_order_status','CAN'])->sum('purchase_order_amount');
 

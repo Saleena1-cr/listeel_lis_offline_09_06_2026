@@ -179,7 +179,7 @@ class StockController extends Controller
                     $server_name   = "localhost";
                     $username      = "root";
                     $password      = "";
-                    $database_name = "lis2018";
+                    $database_name = "lis2019";
                     $database_name2 = $dbname;
                     $date_string   = date("Ymd");
 
@@ -203,7 +203,7 @@ class StockController extends Controller
                 $sql = "CREATE DATABASE ".$database_name2;
                 if (mysqli_query($conn, $sql)) 
                 {
-                    $cmd = "/xampp/mysql/bin/mysqldump --log-error=mysqldump_error.log -h {$server_name} -u {$username} --no-data {$database_name} purchase_order_item  purchase_payment account purchase_order_invoice received_item stock_receipt purchase_order sales_item sales_payment sales_order_invoice sales_item_tax sales_return_item sales_return reserved_item reserve delivered_item stock_delivery sales_order recovery distributed_item stock_distribution expenditure online_sales_complete sales_item_online sales_order_online stock_audit deposit branch_cash_transfer sales_order_stats > " . $BACKUP_PATH . "{$date_string}_{$database_name}.sql && /xampp/mysql/bin/mysqldump  -h {$server_name} -u {$username} {$database_name} auth_assignment auth_item auth_item_child auth_rule branch counter counter_dailly counter_update customer customer_type financial_year item item_tax item_type item_uom payment_option status stock supplier supplier_item supplier_type tax uom  user token user_branch warehouse driver online_status truck truck_assign truck_type user2 >> " . $BACKUP_PATH . "{$date_string}_{$database_name}.sql
+                    $cmd = "/xampp/mysql/bin/mysqldump --log-error=mysqldump_error.log -h {$server_name} -u {$username} --no-data {$database_name} purchase_order_item  purchase_payment account purchase_order_invoice received_item stock_receipt purchase_order sales_item sales_payment sales_order_invoice sales_item_tax sales_return_item sales_return reserved_item reserve delivered_item stock_delivery sales_order recovery distributed_item stock_distribution expenditure online_sales_complete sales_item_online sales_order_online stock_audit deposit branch_cash_transfer sales_order_stats  sales_closing sales_closing_items sales_closing_type > " . $BACKUP_PATH . "{$date_string}_{$database_name}.sql && /xampp/mysql/bin/mysqldump  -h {$server_name} -u {$username} {$database_name} auth_assignment auth_item auth_item_child auth_rule branch counter counter_dailly counter_update customer customer_type financial_year item item_tax item_type item_uom payment_option status stock supplier supplier_item supplier_type tax uom  user token user_branch warehouse driver online_status truck truck_assign truck_type user2 reward_point_settings >> " . $BACKUP_PATH . "{$date_string}_{$database_name}.sql
                         ";
 
                     $arr_out = array();

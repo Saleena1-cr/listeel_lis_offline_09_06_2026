@@ -4,7 +4,7 @@
  */
  extract($_POST);
 
-$con = new mysqli('localhost','root','','lis2019');
+$con = new mysqli('localhost','root','','lis2020');
 
 $q = "SELECT finger FROM user WHERE username='".$id."'";
 

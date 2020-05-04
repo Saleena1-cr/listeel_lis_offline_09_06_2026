@@ -118,11 +118,11 @@ class SiteController extends Controller
                 $date2=date('Y-m-d',strtotime($date2));
                 //echo $date1."=======".$date2."<br>";
                 
-                $sales[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->sum('sales_order_net_total');
+                $sales[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['NOT',['LIKE', 'sales_order_no','OPEN']])->sum('sales_order_net_total');
 
                 $purchase[$i] = PurchaseOrder::find()->where(['between','purchase_order_date',$date1,$date2])->andwhere(['!=','purchase_order_status','CAN'])->sum('purchase_order_amount');
 
-                $branch_sales[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['branch_id'=> Yii::$app->user->identity->branchs])->sum('sales_order_net_total');
+                $branch_sales[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['NOT',['LIKE', 'sales_order_no','OPEN']])->andwhere(['branch_id'=> Yii::$app->user->identity->branchs])->sum('sales_order_net_total');
 
                
 
@@ -165,7 +165,7 @@ class SiteController extends Controller
                                 $date2=date('Y-m-d',strtotime($date2));
                                 //echo $date1."=======".$date2."<br>";
                                 
-                                $sales_s1[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->sum('sales_order_net_total');
+                                $sales_s1[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['NOT',['LIKE', 'sales_order_no','OPEN']])->sum('sales_order_net_total');
 
                                 $purchase_s1[$i] = PurchaseOrder::find()->where(['between','purchase_order_date',$date1,$date2])->andwhere(['!=','purchase_order_status','CAN'])->sum('purchase_order_amount');
 
@@ -221,15 +221,15 @@ class SiteController extends Controller
                                 $date1=date('Y-m-d',strtotime($date1));
                                 $date2=date('Y-m-d',strtotime($date2));
 
-                                $sales_s1[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->sum('sales_order_net_total');
+                                $sales_s1[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['NOT',['LIKE', 'sales_order_no','OPEN']])->sum('sales_order_net_total');
 
-                                $branch_sales[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['branch_id'=> Yii::$app->user->identity->branchs])->sum('sales_order_net_total');
+                                $branch_sales[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['NOT',['LIKE', 'sales_order_no','OPEN']])->andwhere(['branch_id'=> Yii::$app->user->identity->branchs])->sum('sales_order_net_total');
 
 
                                 if($model->branch_n)
                                 {
                                     
-                                     $sales_s1[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['branch_id'=> $model->branch_n])->sum('sales_order_net_total');
+                                     $sales_s1[$i] = Salesorder::find()->where(['between','created_date',$date1,$date2])->andwhere(['!=','sales_order_status','CAN'])->andwhere(['NOT',['LIKE', 'sales_order_no','OPEN']])->andwhere(['branch_id'=> $model->branch_n])->sum('sales_order_net_total');
                                 }
                                 /*echo "<pre>";
                                 print_r($branch_sales[2]);
