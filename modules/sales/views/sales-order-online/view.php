@@ -22,6 +22,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
 $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
 
+$paid_online = Yii::$app->db2->createCommand("SELECT paid_amount FROM online_payment WHERE sales_order_id=9126 AND razor_signature IS NOT NULL")->queryOne();
+if($paid_online) {
+	$salespayment->sales_payment_mode = 'NETBN';
+	$salespayment->sales_payment_amt = $paid_online['paid_amount'];
+}
+
 ?>
 <div class="sales-order-online-view">
 
@@ -394,14 +400,20 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
 											{
 											reward_point_discount = 0;
 										}
+
 									net_total = net_total + transport - discount - reward_point_discount;
 									//alert(net_total);
 									$("#salesorder-sales_order_net_total").val(net_total);
 									
-									$("#salespayment-sales_payment_amt").val(0);
-									$("#salesorder-sales_order_due").val(net_total);
+									// $("#salespayment-sales_payment_amt").val(0);
+									var payment = $("#salespayment-sales_payment_amt").val();
+									if(payment.length)
+										payment = parseInt(payment);
+									else
+										payment = 0;
+									$("#salesorder-sales_order_due").val(net_total - payment);
 									
-									$("#due").val(net_total);
+									$("#due").val($("#salesorder-sales_order_due").val());
 									$("#advance").val("0");
 									
 									temp = $("#salesorder-sales_order_net_total").val();
@@ -441,7 +453,7 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
             <label class="control-label">Transport Charge</label>
         </div>
         <div class="col-sm-6">
-            <?= $form->field($salesorder, 'sales_order_transport_charge')->textInput(['maxlength' => true])->label(false) ?>
+            <?= $form->field($salesorder, 'sales_order_transport_charge')->textInput(['autocomplete'=>'off', 'maxlength' => true])->label(false) ?>
         </div>
        
     </div>
@@ -451,7 +463,7 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
             <label class="control-label">Discount Amount</label>
         </div>
         <div class="col-sm-6">
-            <?= $form->field($salesorder, 'sales_order_discount_amt')->textInput(['maxlength' => true, 'readonly'=>($canEditDiscount?false:true)])->label(false) ?>
+            <?= $form->field($salesorder, 'sales_order_discount_amt')->textInput(['autocomplete'=>'off', 'maxlength' => true, 'readonly'=>($canEditDiscount?false:true)])->label(false) ?>
         </div>
     </div>
 
@@ -460,7 +472,7 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
             <label class="control-label">Reward Point Discount</label>
         </div>
         <div class="col-sm-6">
-            <?= $form->field($salesorder, 'reward_point_discount')->label(false) ?>
+            <?= $form->field($salesorder, 'reward_point_discount')->textInput(['autocomplete'=>'off'])->label(false) ?>
         </div>
         
     </div>
@@ -500,7 +512,7 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
             <label class="control-label">Payment Amount</label>
         </div>
         <div class="col-sm-6">
-            <?= $form->field($salespayment, 'sales_payment_amt')->textInput(['maxlength' => true,
+            <?= $form->field($salespayment, 'sales_payment_amt')->textInput(['autocomplete'=>'off', 'maxlength' => true,
 			'oninput' => 'if(($("#payment_mode").select2("val") == "")){
                 alert("select the payment mode")}'])->label(false) ?>
         </div>
@@ -648,14 +660,20 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
 					{
 					reward_point_discount = 0;
 				}
+
 			net_total = net_total + transport - discount - reward_point_discount;
 			//alert(net_total);
 			$('#salesorder-sales_order_net_total').val(net_total);
 			
-			$('#salespayment-sales_payment_amt').val(0);
-			$('#salesorder-sales_order_due').val(net_total);
+			// $('#salespayment-sales_payment_amt').val(0);
+			var payment = $('#salespayment-sales_payment_amt').val();
+			if(payment.length)
+				payment = parseInt(payment);
+			else
+				payment = 0;
+			$('#salesorder-sales_order_due').val(net_total - payment);
 			
-			$('#due').val(net_total);
+			$('#due').val($('#salesorder-sales_order_due').val());
 			$('#advance').val('0');
 			
 			temp = $('#salesorder-sales_order_net_total').val();
@@ -671,6 +689,10 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
 			});
 
 			$('#salesorder-sales_order_discount_amt').keyup(function(){
+				total_cal();
+			});
+
+			$('#salesorder-reward_point_discount').keyup(function(){
 				total_cal();
 			});
 
