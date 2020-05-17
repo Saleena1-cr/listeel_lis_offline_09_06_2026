@@ -597,18 +597,19 @@ class StockDeliveryController extends Controller
 							if ( $modelSalesOrder->online == 'Y' ) {
 								$salesOnline = SalesOrderOnline::find()->where(['sales_order_no' => $modelSalesOrder->sales_order_no])->one();
 								if ( $salesOnline ) {
-									// calculate point from salesItem total and insert into reward points here
-									// transport charge has been excluded from point calculation
-									$rew_setting = Yii::$app->db2->createCommand("SELECT percentage/100 AS percentage, validity FROM reward_point_settings")->queryOne();
+									if (strpos($modelSalesOrder->sales_order_no, 'SOWEB') !== false) {
+										// calculate point from salesItem total and insert into reward points here
+										// transport charge has been excluded from point calculation
+										$rew_setting = Yii::$app->db2->createCommand("SELECT percentage/100 AS percentage, validity FROM reward_point_settings")->queryOne();
 
-									$total_amt = $modelSalesOrder->sales_order_net_total - $modelSalesOrder->sales_order_transport_charge;
-									$point = floor($total_amt * $rew_setting['percentage']);
-									$valid_days = $rew_setting['validity'];
-									$start_date = date('Y-m-d');
-									$expire_date = date('Y-m-d', strtotime($start_date.'+'.$valid_days.'days'));
-									Yii::$app->db2->createCommand('INSERT INTO reward_point(client_id, sales_order_id, point, start_date, expire_date) VALUES ('.$salesOnline->client_id.', '.$salesOnline->id.', '.$point.', "'.$start_date.'", "'.$expire_date.'")')->execute();
-
-									// may send SMS here
+										$total_amt = $modelSalesOrder->sales_order_net_total - $modelSalesOrder->sales_order_transport_charge;
+										$point = floor($total_amt * $rew_setting['percentage']);
+										$valid_days = $rew_setting['validity'];
+										$start_date = date('Y-m-d');
+										$expire_date = date('Y-m-d', strtotime($start_date.'+'.$valid_days.'days'));
+										Yii::$app->db2->createCommand('INSERT INTO reward_point(client_id, sales_order_id, point, start_date, expire_date) VALUES ('.$salesOnline->client_id.', '.$salesOnline->id.', '.$point.', "'.$start_date.'", "'.$expire_date.'")')->execute();
+										// may send SMS here
+									}
 								}
 							}
 							
