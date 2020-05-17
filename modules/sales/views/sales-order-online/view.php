@@ -26,6 +26,9 @@ $paid_online = Yii::$app->db2->createCommand("SELECT paid_amount FROM online_pay
 if($paid_online) {
 	$salespayment->sales_payment_mode = 'NETBN';
 	$salespayment->sales_payment_amt = $paid_online['paid_amount'];
+	$showmsg = true;
+} else {
+	$showmsg = false;
 }
 
 ?>
@@ -507,8 +510,17 @@ if($paid_online) {
         
     </div>
 
-    <div class="">
-		<div class="col-sm-6">
+    <div>
+		<div class="col-sm-6" style="position: relative;">
+	    	<?php if($showmsg) { ?>
+	    		<div class="online_payment received">
+	    			<span class="glyphicon glyphicon-thumbs-up"></span> Online payment received: <b>&#8377;<?= $paid_online['paid_amount'] ?>/-</b>
+	    		</div>
+	    	<?php } else { ?>
+	    		<div class="online_payment notreceived">
+	    			<span class="glyphicon glyphicon-thumbs-down"></span> Online payment not received</b>
+	    		</div>
+	    	<?php } ?>
             <label class="control-label">Payment Amount</label>
         </div>
         <div class="col-sm-6">
@@ -577,6 +589,25 @@ if($paid_online) {
 	</section>
 
 </div>
+
+<style type="text/css">
+.online_payment {
+    position: absolute;
+    left: -150%;
+    border-radius: 4px;
+    padding: 3px 10px;
+}
+.online_payment.received {
+	color: #388e3c;
+    background-color: #e8f5e9;
+    border: thin solid #c8e6c9;
+}
+.online_payment.notreceived {
+	color: #d32f2f;
+    background-color: #ffcdd2;
+    border: thin solid #ef9a9a;
+}
+</style>
 
 <?php 
 	
