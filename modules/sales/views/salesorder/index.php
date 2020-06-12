@@ -14,6 +14,8 @@ use kartik\select2\Select2;
 
 $this->title = 'Salesorders';
 $this->params['breadcrumbs'][] = $this->title;
+
+$today = date('Y-m-d');
 ?>
 <div class="salesorder-index">
 
@@ -73,7 +75,17 @@ $this->params['breadcrumbs'][] = $this->title;
 				'subGroupOf'=>1 // supplier column index is the parent group
             ],
             //'branch.branch_name',
-            'sales_order_no',
+            [
+            	'attribute'=>'sales_order_no',
+            	'value' => function($model) use($today) {
+            		$txt = '<div>'.$model->sales_order_no.'</div>';
+            		if($model->delivery_date > $today) {
+            			$txt.= '<div class="text-center" title="Future delivery"><small><b class="text-primary">'.$model->delivery_date.'</b> <span class="text-muted glyphicon glyphicon-time"></span></small></div>';
+            		}
+            		return $txt;
+            	},
+            	'format' => 'raw'
+            ],
             [
                 'label'=>'Status',
                 'attribute'=>'sales_order_status',

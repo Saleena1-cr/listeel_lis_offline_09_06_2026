@@ -13,6 +13,7 @@ use app\modules\setup\models\OnlineStatus;
 
 $this->title = 'Sales Order Onlines';
 //$this->params['breadcrumbs'][] = $this->title;
+$today = date('Y-m-d');
 ?>
 <div class="sales-order-online-index">
 
@@ -117,7 +118,26 @@ $this->title = 'Sales Order Onlines';
 					
 				},
 			],
-            'date',
+			[
+				'attribute'=>'delivery_date',
+				'value' => function($model) use($today) {
+					if($model->status=='Price Confirmed') {
+						if($today==$model->delivery_date) {
+							$txt = '<div title="Requested Delivery Today"><b class="text-success">'.$model->delivery_date.'</b></div>';
+						} else if($today > $model->delivery_date) {
+							$txt = '<div title="Past Delivery Date!"><b class="text-danger">'.$model->delivery_date.'</b> <span class="glyphicon glyphicon-exclamation-sign text-danger"></span></div>';
+						} else {
+							$txt = '<div title="Future Delivery Date"><b class="text-primary">'.$model->delivery_date.'</b> <span class="text-muted glyphicon glyphicon-time"></span></div>';
+						}
+					} else {
+						$txt = '<div>'.$model->delivery_date.'</div>';
+					}
+					$txt.= '<div><small><small class="text-muted">Ordered: '.date('Y-m-d', strtotime($model->date)).'</small></small></div>';
+					return $txt;
+				},
+				'format' => 'raw'
+			],
+            // 'date',
             'description',
 			//'remark',
             //'created_by',
@@ -129,13 +149,7 @@ $this->title = 'Sales Order Onlines';
 					$status_id = OnlineStatus::findOne(['id' => $model->status]);
 					return $status = $model->status;
 				},
-				'filterType'=>GridView::FILTER_SELECT2,
-				'filter'=>ArrayHelper::map(OnlineStatus::find()->where(['status' => 'Y'])->orderBy('id')->asArray()->all(), 'id', 'status_name'),
-				'filterWidgetOptions'=>[
-					'pluginOptions'=>['allowClear'=>true],
-				],
-				'filterInputOptions'=>['placeholder'=>'Any category'],
-				'width'=>'180px',
+				'filter'=>ArrayHelper::map(OnlineStatus::find()->where(['status' => 'Y'])->orderBy('id')->asArray()->all(), 'status_name', 'status_name')
 			],
 			'coupon_code',
             // 's_date',

@@ -20,7 +20,7 @@ class SalesOrderOnlineSearch extends SalesOrderOnline
     {
         return [
             [['id', 'client_id', 'created_by', 'updated_by'], 'integer'],
-            [['date', 'description', 'status', 'new_order','remark', 'sales_order_no', 'payment_mode'], 'safe'],
+            [['date', 'description', 'status', 'new_order','remark', 'sales_order_no', 'payment_mode', 'delivery_date'], 'safe'],
         ];
     }
 
@@ -46,9 +46,19 @@ class SalesOrderOnlineSearch extends SalesOrderOnline
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
-			'sort'=> ['defaultOrder' => ['date' => SORT_DESC]],
+			'sort'=> [
+                'attributes' => [
+                    'delivery_date' => [
+                        'asc' => ['delivery_date' => SORT_ASC, 'date' => SORT_DESC],
+                        'desc' => ['delivery_date' => SORT_DESC, 'date' => SORT_ASC],
+                    ],
+                    'date',
+                ],
+                'defaultOrder' => ['delivery_date' => SORT_DESC]
+            ],
         ]);
 
+        $this->status = 'Price Confirmed';
         $this->load($params);
 
         if (!$this->validate()) {
@@ -63,16 +73,17 @@ class SalesOrderOnlineSearch extends SalesOrderOnline
             'id' => $this->id,
             'client_id' => $this->client_id,
             'DATE(date)' => $this->date,
+            'delivery_date' => $this->delivery_date,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
 			'new_order' => $this->new_order,
 			'payment_mode' => $this->payment_mode,
+            'status' => $this->status,
         ]);
 
         $query->andFilterWhere(['like', 'description', $this->description])
 			->andFilterWhere(['like', 'sales_order_no', $this->sales_order_no])
-			->andFilterWhere(['like', 'description', $this->remark])
-            ->andFilterWhere(['like', 'status', $this->status]);
+			->andFilterWhere(['like', 'description', $this->remark]);
 			
 		/* if (!empty($params['SalesOrderOnlineSearch']['client_id']))
 		$cus = Customer::find()->where(['online_id' => $this->client_id])->one();

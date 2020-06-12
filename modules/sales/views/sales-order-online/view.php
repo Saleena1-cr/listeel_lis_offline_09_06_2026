@@ -34,6 +34,20 @@ if($paid_online) {
 ?>
 <div class="sales-order-online-view">
 
+	<?php if($model->status=='Price Confirmed' && $model->delivery_date > date('Y-m-d')) { ?>
+		<div class="future-delivery">Requested Delivery On:<div class="text-center"><b><?= date('l, d M Y', strtotime($model->delivery_date)) ?></b></div></div>
+		<style type="text/css">
+			.future-delivery {
+			    position: absolute;
+			    right: 1%;
+			    padding: 6px 12px;
+			    border-radius: 3px;
+			    background: #2196f3;
+			    color: #fff;
+			}
+		</style>
+	<?php } ?>
+
     <?php // Html::encode($this->title) ?>
 <?php
 	echo '<input type="hidden" id="salesOrder" value="'.$model->id.'">';
@@ -304,7 +318,7 @@ if($paid_online) {
                     <div class="row">
                         <div class="col-sm-2">
 							<?= $form->field($item, "[{$i}]item_name")->dropDownList(
-								ArrayHelper::map(Item::find()->where(['item_active_status' => 'y'])->all(),'id','item_code'),
+								ArrayHelper::map(Item::find()->all(),'id','item_code'),
 								[
 									'disabled' => 'true',
 								])->label(false);

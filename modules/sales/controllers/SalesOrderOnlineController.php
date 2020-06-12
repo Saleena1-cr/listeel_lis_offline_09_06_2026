@@ -265,6 +265,8 @@ class SalesOrderOnlineController extends Controller
 					$salesorder->created_date = date('Y-m-d');
 					$salesorder->sales_order_update_ops = "CRT";
 
+					$salesorder->delivery_date = $model->delivery_date;
+
 					$model->sales_order_no = $salesorder->sales_order_no;
 					$model->save(false);
 					if(!($flag = ($salesorder->save(false) && $counter_order->save(false))))
@@ -930,6 +932,7 @@ class SalesOrderOnlineController extends Controller
 					$salesorder->new_order = 'Y';
 					$salesorder->coupon_code = $row["coupon_code"];
 					$salesorder->reward_point_discount = $row["reward_point_discount"];
+					$salesorder->delivery_date = $row["delivery_date"];
 					$flag = $salesorder->save(false);
 					if ( $flag ) 
 					{

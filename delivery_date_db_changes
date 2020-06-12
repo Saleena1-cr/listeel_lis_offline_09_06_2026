@@ -1,0 +1,5 @@
+ALTER TABLE `sales_order` ADD `delivery_date` DATE NULL DEFAULT NULL COMMENT 'requested delivery date' AFTER `sales_order_remarks`;
+ALTER TABLE `sales_order_online` ADD `delivery_date` DATE NULL DEFAULT NULL COMMENT 'requested delivery date' AFTER `date`;
+
+update sales_order_online set delivery_date=date(`date`) WHERE delivery_date is null;
+update sales_order set delivery_date=created_date where delivery_date is NULL

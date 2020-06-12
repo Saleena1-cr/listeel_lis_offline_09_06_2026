@@ -32,6 +32,20 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <!--<h1><?= Html::encode($this->title) ?></h1>-->
 
+    <?php if($model->status!='FDL' && $model->delivery_date > date('Y-m-d')) { ?>
+		<div class="future-delivery">Requested Delivery On:<div class="text-center"><b><?= date('l, d M Y', strtotime($model->delivery_date)) ?></b></div></div>
+		<style type="text/css">
+			.future-delivery {
+			    position: absolute;
+			    right: 1%;
+			    padding: 6px 12px;
+			    border-radius: 3px;
+			    background: #2196f3;
+			    color: #fff;
+			}
+		</style>
+	<?php } ?>
+
     <p>
         <?php
         if($model->sales_order_status=="NEW"){

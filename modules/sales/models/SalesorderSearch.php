@@ -53,9 +53,9 @@ class SalesorderSearch extends Salesorder
                                     'desc' => ['branch_id' => SORT_DESC],
                                     ],
 
-								'created_date' => [
-                                    'asc' => ['created_date' => SORT_ASC],
-                                    'desc' => ['created_date' => SORT_DESC],
+								'delivery_date' => [
+                                    'asc' => ['delivery_date' => SORT_ASC],
+                                    'desc' => ['delivery_date' => SORT_DESC],
                                     ],
 									
 								'id' => [
@@ -76,7 +76,7 @@ class SalesorderSearch extends Salesorder
                           ],
 
                             'sortParam' => 'post-sort',
-                            'defaultOrder' => ['branch_id' => SORT_ASC, 'created_date' => SORT_DESC, 'id' => SORT_ASC]
+                            'defaultOrder' => ['branch_id' => SORT_ASC, 'delivery_date' => SORT_DESC, 'id' => SORT_ASC]
              ],
 
         ]);
