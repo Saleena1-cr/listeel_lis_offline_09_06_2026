@@ -27,7 +27,7 @@ class DefaultController extends Controller
         return $this->render('index');
     }
 
-    public function actionGst($s='',$e='',$col='', $showsp='') {
+    public function actionGst($s='',$e='',$col='', $showsp='', $excel=0, $pdf=0) {
     	if(!$col)
 	    	$col = 'real_sales_price';
     	if(!$s || !$e)
@@ -87,15 +87,124 @@ class DefaultController extends Controller
     		$data[$sale['sales_order_no']]['items'][] = $sales_item;
     	}
 
-    	return $this->render('gst', [
-    		'data' => $data,
-    		's' => $s,
-    		'e' => $e,
-    		'showsp' => $showsp,
-    		'col' => $col
-    	]);
+    	if($excel)
+    		$this->export_to_excel($data, $s, $e);
+    	else if($pdf)
+	    	return $this->renderAjax('gst', [
+	    		'data' => $data,
+	    		's' => $s,
+	    		'e' => $e,
+	    		'showsp' => $showsp,
+	    		'col' => $col,
+	    		'pdf' => $pdf
+	    	]);
+	    else
+	    	return $this->render('gst', [
+	    		'data' => $data,
+	    		's' => $s,
+	    		'e' => $e,
+	    		'showsp' => $showsp,
+	    		'col' => $col,
+	    		'pdf' => $pdf
+	    	]);
     }
-	
+
+    protected function export_to_excel($data, $s, $e) {
+    	$objPHPExcel = new \PHPExcel();
+    	$sheet=0;
+        $objPHPExcel->setActiveSheetIndex($sheet);
+        $objPHPExcel->getActiveSheet()->setTitle('header')
+        ->setCellValue('A3', 'Sl No.')
+        ->setCellValue('B3', 'Sales Order No.')
+        ->setCellValue('C3', 'Sales Items')
+		->setCellValue('D3', 'Qty')
+        ->setCellValue('E3', 'UOM')
+		->setCellValue('F3', 'Real Sales Price')
+		->setCellValue('G3', 'Total Real S.P')
+		->setCellValue('H3', 'Tax Applicable')
+		->setCellValue('I3', 'Tax Total');
+
+		$objPHPExcel->getActiveSheet()->setCellValue('B1', 'GST Report');
+		$objPHPExcel->getActiveSheet()->setCellValue('C1', date('d-M-Y', strtotime($s)));
+		$objPHPExcel->getActiveSheet()->setCellValue('D1', 'to');
+		$objPHPExcel->getActiveSheet()->setCellValue('E1', date('d-M-Y', strtotime($e)));
+
+    	$sl = 1;
+		$gt_sp = $gt_price = 0;
+		$gt_tax = [];
+
+		$row=4;
+		foreach($data as $sales_order_no => $sales) {
+			$st_sp = $st_price = 0;
+			$st_tax = [];
+
+            $objPHPExcel->getActiveSheet()->setCellValue('A'.$row, $sl++);
+            $objPHPExcel->getActiveSheet()->setCellValue('B'.$row, $sales_order_no);
+
+            foreach($sales['items'] as $i => $item) {
+            	$st_sp+= $item['sp']*$item['sales_item_qty'];
+				$st_price+= $item['real_sales_price']*$item['sales_item_qty'];
+				if($i>0)
+					$row++;
+	            $objPHPExcel->getActiveSheet()->setCellValue('C'.$row, $item['item']);
+	            $objPHPExcel->getActiveSheet()->setCellValue('D'.$row, $item['sales_item_qty']);
+	            $objPHPExcel->getActiveSheet()->setCellValue('E'.$row, $item['uom']);
+	            $objPHPExcel->getActiveSheet()->setCellValue('F'.$row, $item['real_sales_price']);
+	            $objPHPExcel->getActiveSheet()->setCellValue('G'.$row, $item['real_sales_price']*$item['sales_item_qty']);
+	            $j = 0;
+	            foreach($item['tax'] as $tax => $amt) {
+	            	$st_tax[$tax] = isset($st_tax[$tax]) ? $st_tax[$tax] + $amt : $amt;
+	            	if($j++>0)
+	            		$row++;
+	            	$objPHPExcel->getActiveSheet()->setCellValue('H'.$row, $tax);
+	            	$objPHPExcel->getActiveSheet()->setCellValue('I'.$row, $amt);
+            	}	            
+	        }
+	        $row++;
+	        $tax_types_count = count($st_tax)+1;
+	        $objPHPExcel->getActiveSheet()->setCellValue('F'.$row, 'SUB-TOTAL');
+	        $k = 0;
+	        $objPHPExcel->getActiveSheet()->setCellValue('G'.$row, $st_price);
+	        foreach($st_tax as $tax => $s_t) {
+	        	if($k++>0)
+	        		$row++;
+	        	$objPHPExcel->getActiveSheet()->setCellValue('H'.$row, $tax);
+	        	$objPHPExcel->getActiveSheet()->setCellValue('I'.$row, $s_t);
+	        }
+	        $row++;
+	        $objPHPExcel->getActiveSheet()->setCellValue('H'.$row, 'TOTAL TAX');
+	        $objPHPExcel->getActiveSheet()->setCellValue('I'.$row, array_sum($st_tax));
+
+	        $gt_sp+= $st_sp;
+			$gt_price+= $st_price;
+			foreach($st_tax as $tax => $s_t) {
+				$gt_tax[$tax] = isset($gt_tax[$tax]) ? $gt_tax[$tax] + $s_t : $s_t;
+			}
+	        $row++;
+        }
+
+        $tax_types_count = count($gt_tax)+1;
+        $objPHPExcel->getActiveSheet()->setCellValue('F'.$row, 'GRAND TOTAL');
+        $k = 0;
+        $objPHPExcel->getActiveSheet()->setCellValue('G'.$row, $gt_price);
+        foreach($gt_tax as $tax => $g_t) {
+        	if($k++>0)
+        		$row++;
+        	$objPHPExcel->getActiveSheet()->setCellValue('H'.$row, $tax);
+        	$objPHPExcel->getActiveSheet()->setCellValue('I'.$row, $g_t);
+        }
+        $row++;
+        $objPHPExcel->getActiveSheet()->setCellValue('H'.$row, 'TOTAL TAX');
+        $objPHPExcel->getActiveSheet()->setCellValue('I'.$row, array_sum($gt_tax));
+
+        header('Content-Type: application/vnd.ms-excel');
+        $filename = "G.S.T-Report-".date("d-m-Y-His").".xls";
+        header('Content-Disposition: attachment;filename='.$filename .' ');
+        header('Cache-Control: max-age=0');
+        $objWriter = \PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+        $objWriter->save('php://output');
+    }
+
 	public function actionStockreceipt()
     {
 	    //print_r($_GET); exit();

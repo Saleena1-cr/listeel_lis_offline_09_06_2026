@@ -12,8 +12,9 @@ $gt_tax = [];
 $columns = ['real_sales_price'=>'Real Sales Price', 'sales_item_cost_price'=>'Item Cost Price', 'sales_item_discount_price'=>'Item Selling Price'];
 ?>
 
-<h3><?= $this->title ?></h3>
+<h3><?= $this->title ?> | <?= date('d-M-Y', strtotime($s)) ?> - <?= date('d-M-Y', strtotime($e)) ?></h3>
 
+<?php if(!$pdf) { ?>
 <?= Html::beginForm(['gst'], 'GET') ?>
 <div class="row">
 	<div class="col-md-3">
@@ -33,12 +34,19 @@ $columns = ['real_sales_price'=>'Real Sales Price', 'sales_item_cost_price'=>'It
 		<label>Calculate Tax On</label>
 		<?= Html::dropDownList('col', $col, $columns, ['class'=>'form-control']) ?>
 	</div>
-	<div class="col-md-2">
+	<div class="col-md-1">
 		<?= Html::submitButton('Submit', ['class'=>'btn btn-primary btn-sm', 'style'=>'margin-top: 24px;']) ?>
+	</div>
+	<div class="col-md-2 text-center">
+		<?= Html::a('Export to Excel', Yii::$app->request->url.'&excel=1', ['class'=>'btn btn-info btn-sm', 'style'=>'margin-top: 24px;']) ?>
+	</div>
+	<div class="col-md-2">
+		<?= Html::a('Print to PDF', Yii::$app->request->url.'&pdf=1', ['class'=>'btn btn-default btn-sm', 'style'=>'margin-top: 24px;', 'target'=>'_blank']) ?>
 	</div>
 </div>
 <?= Html::endForm() ?>
 <hr>
+<?php } ?>
 
 <p>Total <?= count($data) ?> sales orders</p>
 
@@ -181,4 +189,14 @@ table td, table th {
 	font-size: 14px;
 	color: #424242 !important;
 }
+.hidden {
+	display: none;
+}
 </style>
+
+<?php
+if($pdf)
+$this->registerJs(<<<JS
+window.print();
+JS
+);
