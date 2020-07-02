@@ -268,6 +268,12 @@ class SalesOrderOnlineController extends Controller
 					$salesorder->delivery_date = $model->delivery_date;
 
 					$model->sales_order_no = $salesorder->sales_order_no;
+					// check for duplicate
+					if(Salesorder::find()->where(['sales_order_no'=>$model->sales_order_no])->exists()) {
+						$transaction->rollback();
+						Yii::$app->session->setFlash('danger', 'Tried to create duplicate Sales Order No. Please try again.');
+						return $this->redirect(Yii::$app->request->referrer);
+					}
 					$model->save(false);
 					if(!($flag = ($salesorder->save(false) && $counter_order->save(false))))
 					{
