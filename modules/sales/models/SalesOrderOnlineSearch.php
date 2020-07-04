@@ -46,7 +46,8 @@ class SalesOrderOnlineSearch extends SalesOrderOnline
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
-			'sort'=> [
+            'sort'=> ['defaultOrder' => ['date' => SORT_DESC]],
+			/*'sort'=> [
                 'attributes' => [
                     'delivery_date' => [
                         'asc' => ['delivery_date' => SORT_ASC, 'date' => SORT_DESC],
@@ -55,7 +56,7 @@ class SalesOrderOnlineSearch extends SalesOrderOnline
                     'date',
                 ],
                 'defaultOrder' => ['delivery_date' => SORT_DESC]
-            ],
+            ],*/
         ]);
 
         $this->status = 'Price Confirmed';
