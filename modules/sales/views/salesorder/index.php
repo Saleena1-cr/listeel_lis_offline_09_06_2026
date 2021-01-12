@@ -150,6 +150,8 @@ $today = date('Y-m-d');
                         return Html::a('<span class="glyphicon glyphicon-eye-open"></span>', ['view', 'id' => $model->id]);
                     } else if ($model->sales_order_status == "FDL"  ){
                         return Html::a('<span class="glyphicon glyphicon-eye-open"></span>', ['view', 'id' => $model->id]);
+                    } else if ($model->sales_order_status == "PDL"  ){
+                        return Html::a('<span class="glyphicon glyphicon-eye-open"></span>', ['view', 'id' => $model->id]);
                     } else if ($model->sales_order_status == "SUB" || $model->sales_order_status == "PRO"){
                         return Html::a('<span class="glyphicon glyphicon-eye-open"></span>', ['view', 'id' => $model->id]). Html::a(' '). Html::a('<span class="glyphicon glyphicon-remove-circle"></span>', ['cancel', 'id' => $model->id],['data' => [
                                     'confirm' => 'Are you sure you want to cancel this item?',

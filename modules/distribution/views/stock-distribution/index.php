@@ -53,7 +53,7 @@ $this->title = 'Stock Distributions';
             'attribute'=>'source_branch',
             'width'=>'210px',
             'value'=>function ($model, $key, $index, $widget) {
-                return $model->sourceBranch->branch_name;
+                return $model->sourceBranch ? $model->sourceBranch->branch_name : '-';
             },
             'filterType'=>GridView::FILTER_SELECT2,
             'filter'=>ArrayHelper::map(Branch::find()->orderBy('branch_name')->asArray()->all(), 'id', 'branch_name'),

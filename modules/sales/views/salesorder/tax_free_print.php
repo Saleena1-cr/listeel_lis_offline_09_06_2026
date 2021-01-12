@@ -146,15 +146,17 @@ function print_bills() {
 		<th> : </th>
 		<td><span id='address'> <?php echo $customer->customer_address;?></span></td>
 	</tr>
+	<?php if(!$customer->hide_phone_no) { ?>
 	<tr>
 		<th>Mobile</th>
 		<th> : </th>
 		<td><span id='mobile'> <?php echo $customer->customer_phone;?></span></td>
 	</tr>
+	<?php } ?>
 	<tr>
 		<th>GSTIN</th>
 		<th> : </th>
-		<td><span id='mobile'> <?php echo $customer->gstin;?></span></td>
+		<td><span id='gstin'> <?php echo $customer->gstin;?></span></td>
 	</tr>
 </table>
 </div>

@@ -56,7 +56,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'attribute'=>'branch_id',
             'width'=>'210px',
             'value'=>function ($model, $key, $index, $widget) {
-                return $model->branch->branch_name;
+                return $model->branch ? $model->branch->branch_name : '-';
             },
             'filterType'=>GridView::FILTER_SELECT2,
             'filter'=>ArrayHelper::map(Branch::find()->orderBy('branch_name')->asArray()->all(), 'id', 'branch_name'),

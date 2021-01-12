@@ -19,7 +19,7 @@ class CustomerSearch extends Customer
     {
         return [
             [['id', 'customer_type_id'], 'integer'],
-            [['customer_no', 'customer_active_status', 'customer_name', 'customer_address', 'customer_phone', 'customer_updated_by', 'customer_updated_on', 'customer_update_ops', 'customer_remarks', 'gstin'], 'safe'],
+            [['customer_no', 'customer_active_status', 'customer_name', 'customer_address', 'customer_phone', 'customer_updated_by', 'customer_updated_on', 'customer_update_ops', 'customer_remarks', 'gstin', 'hide_phone_no'], 'safe'],
         ];
     }
 
@@ -57,6 +57,7 @@ class CustomerSearch extends Customer
 
         $query->andFilterWhere([
             'id' => $this->id,
+            'hide_phone_no' => $this->hide_phone_no,
             'customer_type_id' => $this->customer_type_id,
             'customer_updated_on' => $this->customer_updated_on,
         ]);

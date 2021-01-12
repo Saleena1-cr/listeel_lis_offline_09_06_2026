@@ -805,11 +805,11 @@ class SalesorderController extends Controller
                                     {
                                         
                                         $online_sales_order=SalesOrderOnline::find()->where(['sales_order_no'=>$salesorder->sales_order_no])->one();
-                                        /*if(!$online_sales_order) {
-                                            echo 1;die;
+                                        if(!$online_sales_order) {
+                                            echo 'Online Sales Order Not Found:' . $salesorder->sales_order_no.'<br>Please check for duplicate and replace the other order.';die;
                                         }else if(!$itemdetail) {
                                             echo 2;die;
-                                        }*/
+                                        }
                                         $online_sales_item= SalesItemOnline::find()->where(['sales_order_id'=>$online_sales_order->id,'product_id'=>$itemdetail->id])->one();
                                         if(!$online_sales_item) {
                                             echo '<h1>New item addition from online sales order not yet implemented</h1>';die;

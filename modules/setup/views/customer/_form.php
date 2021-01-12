@@ -45,6 +45,8 @@ use app\modules\setup\models\Customertype;
 	
 	<?= $form->field($model, 'gstin')->textInput(['maxlength' => true]) ?>
 
+    <?= $form->field($model, 'hide_phone_no')->checkBox() ?>
+
     <div class="form-group">
         <?= Html::submitButton($model->isNewRecord ? 'Create' : 'Update', ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
     </div>

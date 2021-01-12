@@ -41,7 +41,10 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'branch_update_ops',
             // 'branch_remarks',
 
-            ['class' => 'yii\grid\ActionColumn'],
+            [
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{view} {update}'
+            ],
         ],
     ]); ?>
 

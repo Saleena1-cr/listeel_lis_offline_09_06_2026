@@ -66,6 +66,10 @@ class ExpenditureController extends Controller
     // $id is the id of expense_request from labour_charge database. When called from labour charge pending expenditures page, $id will be sent
     public function actionCreate($id=0)
     {
+        if(!Yii::$app->user->can('Expenditure')) {
+            Yii::$app->session->setFlash('danger', 'Expenditure Role not assigned to your account');
+            return $this->redirect(['index']);
+        }
         $model = new Expenditure();
         $modelEntries = new Entries();
         $modelsEntryitemsDebit = new Entryitems();
@@ -248,6 +252,10 @@ class ExpenditureController extends Controller
      */
     public function actionUpdate($id)
     {
+        if(!Yii::$app->user->can('Expenditure')) {
+            Yii::$app->session->setFlash('danger', 'Expenditure Role not assigned to your account');
+            return $this->redirect(['index']);
+        }
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post()) && $model->save()) {

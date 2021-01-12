@@ -71,7 +71,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
 			
         }
-		if($model->sales_order_status=="SUB"){
+		if($model->sales_order_status=="SUB" || $model->sales_order_status=="PDL"){
 			echo "   ";
             echo Html::a('Deliver', ['/stockDelivery/stock-delivery/create', 'id' => $model->id,], ['class' => 'btn btn-info']);
 			/* if ( $model->online != 'Y' ) {

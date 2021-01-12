@@ -37,7 +37,10 @@ $this->params['breadcrumbs'][] = $this->title;
             'branch.branch_name',
             // 'warehouse_active_status',
 
-            ['class' => 'yii\grid\ActionColumn'],
+            [
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{view} {update}'
+            ],
         ],
     ]); ?>
 

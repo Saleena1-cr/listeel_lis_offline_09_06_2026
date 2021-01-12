@@ -37,6 +37,13 @@ $this->params['breadcrumbs'][] = $this->title;
             'customer_active_status',
             'customerType.customer_type_desc',
             'customer_name',
+            [
+                'attribute' => 'hide_phone_no',
+                'value' => function($model) {
+                    return $model->hide_phone_no ? 'Hidden' : 'Visible';
+                },
+                'filter' => [1=>'Hidden', 0=>'Visible'],
+            ],
             // 'customer_address',
             // 'customer_phone',
             // 'customer_updated_by',

@@ -50,6 +50,7 @@ class Customer extends \yii\db\ActiveRecord
             [['customer_name', 'customer_address', 'customer_remarks'], 'string', 'max' => 255],
             [['customer_update_ops'], 'string', 'max' => 3],
 			[['gstin'], 'string', 'max' => 30],
+            ['hide_phone_no', 'safe']
         ];
     }
 
