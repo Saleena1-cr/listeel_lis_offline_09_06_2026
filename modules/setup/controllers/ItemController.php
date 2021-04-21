@@ -68,7 +68,10 @@ class ItemController extends Controller
 		$model->item_updated_by = Yii::$app->user->identity->username;
 
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
-
+            $connected = @fsockopen("liandsons.com", 80); 
+            if (!$connected){
+                Yii::$app->getSession()->setFlash('warning',"Item created. But not uploaded because of poor internet connection. Please click the upload button for the item to upload later.");
+            }
             $uom=Uom::find()->where(['id'=>$model->item_def_uom,'uom_active_status' => "y"])->one();
             $sales = Yii::$app->db2->createCommand('INSERT INTO product ( id,product_type_id, name, details, status , uom) VALUES ( "'.$model->id.'","'.$model->item_type_id.'", "'.$model->item_code.'", "'.$model->item_desc.'", "A", "'.$uom->uom_code.'")');
             $test = $sales->execute();
@@ -89,6 +92,23 @@ class ItemController extends Controller
         }
     }
 
+    public function actionUpload($item_id) {
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('danger',"No Internet Connection available for Item Upload!");
+        } else {
+            $model = $this->findModel($item_id);
+            $uom=Uom::find()->where(['id'=>$model->item_def_uom,'uom_active_status' => "y"])->one();
+            $query = Yii::$app->db2->createCommand('INSERT INTO product ( id,product_type_id, name, details, status , uom) VALUES ( "'.$model->id.'","'.$model->item_type_id.'", "'.$model->item_code.'", "'.$model->item_desc.'", "A", "'.$uom->uom_code.'")')->execute();
+            if($query) {
+                Yii::$app->getSession()->setFlash('success',"Item successfully uploaded");
+            } else {
+                Yii::$app->getSession()->setFlash('danger',"Failed to upload item!");
+            }
+        }
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+
     /**
      * Updates an existing Item model.
      * If update is successful, the browser will be redirected to the 'view' page.
@@ -104,6 +124,10 @@ class ItemController extends Controller
 		$model->item_updated_by = Yii::$app->user->identity->username;
 
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            $connected = @fsockopen("liandsons.com", 80); 
+            if (!$connected){
+                Yii::$app->getSession()->setFlash('warning',"Item uploaded. But not uploaded because of poor internet connection. Please update again when internet is available.");
+            }
 
             $uom=Uom::find()->where(['id'=>$model->item_def_uom,'uom_active_status' => "y"])->one();
             if($model->item_active_status=="y")

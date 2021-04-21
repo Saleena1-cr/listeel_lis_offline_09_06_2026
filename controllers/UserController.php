@@ -69,7 +69,7 @@ class UserController extends Controller
 		 
 		 $usernme = $user->attributes['username'];
 		 
-		 $c = mysqli_connect('localhost','root','','lis2020');
+		 $c = mysqli_connect('localhost','root','','lis2021');
 		 mysqli_query($c,"UPDATE USER set finger = '$finger' WHERE username = '$usernme'");
 		 $user->save(false);
 		 
@@ -115,7 +115,9 @@ class UserController extends Controller
     public function actionView($id)
     {
         $model = $this->findModel($id);
-        $branch = Branch::findOne(['id' => Yii::$app->user->identity->branchs]);
+        // $branch = Branch::findOne(['id' => Yii::$app->user->identity->branchs]);
+        $user_branch = Yii::$app->db->createCommand("SELECT branch_id FROM user_branch where user_id = " . $model->id)->queryOne();
+        $branch = Branch::findOne($user_branch['branch_id']);
         $model->branch_name = $branch->branch_name;
         return $this->render('view', [
             'model' => $model,
@@ -167,7 +169,7 @@ class UserController extends Controller
            
 			if($model->save() && $modelUserBranch->save())
 			{
-				 $c = mysqli_connect('localhost','root','','lis2020');
+				 $c = mysqli_connect('localhost','root','','lis2021');
 				 mysqli_query($c,"UPDATE USER set finger = '$finger' WHERE username = '$usernme'");
 			}
            

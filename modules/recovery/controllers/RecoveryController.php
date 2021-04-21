@@ -275,8 +275,8 @@ class RecoveryController extends Controller
                                         $transaction->commit();
 										$customer = Customer::findOne(['id' => $model->cr_id]); 
     
-										$text="Reciept No. : ".$model->receipt_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.\nTeam\n LI AND SONS\nENTEPRISES";
-                                        //$text="Reciept No. : 123456\n\nReceive with thanks from Mr/Miss/Mrs TEST a sum of Rs 123 through Card payment.\n\nTeam\n LIANDSONS";
+										//$text="Reciept No. : ".$model->receipt_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.\nTeam\n LI AND SONS\nENTEPRISES";
+                                        $text = "Receipt No.: ".$model->receipt_no."%0D%0AReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.%0D%0ATeam%0D%0ALIANDSONS ENTERPRISES";
                                         $model->sendSms($customer->customer_phone,$text);
                                         return $this->redirect(['view', 'id' => $model->id]);
                                 }else{

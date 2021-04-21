@@ -42,7 +42,12 @@ function ordinal($number)
 
 //$year=2018;
 $monthly_graph_data='';
-$y = date('Y');
+$cur_mon = date('m');
+if($cur_mon < 4) {
+  $y = date('Y') - 1;
+} else {
+  $y = date('Y');
+}
 $start_month = $y."-04";
 for($i = 1; $i <= 12; $i++)
 {
@@ -73,7 +78,6 @@ for($i = 1; $i <= 12; $i++)
     $m = date('m');
     $d=cal_days_in_month(CAL_GREGORIAN,$m,$y);
 
-    
 
     
 ?>
@@ -492,7 +496,9 @@ for($i = 1; $i <= 12; $i++)
   
             
   
-  
+  <div id="only_show" class=""style="text-align: right; padding-bottom: 5px;" >
+                <input id="print3" class = "btn btn-success" name="Button1" type="button" value="Print">
+            </div>
       <div id="barchart_material1" style="width: 100%; height: 500px;margin-top: 100px"></div>
 
 </div>
@@ -545,6 +551,16 @@ $("#print2").click(function(){
     var original = document.body.innerHTML;
     //document.getElementById("only_show").style.display.none;
     document.body.innerHTML = print_area2;
+    window.print();
+    document.body.innerHTML = original; 
+     window.location.reload();
+});  
+
+$("#print3").click(function(){
+       var print_area3 = document.getElementById("barchart_material1").innerHTML;
+    var original = document.body.innerHTML;
+    //document.getElementById("only_show").style.display.none;
+    document.body.innerHTML = print_area3;
     window.print();
     document.body.innerHTML = original; 
      window.location.reload();

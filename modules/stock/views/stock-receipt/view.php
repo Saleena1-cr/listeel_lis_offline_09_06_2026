@@ -13,10 +13,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
 Modal::begin(['id'=>'labour-modal', 'clientOptions'=>['backdrop'=>'static', 'keyboard'=>false]]);
 Modal::end();
-if($modelsStockReceipt->labour_lock == '0') {        // labour not yet created (order was just submitted)
+if($modelsStockReceipt->labour_lock == '0' || !$modelsStockReceipt->labour_lock) {        // labour not yet created (order was just submitted)
     $this->registerJs('
-       //  $("#labour-modal").modal("show").find(".modal-content")
-       //  .load("index.php?r=stock/stock-receipt/labour&id='.$modelsStockReceipt->id.'");
+        $("#labour-modal").modal("show").find(".modal-content")
+        .load("index.php?r=stock/stock-receipt/labour&id='.$modelsStockReceipt->id.'");
     ');
 }
 ?>

@@ -179,7 +179,7 @@ class StockController extends Controller
                     $server_name   = "localhost";
                     $username      = "root";
                     $password      = "";
-                    $database_name = "lis2019";
+                    $database_name = "lis2020";
                     $database_name2 = $dbname;
                     $date_string   = date("Ymd");
 

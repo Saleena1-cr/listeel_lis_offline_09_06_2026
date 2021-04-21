@@ -52,7 +52,15 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'item_update_ops',
             // 'item_remarks',
 
-            ['class' => 'yii\grid\ActionColumn'],
+            [
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{view} {update} {delete} {upload}',
+                'buttons' => [
+                    'upload' => function($url, $model) {
+                        return Html::a('<span class="glyphicon glyphicon-upload"></span>', ['upload', 'item_id' => $model->id], ['data-confirm' => 'This will upload this item if not already uploaded. Continue?']);
+                    }
+                ]
+            ],
         ],
     ]); ?>
 

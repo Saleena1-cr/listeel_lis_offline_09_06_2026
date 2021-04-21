@@ -116,8 +116,9 @@ class SalespaymentController extends Controller
 						$payment_entries->getCreateEntries($entry_type->id,$model->sales_payment_amt,$remark,$salesorder->sales_order_no,$customer_ledger->id,$cash_ledger->id);
 						
     
-						$text="Salesorder No.: ".$salesorder->sales_order_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->sales_payment_amt." through ".$model->sales_payment_mode." payment.\nTeam\n LI AND SONS\nENTEPRISES";
-						//$text="Reciept No. : 123456\n\nReceive with thanks from Mr/Miss/Mrs TEST a sum of Rs 123 through Card payment.\n\nTeam\n LIANDSONS";
+						//$text="Salesorder No.: ".$salesorder->sales_order_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->sales_payment_amt." through ".$model->sales_payment_mode." payment.\nTeam\n LI AND SONS\nENTEPRISES";
+
+						$text = "Salesorder No.: ".$salesorder->sales_order_no."%0D%0AReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->sales_payment_amt." through ".$model->sales_payment_mode." payment.%0D%0ATeam%0D%0ALIANDSONS ENTERPRISES";
 						$model->sendSms($customer->customer_phone,$text);
 					
 					return $this->redirect(['salesorder/view', 'id' => $salesorderinvoice->sales_order_id]);
