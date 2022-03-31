@@ -179,7 +179,7 @@ class StockController extends Controller
                     $server_name   = "localhost";
                     $username      = "root";
                     $password      = "";
-                    $database_name = "lis2020";
+                    $database_name = "lis2021";
                     $database_name2 = $dbname;
                     $date_string   = date("Ymd");
 
@@ -298,6 +298,7 @@ class StockController extends Controller
                     $database_name = $yr;
 
 
+
                     // Create connection
                 $conn = mysqli_connect($server_name, $username, $password, $database_name);
 
@@ -331,7 +332,15 @@ class StockController extends Controller
                                 ]);
                     }
                 }
-
+                // $count = 1;
+                //         $database = $yr;
+                //         $message = "unable to truncate ".$tableName;
+                //         return $this->render('changeDb', [
+                //                     'model' => $model,
+                //                     'count' => $count,
+                //                     'message' => $message,
+                //                     'database' => $database,
+                //                 ]);
                 /*$tableToBeDrop = array('entryitems','entries','ledgers','groups','logs','tags','entrytypes','settings');//droping table that will be crated from the database
 				
                 foreach ($tableToBeDrop as  $tableName) 

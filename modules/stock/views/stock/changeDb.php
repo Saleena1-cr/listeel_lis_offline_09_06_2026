@@ -15,7 +15,7 @@ $this->params['breadcrumbs'][] = $this->title;
 <?php $form = ActiveForm::begin(['method' => 'post']); ?>
 
       <div class="changedb_box">
-      <h3 style="text-align: center;">You are about to change the Fiscal Year</h3>
+      <h3 style="text-align: center;">You are about to change the Fiscal Year <?= $count ?></h3>
       <?php 
         if($count == 0)
         {

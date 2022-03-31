@@ -1076,7 +1076,7 @@ public function actionViewNoInvoice($id)
                                                 $totalItems = $numberOfIteminStock + $receiveItem;
                                                 $totalPrice = (($numberOfIteminStock * $itemPrice) + ($receiveItem * $purchasePrice));
 
-                                                $average = $totalPrice / $totalItems;
+                                                $average = $totalItems > 0 ?$totalPrice / $totalItems:0;
 
                                                 $item->item_cost_price = $average;
 
