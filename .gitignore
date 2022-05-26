@@ -58,3 +58,4 @@ runtime/*
 runtime/debug/*
 *.data
 runtime/debug/index.data
+/myadmin
