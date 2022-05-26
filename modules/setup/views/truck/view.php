@@ -35,6 +35,10 @@ $this->params['breadcrumbs'][] = $this->title;
             'engine_no',
             'chassis_no',
             //'status',
+            [
+                'label' => 'fuel_type',
+                'value' => $model->fuel_type == 'petrol'? 'Petrol':'Diesel', 
+            ],
 			[
 				'label' => 'Status',
 				'value' => $model->status == '1'? 'Active':'Inactive', 

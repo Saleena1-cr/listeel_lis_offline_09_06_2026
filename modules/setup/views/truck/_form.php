@@ -42,6 +42,10 @@ use yii\helpers\ArrayHelper;
 	<div class='col-md-6'>
 	<?= $form->field($model, 'chassis_no')->textInput(['maxlength' => true]) ?>
     </div>
+
+    <div class='col-md-6'>
+	<?= $form->field($model, 'fuel_type')->dropDownList([ '' => '--Select--', 'petrol' => 'Petrol', 'diesel' => 'Diesel']) ?>
+    </div>
     
 	<div class='col-md-6'>
 	<?= $form->field($model, 'status')->dropDownList([ '' => '--Select--', '1' => 'Active', '0' => 'Inactive']) ?>
