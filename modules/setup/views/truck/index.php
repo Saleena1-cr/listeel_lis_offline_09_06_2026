@@ -58,6 +58,13 @@ $this->params['breadcrumbs'][] = $this->title;
 				'filter'=>ArrayHelper::map(TruckType::find()->where(['status' => '1'])->asArray()->all(), 'id', 'type'),
 			],
             'engine_no',
+            [
+            	'attribute' => 'fuel_type',
+            	'value' => function($model){
+            		return $model->fuel_type == 'petrol'? 'Petrol':'Diesel';
+            	},
+            	'filter' => ['petrol' => 'Petrol', 'diesel' => 'Diesel'],
+            ],
             // 'chassis_no',
            // 'status',
 			[

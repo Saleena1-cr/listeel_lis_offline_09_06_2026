@@ -85,7 +85,7 @@ class TruckController extends Controller
 			//////////////////////////////
 			/// INSERT the data on the online database
 			
-			$truck = Yii::$app->db2->createCommand('INSERT INTO truck(id, truck_id, owner, registration_no, body_type, engine_no, chassis_no, status, created_by, created_date) VALUES("'.$model->id.'", "'.$model->truck_id.'", "'.$model->owner.'", "'.$model->registration_no.'", "'.$model->body_type.'", "'.$model->engine_no.'", "'.$model->chassis_no.'", "A", "'.$model->created_by.'", "'.$model->created_date.'")');
+			$truck = Yii::$app->db2->createCommand('INSERT INTO truck(id, truck_id, owner, registration_no, body_type, engine_no, chassis_no, fuel_type, status, created_by, created_date) VALUES("'.$model->id.'", "'.$model->truck_id.'", "'.$model->owner.'", "'.$model->registration_no.'", "'.$model->body_type.'", "'.$model->engine_no.'", "'.$model->chassis_no.'", "'.$model->fuel_type.'", "A", "'.$model->created_by.'", "'.$model->created_date.'")');
 			$test = $truck->execute();
 			
 			//////////////////////////////
@@ -112,11 +112,11 @@ class TruckController extends Controller
 			//////////////////////////////
 			/// Update the online database
 			
-			$truck = Yii::$app->db2->createCommand('UPDATE truck SET truck_id = '.$model->truck_id.', owner = '.$model->owner.', registration_no = '.$model->registration_no.', body_type = '.$model->body_type.', engine_no = '.$model->engine_no.', chassis_no = '.$model->chassis_no.', created_by = '.$model->created_by.', created_date = '.$model->created_date.' WHERE id = '.$model->id);
+			$truck = Yii::$app->db2->createCommand('UPDATE truck SET truck_id = "'.$model->truck_id.'", owner = "'.$model->owner.'", registration_no = "'.$model->registration_no.'", body_type = "'.$model->body_type.'", engine_no = "'.$model->engine_no.'", chassis_no = "'.$model->chassis_no.'", fuel_type = "'.$model->fuel_type.'", created_by = "'.$model->created_by.'", created_date = "'.$model->created_date.'" WHERE id = '.$model->id);
 			$test = $truck->execute();
-			
-			//////////////////////////////
+
             return $this->redirect(['view', 'id' => $model->id]);
+            
         } else {
             return $this->render('update', [
                 'model' => $model,

@@ -51,6 +51,7 @@ api/*
 *.zip
 *.sh
 *.sql
+.phpintel
 uploads/*
 /config/*
 phpmyadmin/*

@@ -19,7 +19,7 @@ class TruckSearch extends Truck
     {
         return [
             [['id', 'body_type', 'created_by'], 'integer'],
-            [['truck_id', 'registration_no', 'engine_no', 'chassis_no', 'status', 'created_date', 'owner'], 'safe'],
+            [['truck_id', 'registration_no', 'engine_no', 'chassis_no', 'status', 'created_date', 'owner', 'fuel_type'], 'safe'],
         ];
     }
 
@@ -67,6 +67,7 @@ class TruckSearch extends Truck
             ->andFilterWhere(['like', 'registration_no', $this->registration_no])
             ->andFilterWhere(['like', 'engine_no', $this->engine_no])
             ->andFilterWhere(['like', 'chassis_no', $this->chassis_no])
+            ->andFilterWhere(['like', 'fuel_type', $this->fuel_type])
             ->andFilterWhere(['like', 'status', $this->status]);
 
         return $dataProvider;

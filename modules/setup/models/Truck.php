@@ -35,9 +35,9 @@ class Truck extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['registration_no', 'body_type', 'status', 'created_by', 'created_date', 'truck_id'], 'required'],
+            [['registration_no', 'body_type', 'status', 'created_by', 'created_date', 'truck_id', 'fuel_type'], 'required'],
             [['body_type', 'created_by'], 'integer'],
-            [['created_date'], 'safe'],
+            [['created_date', 'fuel_type'], 'safe'],
 			[['owner'], 'string', 'max' => 50],
             [['registration_no', 'engine_no', 'chassis_no', 'truck_id'], 'string', 'max' => 30],
             [['status'], 'string', 'max' => 3],
@@ -62,6 +62,7 @@ class Truck extends \yii\db\ActiveRecord
             'created_by' => 'Created By',
             'created_date' => 'Created Date',
             'truck_id' => 'Truck ID',
+            'fuel_type' => 'Fuel Type',
         ];
     }
 
