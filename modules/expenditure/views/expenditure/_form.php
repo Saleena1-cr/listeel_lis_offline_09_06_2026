@@ -58,7 +58,11 @@ use app\modules\distribution\models\Branch;
 				echo $form->field($model, 'c_ledger_id')->radioList(ArrayHelper::map(Ledgers::find()->where(['in', 'code', ['Cash', 'Bank']])->all(),'id','name'));?>
         
             <?php
-            if($id) {
+            if($id && $type == 'fuel') {
+                echo '<label>Debit Ledger:</label><div><b class="text-primary">FUEL CHARGE</b></div>';
+                echo '<div class="hidden">';
+            }
+            if($id && $type == 'labour') {
                 echo '<label>Debit Ledger:</label><div><b class="text-primary">LABOUR CHARGE</b></div>';
                 echo '<div class="hidden">';
             }

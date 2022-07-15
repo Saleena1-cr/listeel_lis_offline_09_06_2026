@@ -64,8 +64,8 @@ class ExpenditureController extends Controller
     }
 
     // $id is the id of expense_request from labour_charge database. When called from labour charge pending expenditures page, $id will be sent
-    public function actionCreate($id=0)
-    {
+    public function actionCreate($id=0,$type=null)
+    {   
         if(!Yii::$app->user->can('Expenditure')) {
             Yii::$app->session->setFlash('danger', 'Expenditure Role not assigned to your account');
             return $this->redirect(['index']);
@@ -79,8 +79,22 @@ class ExpenditureController extends Controller
         $model->updated_by = Yii::$app->user->identity->username;
         $model->updated_on = date('Y-m-d H:m:s');
 
+        // if request if Fuel charge expenditure request
+        if($id != 0 && $type == 'fuel') {
+            if(Expenditure::find()->where(['fuel_charge_expense_request_id'=>$id])->exists()) {
+                Yii::$app->session->setFlash('danger', 'Fuel Charge Expense already created!');
+                return $this->redirect(['index']);
+            }
+            $fc_expense_request = Yii::$app->db2->createCommand("SELECT * FROM fuel_request WHERE id=".$id)->queryOne();
+            $model->branch_id = 1; // assign to default brach khurai
+            $model->d_ledger_id = '4184';
+            $model->amount = $fc_expense_request['cash_grant'];
+            $model->fuel_charge_expense_request_id = $id;
+            $model->remark = "Vehicle fuel charge request";
+        }
+
         // if request if labour charge expenditure request
-        if($id) {
+        if($id != 0 && $type == 'labour') {
             if(Expenditure::find()->where(['labour_charge_expense_request_id'=>$id])->exists()) {
                 Yii::$app->session->setFlash('danger', 'Labour Charge Expense already created!');
                 return $this->redirect(['index']);
@@ -196,8 +210,26 @@ class ExpenditureController extends Controller
                         }
 
                         if($flag){
+
+                            // if request if Fuel charge expenditure request
+                            if($id != 0 && $type == 'fuel') {
+
+                                $truck_id = $fc_expense_request['truck_id'];
+                                $fuel_grant = $fc_expense_request['fuel_grant'];
+
+                                $result_status = Yii::$app->db2->createCommand("
+                                UPDATE fuel_request SET status='Approve' WHERE id=".$id.";
+                                UPDATE truck SET fuel_quota = fuel_quota - ".$fuel_grant." WHERE id=".$truck_id
+                                )->execute();
+
+                                if (!$result_status) {
+                                    $transaction->rollBack();
+                                    Yii::$app->session->setFlash('danger', 'Fail to create Fuel request Expenditure!');
+                                    return $this->redirect(['index']);
+                                }
+                            }
                             // if create request is labour charge expenditure request
-                            if($id) {
+                            if($id != 0 && $type == 'labour') {
                                 Yii::$app->db3->createCommand("
                                     UPDATE expense_request SET record_status='2' WHERE expense_request_id=".$id.";
                                     UPDATE expenses_paid SET record_status='2' WHERE expense_request_id=".$id
@@ -235,11 +267,14 @@ class ExpenditureController extends Controller
 					echo "catch "; echo "<br/>";
                     $transaction->rollBack();
                 }
-        } else {
+        } 
+        else 
+        {
 			echo "model load fail"; echo "<br/>";
             return $this->render('create', [
                 'model' => $model,
-                'id' => $id
+                'id' => $id,
+                'type' => $type,
             ]);
         }
     }
@@ -406,8 +441,18 @@ class ExpenditureController extends Controller
         ]);
     }
 
+    // list of pending labour charge expenditure requests
+    public function actionFuelChargeRequests() {
+        $fuel_exp_requests = Yii::$app->db2->createCommand(" SELECT fr.id as fuel_request_id,fr.cash_grant,fr.created_date, t.registration_no as truck_no FROM fuel_request fr LEFT JOIN truck t on t.id = fr.truck_id WHERE fr.grant_type = 'cash' AND fr.status = 'Pending (Cash Request)' ")->queryAll();
+    
+        return $this->render('fuel-charge-requests', [
+            'exp_requests' => $fuel_exp_requests
+        ]);
+    }
+
     // where $id is the expense_request_id from labour_charge database
     public function actionReject($id) {
+
         Yii::$app->db3->createCommand("
             UPDATE expense_request SET record_status='0' WHERE expense_request_id=".$id.";
             UPDATE expenses_paid SET record_status='0' WHERE expense_request_id=".$id
@@ -416,5 +461,46 @@ class ExpenditureController extends Controller
         Yii::$app->session->setFlash('success', 'Expenditure request rejected!');
 
         return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    // where $id is the expense_request_id from labour_charge database
+    public function actionRejectFuelRequest($id) { 
+
+        $fc_expense_request = Yii::$app->db2->createCommand("SELECT * FROM fuel_request WHERE id=".$id)->queryOne();
+
+        if($fc_expense_request){
+            $truck_id = $fc_expense_request['truck_id'];
+            $driver_id = $fc_expense_request['driver_id'];
+            $fuel_grant = $fc_expense_request['fuel_grant'];
+
+            $result = Yii::$app->db2->createCommand("
+            UPDATE fuel_request SET status='Reject' WHERE id=".$id.";
+            UPDATE truck SET fuel_quota = fuel_quota + ".$fuel_grant." WHERE id=".$truck_id
+            )->execute();
+            if($result){
+
+                Yii::$app->db2->createCommand()->insert('fuel_request_log', [
+                        'fuel_request_id' => $id,
+                        'driver_id' => $driver_id,
+                        'truck_id' => $truck_id,
+                        'fuel_grant' => $fuel_grant,
+                        'created_by' => '1',
+                        'status' => 'Reject',
+                    ])->execute();
+                Yii::$app->session->setFlash('success', 'Expenditure request rejected!');
+
+                return $this->redirect(Yii::$app->request->referrer);
+            }else{
+                Yii::$app->session->setFlash('danger', 'Fail to reject expenditure!');
+
+                return $this->redirect(Yii::$app->request->referrer);
+            }
+        }else{
+            Yii::$app->session->setFlash('success', 'Fail to reject, Please try again later !');
+
+                return $this->redirect(Yii::$app->request->referrer);
+        }
+
+        
     }
 }

@@ -444,7 +444,7 @@ $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
 						<div class="col-sm-2">
 							<?= $form->field($item, "[{$i}]sub_total")->textInput(['maxlength' => true, 'class' => 'form-control','placeholder'=>'Sub-Total','readonly'=>true])->label(false) ?>
 						</div>
-						<div class="col-1" style="margin-top:5px">
+						<div class="col-1" style="margin-left: 20px;">
 							<button type="button" class="add-item btn btn-success btn-xs"><i class="glyphicon glyphicon-plus"></i></button>
 							<button type="button" class="remove-item btn btn-danger btn-xs"><i class="glyphicon glyphicon-minus"></i></button>
 						</div>

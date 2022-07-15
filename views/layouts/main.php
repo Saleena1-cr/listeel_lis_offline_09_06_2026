@@ -32,6 +32,19 @@ $transection = $count_deposite+$count_cash_transfer;
 $exp_request_count = Yii::$app->db3->createCommand("SELECT COUNT(expense_request_id) AS c FROM expense_request WHERE record_status='1'")->queryOne();
 $exp_request_count = $exp_request_count['c'];
 
+$sales_sub = Salesorder::find()->where(['sales_order_status' => 'SUB'])->count();
+
+//checking internet connection to liandsons.com
+$connected = @fsockopen("liandsons.com", 80); 
+if ($connected){
+	$fuel_request_count = Yii::$app->db2->createCommand("SELECT COUNT(id) AS c FROM fuel_request WHERE status='Pending (Cash Request)'")->queryOne();
+	$fuel_request_count = $fuel_request_count['c'];
+}
+else
+{
+	$fuel_request_count = 0;
+}
+
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
@@ -110,9 +123,9 @@ $exp_request_count = $exp_request_count['c'];
                      
 				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Sales')){
 				 $menuItems []= [
-				    'label' => 'Sales',
+				    'label' => 'Sales '.Html::tag('span', $sales_sub, ['class' => 'badge']),
 					 'items' => [
-							 ['label' => 'Sales Home', 'url' => 'index.php?r=sales/salesorder'],
+							 ['label' => 'Sales Home '.Html::tag('span', $sales_sub, ['class' => 'badge']), 'url' => 'index.php?r=sales/salesorder'],
 							 '<li class="divider"></li>',
 							 ['label' => 'Online Sales Home', 'url' => 'index.php?r=sales/sales-order-online'],
 							 '<li class="divider"></li>',
@@ -294,7 +307,9 @@ $exp_request_count = $exp_request_count['c'];
 				$menuItems[]=['label' => $exp_request_count ? 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']) : 'Expenditures', 'items' => [
 						['label' => 'Expenditures', 'url' => ['/expenditure/expenditure']],
 						'<li class="divider"></li>',
-						['label' => 'Pending Expenditure (Labour Charge) '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/labour-charge-requests']]
+						['label' => 'Pending Expenditure (Labour Charge) '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/labour-charge-requests']],
+						'<li class="divider"></li>',
+						['label' => 'Pending Expenditure (Fuel Charge) '.Html::tag('span', $fuel_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/fuel-charge-requests']]
 					]
 				];
 				$menuItems[]=['label' => 'Recovery', 'url' => ['/recovery/recovery']];
@@ -345,7 +360,12 @@ $exp_request_count = $exp_request_count['c'];
         <p class="pull-right"> Powered By: <a href="http://globizs.com" target="_blank">Globizs Web Solutions Pvt.Ltd.</a> <? //= Yii::powered() ?></p>
         </div>
     </footer>
-
+    <style type="text/css">
+    	.badge{
+    		font-size: 14px;
+    		background-color: #686464;
+    	}
+    </style>
     <?php $this->endBody() ?>
 </body>
 </html>

@@ -22,7 +22,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 $canEditDiscount = Yii::$app->user->can('Can Edit Discount');
 
-$paid_online = Yii::$app->db2->createCommand("SELECT paid_amount FROM online_payment WHERE sales_order_id=9126 AND razor_signature IS NOT NULL")->queryOne();
+$paid_online = Yii::$app->db2->createCommand("SELECT paid_amount FROM online_payment WHERE sales_order_id=$model->id AND razor_signature IS NOT NULL")->queryOne();
 if($paid_online) {
 	$salespayment->sales_payment_mode = 'NETBN';
 	$salespayment->sales_payment_amt = $paid_online['paid_amount'];

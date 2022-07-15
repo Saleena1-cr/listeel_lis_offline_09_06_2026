@@ -16,7 +16,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?= $this->render('_form', [
         'model' => $model,
-        'id' => $id
+        'id' => $id,
+        'type' => $type,
     ]) ?>
 
 </div>

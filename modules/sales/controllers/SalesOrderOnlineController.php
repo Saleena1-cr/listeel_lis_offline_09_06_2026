@@ -320,6 +320,7 @@ class SalesOrderOnlineController extends Controller
 						
 						$salesModel->item_id = $item->item_id;
 						$salesModel->sales_item_uom = $item->sales_item_uom;
+						$sales_item_qty_requested = $item->sales_item_qty;
 						$salesModel->sales_item_qty = $item->sales_item_qty;
 						
 						///////////////////////////////////////////
@@ -480,6 +481,17 @@ class SalesOrderOnlineController extends Controller
 					if($flag)
 					{
 						$transaction->commit();
+
+						$connected = @fsockopen("liandsons.com", 80); 
+                        if (!$connected){
+                            // $transaction->rollback();
+                            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+                            //return $this->redirect(Yii::$app->request->referrer);
+                        } else {
+                        	// $transaction->commit();
+                            $this->taskAssignToOnline($salesorder->sales_order_no, 1, $salesorder->branch_id);
+                        }
+
 						return $this->redirect(['/sales/salesorder/view', 'id' =>$salesorder->id]);
 					}else
 					{
@@ -534,6 +546,45 @@ class SalesOrderOnlineController extends Controller
 			]);
 		}
     }
+
+    public function taskAssignToOnline($orderno, $tasktype, $branch_id='') {
+        // NEW UPDATE SUSHIL STOP
+        $taskName = ['1'=>'New Sales Task', '2'=>'Processing', '3'=>'Delivery', '4'=>'Delivered'];
+
+        $orderdetails = null;
+        // NEW UPDATE SUSHIL START
+        if($tasktype == 1 || $tasktype == 2) {    // NEW task
+        // NEW UPDATE SUSHIL STOP
+            $orderdetails = array();
+            $order = Salesorder::find()->asArray()->select('id')->where(['sales_order_no'=>$orderno])->one();
+            $orderitems = Salesitem::find()->asArray()->select('item_id, sales_item_qty, sales_item_uom')->where(['sales_order_id'=>$order['id']])->all();
+            foreach($orderitems as $item) {
+                $orderdetails[$item['item_id']]['qty'] = $item['sales_item_qty'];
+                $orderdetails[$item['item_id']]['uom'] = $item['sales_item_uom'];
+            }
+            $orderdetails = json_encode($orderdetails);
+        }
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL,"http://liandsons.com/marketing_app/api/web/v1/taskmanagers/autotaskcreate");
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, "id=".$orderno."&user=".Yii::$app->user->id."&tasktype=".$tasktype."&od=".$orderdetails."&b=".$branch_id);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $server_output = curl_exec($ch);
+        curl_close ($ch);
+
+        $msg = json_decode($server_output);
+
+        if(!$msg || !isset($msg->status) || !$msg->status)
+            Yii::$app->session->setflash('warning', 'Unable to auto-assign Task. Please assign task manually from online application!');
+        else if($msg->status==1) {
+            if($tasktype == 3)
+                Yii::$app->session->setflash('success', 'Success!');
+            else
+                Yii::$app->session->setflash('success', 'Success! '.$taskName[$tasktype].' Task has been assigned to: '.$msg->user);
+        }
+    }
+
 	
 	public function actionProductList($id) {
 		$model = SalesOrderOnline::findOne($id);

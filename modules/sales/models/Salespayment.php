@@ -84,7 +84,7 @@ class Salespayment extends \yii\db\ActiveRecord
     {
 
             $url = 'http://sms.bulksmsserviceproviders.com/api/send_http.php';
-            $myvars = 'authkey=396db3bf62b49896deab60a4eab59ee7&mobiles='.$mobile.'&message='.urlencode($text).'&sender=LISONS&route=B';
+            $myvars = 'authkey=396db3bf62b49896deab60a4eab59ee7&mobiles='.$mobile.'&message='.$text.'&sender=LISONS&route=B';
 
             $ch = curl_init( $url );
             curl_setopt( $ch, CURLOPT_POST, 1);
