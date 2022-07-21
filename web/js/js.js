@@ -9,7 +9,7 @@
                 document.getElementById('txtIsoTemplate').value = "";
                 var res = CaptureFinger(quality, timeout);
                 if (res.httpStaus) {
-                    document.getElementById('txtStatus').value = "ErrorCode: " + res.data.ErrorCode + " ErrorDescription: " + res.data.ErrorDescription;
+                    // document.getElementById('txtStatus').value = "ErrorCode: " + res.data.ErrorCode + " ErrorDescription: " + res.data.ErrorDescription;
                     if (res.data.ErrorCode == "0") {
                         document.getElementById('imgFinger').src = "data:image/bmp;base64," + res.data.BitmapData;
                         document.getElementById('txtQuality').value = res.data.Quality;
@@ -54,7 +54,7 @@
                 document.getElementById('changepassword-newpasswordconfirm').value = "";
                 var res = CaptureFinger(quality, timeout);
                 if (res.httpStaus) {
-                    document.getElementById('txtStatus').value = "ErrorCode: " + res.data.ErrorCode + " ErrorDescription: " + res.data.ErrorDescription;
+                    // document.getElementById('txtStatus').value = "ErrorCode: " + res.data.ErrorCode + " ErrorDescription: " + res.data.ErrorDescription;
                     if (res.data.ErrorCode == "0") {
                         document.getElementById('imgFinger').src = "data:image/bmp;base64," + res.data.BitmapData;
                         document.getElementById('txtQuality').value = res.data.Quality;
@@ -80,7 +80,7 @@
                 document.getElementById('user-password_hash').value = "";
                 var res = CaptureFinger(quality, timeout);
                 if (res.httpStaus) {
-                    document.getElementById('txtStatus').value = "ErrorCode: " + res.data.ErrorCode + " ErrorDescription: " + res.data.ErrorDescription;
+                    // document.getElementById('txtStatus').value = "ErrorCode: " + res.data.ErrorCode + " ErrorDescription: " + res.data.ErrorDescription;
                     if (res.data.ErrorCode == "0") {
                         document.getElementById('imgFinger').src = "data:image/bmp;base64," + res.data.BitmapData;
                         document.getElementById('txtQuality').value = res.data.Quality;
