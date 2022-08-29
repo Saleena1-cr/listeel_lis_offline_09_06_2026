@@ -10,7 +10,7 @@ use app\modules\setup\models\Customertype;
 /**
  * CustomertypeSearch represents the model behind the search form about `app\modules\setup\models\Customertype`.
  */
-class CustomertypeSearch extends Customertype
+class CustomerTypeSearch extends Customertype
 {
     /**
      * @inheritdoc

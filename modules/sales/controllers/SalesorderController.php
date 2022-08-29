@@ -212,12 +212,12 @@ class SalesorderController extends Controller
             
             //////////////////////////////
             /// Update the online database
-            $salesOnline = SalesOrderOnline::find()->where(['sales_order_no' => $model->sales_order_no])->one();
-            if ( $salesOnline ) {
+            // $salesOnline = SalesOrderOnline::find()->where(['sales_order_no' => $model->sales_order_no])->one();
+            // if ( $salesOnline ) {
                 
-                $sales = Yii::$app->db2->createCommand('UPDATE sales_order SET status = "Order Processing" WHERE id = "'.$salesOnline->id.'"');
-                $test = $sales->execute();
-            }
+            //     $sales = Yii::$app->db2->createCommand('UPDATE sales_order SET status = "Order Processing" WHERE id = "'.$salesOnline->id.'"');
+            //     $test = $sales->execute();
+            // }
             
             //////////////////////////////
 			// Updated Sushil start

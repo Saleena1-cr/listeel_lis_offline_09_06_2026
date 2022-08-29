@@ -18,7 +18,7 @@ use Yii;
  *
  * @property Customer[] $customers
  */
-class Customertype extends \yii\db\ActiveRecord
+class CustomerType extends \yii\db\ActiveRecord
 {
     /**
      * @inheritdoc
