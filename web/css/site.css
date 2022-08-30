@@ -102,3 +102,7 @@ a.desc:after {
 	}
 
 }
+
+.modal-header {
+    padding: 5px 15px !important;
+}    

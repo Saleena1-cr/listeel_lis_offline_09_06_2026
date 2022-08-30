@@ -1,6 +1,6 @@
 <?php
 
-namespace app\models;
+namespace app\modules\mistry\models;
 
 use Yii;
 
@@ -51,7 +51,7 @@ class MistryType extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'name' => 'Name',
+            'name' => 'Type Name',
             'can_enroll_scheme' => 'Can Enroll Scheme',
             'status' => 'Status',
         ];
