@@ -2,7 +2,7 @@
 
 use yii\helpers\Html;
 use yii\grid\GridView;
-
+use yii\helpers\Url;
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\setup\models\ItemSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
@@ -60,6 +60,14 @@ $this->params['breadcrumbs'][] = $this->title;
                         return Html::a('<span class="glyphicon glyphicon-upload"></span>', ['upload', 'item_id' => $model->id], ['data-confirm' => 'This will upload this item if not already uploaded. Continue?']);
                     }
                 ]
+            ],
+
+            [
+                'header'=>'',
+                'format' => 'raw',
+                'value' => function($model) {
+                    return Html::button('Mistry Point',['header' => 'Point from '.$model->item_code, 'size' => 'modal-md',  'url' => Url::to('index.php?r=setup/product-point/mistry-points&id='.$model->id), 'class' => 'btn btn-primary btn-block btn-xs openModal']);
+                },
             ],
         ],
     ]); ?>

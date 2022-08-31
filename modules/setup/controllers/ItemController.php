@@ -9,6 +9,7 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use app\modules\setup\models\Uom;
+use app\modules\setup\models\MistryProductPointSetting;
 
 /**
  * ItemController implements the CRUD actions for Item model.
@@ -176,5 +177,15 @@ class ItemController extends Controller
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');
         }
+    }
+
+    public function actionMistryPoints($id)
+    {
+        $model = $this->findModel($id);
+        $model_points = new MistryProductPointSetting();
+
+        return $this->renderAjax('point_form', [
+                'model' => $model,
+            ]);
     }
 }

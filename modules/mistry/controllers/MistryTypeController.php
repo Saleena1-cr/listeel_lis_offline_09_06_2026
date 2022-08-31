@@ -62,7 +62,7 @@ class MistryTypeController extends Controller
     {
         $model = new MistryType();
 
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+        if ($model->load(Yii::$app->request->post())) {
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', ' Successfully Added.');
             }else{

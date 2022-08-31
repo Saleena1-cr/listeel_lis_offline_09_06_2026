@@ -5,6 +5,7 @@ use yii\bootstrap\NavBar;
 use yii\widgets\Breadcrumbs;
 use app\assets\AppAsset;
 use app\widgets\Alert;
+use yii\bootstrap\Modal;
 
 use app\modules\sales\models\SalesClosing;
 use app\modules\stock\models\Salesorder;
@@ -69,6 +70,21 @@ else
 	
 </head>
 <body>
+	<?php
+            Modal::begin([
+                    'header' => '<h3>Header</h3>',
+                    'id'    => 'modal_custom',
+                    'size'  => '',
+                    'options' => [
+                        //'id' => 'kartik-modal',
+                        'tabindex' => false // important for Select2 to work properly
+                    ],
+                ]);
+
+            echo "<div id ='modalContent'></div>";
+
+            Modal::end();
+    ?>
     <?php $this->beginBody() ?>
     <div class="wrap">
         <?php

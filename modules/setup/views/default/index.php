@@ -24,6 +24,8 @@ $this->title = 'Setup';
 .m-4 {
      margin-bottom: 30px;
 }
+
+
 </style>
 <div class="setup-default-index">
 
@@ -139,6 +141,8 @@ $this->title = 'Setup';
                     </div>
                     <div class="card-body p-2">
                          <?= Html::a('Add Mistry Type', ['/mistry/mistry-type/index'], ['class'=>'btn btn-success btn-block']) ?>
+                         <?= Html::a('Add Mistry Grade', ['/mistry/mistry-grade/index'], ['class'=>'btn btn-success btn-block']) ?>
+                         <?= Html::a('Add New Mistry', ['/mistry/mistry/index'], ['class'=>'btn btn-success btn-block']) ?>
                     </div>
                </div>             
           </div>

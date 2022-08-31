@@ -6,9 +6,7 @@ use kartik\select2\Select2;
 use yii\helpers\ArrayHelper;
 use app\modules\setup\models\Customertype;
 
-/* @var $this yii\web\View */
-/* @var $model app\modules\setup\models\Customer */
-/* @var $form yii\widgets\ActiveForm */
+var_dump(Customertype::findOne(1)); die;
 ?>
 
 <div class="customer-form">
