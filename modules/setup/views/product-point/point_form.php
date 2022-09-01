@@ -41,27 +41,19 @@ $this->registerJs($js);
 
 
 <div class="item-form">
-    <p>Point per Unit(<?= $uom_arr[$modelProduct->item_def_uom] ?>)</p>
+    <p class="text-danger">Point per Unit(<?= $uom_arr[$modelProduct->uom] ?>)</p>
 
     <div class="customer-form">
-
         <?php $form = ActiveForm::begin(['id' => 'dynamic-form']); ?>
 
         <div class="row">
-
             <div class="col-sm-6">
-
                 <?= $form->field($modelProduct, 'id')->hiddenInput(['maxlength' => true])->label(false) ?>
-
             </div>
-
         </div>
 
-
         <div class="padding-v-md">
-
             <div class="line line-dashed"></div>
-
         </div>
 
         <?php DynamicFormWidget::begin([
@@ -98,87 +90,67 @@ $this->registerJs($js);
         <div>
            
             <div class="container-items"><!-- widgetContainer -->
-
+                <div class="row text-center" style="margin-bottom: 10px; font-weight: 600;">
+                     <div class="col-md-3">
+                         
+                     </div>
+                     <div class="col-md-3">
+                         Offline
+                     </div>
+                     <div class="col-md-3">
+                         Web
+                     </div>
+                     <div class="col-md-3">
+                         Mobile App
+                     </div>
+                </div>
                 <?php foreach ($modelsPoint as $index => $modelPoint): ?>
-
 
                     <?php foreach ($mistryGrede_arr as $index1 => $mistryGrade): ?>
                         <?php $modelPoint->mistry_grade_id = $index1; ?>
 
-                        <h4><?= $mistryGrade ?></h4>
+                        <div class="item"><!-- widgetBody -->
+                            <div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <h4 class="text-right"><?= $mistryGrade ?></h4>
+                                    </div>
+                                    <?php foreach ($order_source_arr as $index2 => $mistryGrade): ?>
+                                     
+                                    <?php $modelPoint->order_source = $index2; ?>
 
-                        <?php foreach ($order_source_arr as $index2 => $mistryGrade): ?>
-                             <?php $modelPoint->order_source = $index2; ?>
-
-                            <div class="item"><!-- widgetBody -->
-                                <div>
-
-                                    <?php
-
-                                        // necessary for update action.
-
-                                        if (!$modelPoint->isNewRecord) {
-
-                                            echo Html::activeHiddenInput($modelPoint, "[{$index}]id");
-
-                                        }
-
-                                    ?>
-
-                                    <div class="row">
-                                        
-                                        <div class="col-sm-4 text-right">
-                                            <p><?= $mistryGrade ?></p>
-                                            <?= $form->field($modelPoint, "[{$index}]order_source")->hiddenInput()->label(false) ?>
-                                        </div>
-
-                                        <div class="col-sm-4">
+                                        <?php
+                                            // necessary for update action.
+                                            if (!$modelPoint->isNewRecord) {
+                                                echo Html::activeHiddenInput($modelPoint, "[{$index}]id");
+                                            }
+                                        ?>
+                                        <div class="col-md-3">
+                                            <!-- <p><?//= $mistryGrade ?></p> -->
+                                            
                                             <?= $form->field($modelPoint, "[{$index}]point")->textInput(['maxlength' => true])->label(false) ?>
-                                        </div>
 
-                                        
-                                        <div class="col-sm-4">
+                                            <?= $form->field($modelPoint, "[{$index}]order_source")->hiddenInput()->label(false) ?>
                                             <?= $form->field($modelPoint, "[{$index}]mistry_grade_id")->hiddenInput()->label(false) ?>
                                         </div>
 
-                                       <!--  <div class="col-sm-4">
-                                            <?//= $form->field($modelPoint, "[{$index}]mistry_grade_id")->dropDownList($mistryGrede_arr, ['prompt' => '- Select Grade -'])->label(false) ?>
-                                        </div> -->
-
-                                        <!-- <div class="col-sm-1 text-right">
-                                            <button type="button" class="remove-item btn btn-danger btn-xs"><i class="glyphicon glyphicon-minus"></i></button>
-                                        </div> -->
-                                    </div><!-- end:row -->
-
-                                </div>
-
+                                    <?php $index++; endforeach; ?>    
+                                </div><!-- end:row -->
                             </div>
-
-                        <?php $index++; endforeach; ?>    
-
+                        </div>
                         
-
                     <?php endforeach; ?>
                 <?php endforeach; ?>
 
             </div>
-
         </div>
 
         <?php DynamicFormWidget::end(); ?>
 
-
         <div class="form-group text-center">
-
-            <?= Html::submitButton($modelPoint->isNewRecord ? 'Create' : 'Update', ['class' => 'btn btn-primary']) ?>
-
+            <?= Html::submitButton($modelPoint->isNewRecord ? 'Save' : 'Save', ['class' => 'btn btn-success']) ?>
         </div>
 
-
         <?php ActiveForm::end(); ?>
-
-
     </div>
-
-
 </div>

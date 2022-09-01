@@ -41,7 +41,7 @@ $this->registerJs($js);
 
 
 <div class="item-form">
-    <p>Point per Unit(<?= $uom_arr[$modelProduct->item_def_uom] ?>)</p>
+    <p>Point per Unit(<?= $uom_arr[$modelProduct->uom] ?>)</p>
 
     <div class="customer-form">
 

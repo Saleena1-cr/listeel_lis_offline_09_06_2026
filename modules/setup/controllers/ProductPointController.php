@@ -7,9 +7,10 @@ use yii\helpers\ArrayHelper;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 use yii\widgets\ActiveForm;
-use yii\web\Model;
+use app\modules\setup\models\Model;
 use yii\web\Controller;
 use app\modules\setup\models\Item;
+use app\modules\setup\models\Product;
 use app\modules\setup\models\MistryProductPointSetting;
 
 
@@ -29,149 +30,126 @@ class ProductPointController extends Controller
 
     public function actionMistryPoints($id)
     {   
-        $modelProduct= Item::findOne($id);
+        $modelProduct= Product::findOne($id);
+
+        if(!$modelProduct){
+            Yii::$app->session->setFlash('error', 'Product Not found. Please upload Item from offline.');
+            return $this->redirect(Yii::$app->request->referrer);
+        }
+
         $modelsPoint = [new MistryProductPointSetting];
-
-
 
         if ($modelProduct->load(Yii::$app->request->post())) {
 
+            $modelsPoint = Model::createMultiple(MistryProductPointSetting::classname());
 
-            $modelsAddress = Model::createMultiple(MistryProductPointSetting::classname());
-
-            Model::loadMultiple($modelsAddress, Yii::$app->request->post());
-
+            Model::loadMultiple($modelsPoint, Yii::$app->request->post());
 
             // validate all models
 
-            $valid = $modelCustomer->validate();
+            // $valid = Model::validateMultiple($modelsPoint) ;
 
-            $valid = Model::validateMultiple($modelsAddress) && $valid;
-
-
-            if ($valid) {
+            if (1) {
 
                 $transaction = \Yii::$app->db->beginTransaction();
 
-
                 try {
+                        foreach ($modelsPoint as $modelPoint) {
 
-                    if ($flag = $modelCustomer->save(false)) {
+                            $modelPoint->product_id = $modelProduct->id;
 
-                        foreach ($modelsAddress as $modelAddress) {
-
-                            $modelAddress->customer_id = $modelCustomer->id;
-
-                            if (! ($flag = $modelAddress->save(false))) {
-
+                            if (! ($flag = $modelPoint->save(false))) {
                                 $transaction->rollBack();
-
                                 break;
-
                             }
-
                         }
 
+                    if ($flag) {
+                        $transaction->commit(); 
+                        Yii::$app->session->setFlash('success', 'Successfully saved');
+                    }else{
+                        Yii::$app->session->setFlash('error', 'Fail to saved');
                     }
+                } catch (Exception $e) {
+                    $transaction->rollBack();
+                     // var_dump($e); die;
+                }
+            }
+            return $this->redirect(Yii::$app->request->referrer);
+        }
 
+        return $this->renderAjax('point_form', [
+            'modelProduct' => $modelProduct,
+            'modelsPoint' => (empty($modelsPoint)) ? [new MistryProductPointSetting] : $modelsPoint
+        ]);
+    }
+
+    public function actionMistryPointsUpdate($id)
+    {
+        $modelProduct = Product::findOne($id);
+
+        if(!$modelProduct){
+            Yii::$app->session->setFlash('error', 'Product Not found. Please upload Item from offline.');
+            return $this->redirect(Yii::$app->request->referrer);
+        }
+
+        $modelsPoint = $modelProduct->mistryProductPointSettings;
+
+        if ($modelProduct->load(Yii::$app->request->post())) {
+
+            $oldIDs = ArrayHelper::map($modelsPoint, 'id', 'id');
+
+            $modelsPoint = Model::createMultiple(MistryProductPointSetting::classname(), $modelsPoint);
+
+            Model::loadMultiple($modelsPoint, Yii::$app->request->post());
+
+            $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelsPoint, 'id', 'id')));
+
+            // var_dump($deletedIDs); die;
+            // validate all models
+
+            // $valid = $modelProduct->validate();
+
+            // $valid = Model::validateMultiple($modelsPoint) && $valid;
+
+
+            if (1) {
+
+                $transaction = \Yii::$app->db->beginTransaction();
+
+                try {   
+                        foreach ($modelsPoint as $modelPoint) {
+
+                            $modelPoint->product_id = $modelProduct->id;
+
+                            if (! ($flag = $modelPoint->save(false))) {
+                                $transaction->rollBack();
+                                break;
+                            } 
+
+                        } 
 
                     if ($flag) {
-
-                        $transaction->commit();
-
-                        return $this->redirect(['view', 'id' => $modelCustomer->id]);
-
+                        $transaction->commit(); 
+                        Yii::$app->session->setFlash('success', 'Successfully saved');
+                    }else{
+                        Yii::$app->session->setFlash('error', 'Fail to saved');
                     }
 
                 } catch (Exception $e) {
 
                     $transaction->rollBack();
-
                 }
-
             }
 
+            return $this->redirect(Yii::$app->request->referrer);
         }
 
-
-        return $this->renderAjax('point_form', [
+        return $this->renderAjax('point_form2', [
 
             'modelProduct' => $modelProduct,
 
             'modelsPoint' => (empty($modelsPoint)) ? [new MistryProductPointSetting] : $modelsPoint
-
-        ]);
-
-    }
-
-    public function actionUpdate($id)
-    {
-        $modelCustomer = $this->findModel($id);
-
-        $modelsAddress = $modelCustomer->addresses;
-
-        if ($modelCustomer->load(Yii::$app->request->post())) {
-
-
-            $oldIDs = ArrayHelper::map($modelsAddress, 'id', 'id');
-
-            $modelsAddress = Model::createMultiple(MistryProductPointSetting::classname(), $modelsAddress);
-
-            Model::loadMultiple($modelsAddress, Yii::$app->request->post());
-
-            $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelsAddress, 'id', 'id')));
-
-
-            // validate all models
-
-            $valid = $modelCustomer->validate();
-
-            $valid = Model::validateMultiple($modelsAddress) && $valid;
-
-
-            if ($valid) {
-
-                $transaction = \Yii::$app->db->beginTransaction();
-
-                try {
-                    if ($flag = $modelCustomer->save(false)) {
-
-                        if (!empty($deletedIDs)) {
-                            MistryProductPointSetting::deleteAll(['id' => $deletedIDs]);
-                        }
-
-                        foreach ($modelsAddress as $modelAddress) {
-
-                            $modelAddress->customer_id = $modelCustomer->id;
-
-                            if (! ($flag = $modelAddress->save(false))) {
-
-                                $transaction->rollBack();
-
-                                break;
-                            }
-                        }
-                    }
-
-                    if ($flag) {
-
-                        $transaction->commit();
-
-                        return $this->redirect(['view', 'id' => $modelCustomer->id]);
-                    }
-
-                } catch (Exception $e) {
-
-                    $transaction->rollBack();
-                }
-            }
-        }
-
-        return $this->render('update', [
-
-            'modelCustomer' => $modelCustomer,
-
-            'modelsAddress' => (empty($modelsAddress)) ? [new MistryProductPointSetting] : $modelsAddress
 
         ]);
 
