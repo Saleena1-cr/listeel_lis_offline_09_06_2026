@@ -52,6 +52,13 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'customer_remarks',
 
             ['class' => 'yii\grid\ActionColumn'],
+            [
+                'header'=>'',
+                'format' => 'raw',
+                'value' => function($model) {
+                    return Html::a('Projects',['/project/client-details-mistry-project/index', 'id' =>  $model->id],['class' => 'btn btn-primary btn-block btn-xs']);
+                },
+            ],
         ],
     ]); ?>
 

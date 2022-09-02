@@ -28,7 +28,7 @@ class ProductPointController extends Controller
     //         ]);
     // }
 
-    public function actionMistryPoints($id)
+    public function actionMistryPointsAdd($id)
     {   
         $modelProduct= Product::findOne($id);
 
@@ -106,6 +106,12 @@ class ProductPointController extends Controller
             $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelsPoint, 'id', 'id')));
 
             // var_dump($deletedIDs); die;
+
+            // delete all ids
+            MistryProductPointSetting::deleteAll(['in', 'id', $deletedIDs]);
+
+
+
             // validate all models
 
             // $valid = $modelProduct->validate();
