@@ -111,3 +111,7 @@ a.desc:after {
     padding-top: 3px !important;
 
 }
+
+.d-none{
+    display: none;
+}

@@ -3,11 +3,13 @@
 namespace app\modules\project\controllers;
 
 use Yii;
+use app\modules\project\models\ClientDetails;
 use app\modules\project\models\MistryOtp;
 use app\modules\project\models\ProjectMistry;
 use app\modules\project\models\ProjectMistrySearch;
 use app\modules\project\models\ClientDetailsMistryProject;
 use app\modules\setup\models\Customer;
+// use app\modules\mistry\models\Mistry;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -87,12 +89,21 @@ class ProjectMistryController extends Controller
             if($model->end_date != '')
             $model->end_date = date('Y-m-d', strtotime($model->end_date));
 
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Added.');
+            // Validate mistry already exist
+            $mistry_exist = ProjectMistry::findOne($model->mistry_id);
+
+            if(!$mistry_exist){
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
+                }
+                
             }else{
-                Yii::$app->session->setFlash('error', ' Fail to Add.');
+                Yii::$app->session->setFlash('error', 'Sorry, Mistery already Added.');
             }
-            return $this->redirect(['index','id' => $id]);
+            return $this->redirect(['index','id' => $id]);    
+
         } else {
             return $this->renderAjax('_form', [
                 'model' => $model,
@@ -184,15 +195,17 @@ class ProjectMistryController extends Controller
             $mistryOtp_model = new MistryOtp();
 
             $mistryOtp_model->phone = $mobile_number;
-            $mistryOtp_model->otp = $opt_code;
+            $mistryOtp_model->otp = $opt_code; 
+            // var_dump($mobile_number); die;
 
-            $sentOtpCode = true;
-
+            $text = "OTP for Registration is ".$opt_code.".%0D%0ALIANDSONS ENTERPRISES";
+            $sentOtpCode = $mistryOtp_model->sendSms($mobile_number,$text);
+            // $sentOtpCode = true;
             if($sentOtpCode){
 
                 if($mistryOtp_model->save(false)){
                     return json_encode(['success' => 'true', 'msg' => 'Otp sent Successfully']);
-                }else{ var_dump($mistryOtp_model->errors); die;
+                }else{ 
                     return json_encode(['success' => 'false', 'msg' => 'Fail to save otp']);
                 }
 
@@ -203,13 +216,45 @@ class ProjectMistryController extends Controller
             
 
         }else{
-            return json_encode(['success' => 'false', 'msg' => 'Customer Id not found.']);
+            return json_encode(['success' => 'false', 'msg' => 'Customer Number not found.']);
         }
 
         
     }
 
+    public function actionVerifyOtp(){
 
+        $model = Yii::$app->request->post();
+        if($model['cust_id'] && $model['otp_val']){
+
+            $customerModel = Customer::findOne($model['cust_id']); 
+
+            $mobile_number = $customerModel->customer_phone;
+            $opt_verify_code = $model['otp_val'];
+            
+            $mistryOtp_model =MistryOtp::find()->where(['phone' => $mobile_number, 'verified' => 0])->orderBy(['id' => SORT_DESC])->one();
+
+            if($mistryOtp_model){
+                if ($mistryOtp_model->otp == $opt_verify_code) {
+                    
+                    $mistryOtp_model->verified = 1;
+                    if($mistryOtp_model->save(false)){
+                        return json_encode(['success' => 'true', 'msg' => 'Otp verified Successfully']);
+                    }else{ 
+                        return json_encode(['success' => 'false', 'msg' => 'Fail to verified Otp']);
+                    }
+
+                }else{ 
+                    return json_encode(['success' => 'false', 'msg' => 'Otp code verification fail.']);
+                }
+            }else{ 
+                return json_encode(['success' => 'false', 'msg' => 'Otp code verification fail.']);
+            }
+
+        }else{
+            return json_encode(['success' => 'false', 'msg' => 'OTP code not found.']);
+        }
+    }
 
 
 

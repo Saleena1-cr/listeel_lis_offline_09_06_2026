@@ -24,6 +24,7 @@ class ProjectMistry extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
+    public $otp;
     public static function tableName()
     {
         return 'project_mistry';
@@ -44,7 +45,7 @@ class ProjectMistry extends \yii\db\ActiveRecord
     {
         return [
             [['mistry_id', 'client_details_project_id', 'start_date'], 'required'],
-            [['mistry_id', 'client_details_project_id'], 'integer'],
+            [['mistry_id', 'client_details_project_id', 'otp'], 'integer'],
             [['start_date', 'end_date', 'created_at', 'updated_at'], 'safe'],
             [['status'], 'string', 'max' => 1]
         ];
