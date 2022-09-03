@@ -49,7 +49,7 @@ $mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->all(), 'i
                 <?= $form->field($model, 'otp')->textInput(['class' => 'form-control', 'placeholder' => 'Enter OTP'])->label('') ?>
             </div>
             <div class="col-md-12 text-center">
-                <?= Html::Button('Verify / Add' , ['id' => 'otp_verify_btn', 'class' => 'btn btn-success btn-sm', 'data-cust' => $customerModel->id ]) ?>
+                <?= Html::Button('Verify / Add' , ['id' => 'otp_verify_btn', 'class' => 'btn btn-success', 'data-cust' => $customerModel->id ]) ?>
             </div>
         </div>
         

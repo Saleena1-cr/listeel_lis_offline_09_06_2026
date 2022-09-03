@@ -42,8 +42,7 @@ $this->registerJs($js);
 <?php $initial_key = 0; $new_check = true;  $key_index = 0; $first = true; ?>   
 
 <div class="item-form">
-    <p class="text-danger">Point per Unit(<?= $uom_arr[$modelProduct->uom] ?>)</p>
-
+    <p class="text-danger">Point per Unit (<?= $modelProduct->uom != '' ? $uom_arr[$modelProduct->uom] : '-' ?>)</p>
     <div class="customer-form">
         <?php $form = ActiveForm::begin(['id' => 'dynamic-form']); ?>
 

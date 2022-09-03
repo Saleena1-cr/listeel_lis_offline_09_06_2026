@@ -34,6 +34,7 @@ use app\modules\purchase\models\Entries;
 use app\modules\purchase\models\Entryitems;
 use app\modules\purchase\models\Entrytypes;
 use app\modules\distribution\models\Branch;
+use app\modules\project\models\ClientDetailsMistryProject;
 
 use app\modules\setup\models\Ledgers;
 use app\models\UserBranch;
@@ -80,7 +81,7 @@ class StockDeliveryController extends Controller
      * @return mixed
      */
     public function actionIndex()
-    {
+    {	
         $searchModel = new StockDeliverySearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -92,7 +93,7 @@ class StockDeliveryController extends Controller
 
 
 	public function actionIndex_deliver()
-    {
+    {	
         	$searchModel = new SalesOrderSearch(["sales_order_status" => "SUB"]);
             $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -107,7 +108,7 @@ class StockDeliveryController extends Controller
      * @return mixed
      */
     public function actionView($id)
-    {
+    {	
     	$modelsStockDelivery = $this->findModel($id);
 		$modelsDeliveredItem  = $modelsStockDelivery->deliveredItems;
 		$modelSalesOrder = SalesOrder::findOne(['id' => $modelsStockDelivery->sales_order_id]);
@@ -133,9 +134,29 @@ class StockDeliveryController extends Controller
                         else if($modelDeliveredItem->remaining_quantity <= 0)
                         {
         					$modelsStockDelivery->stock_delivery_status = "FDL";
+
         					if($modelSalesOrder->sales_order_status != "CAN")//if the sales order cancel first do not change the status
 							{
 								$modelSalesOrder->sales_order_status = "FDL";
+
+								///////////////////////////////////////////////////////////////////////
+	        					// calculate mistry point here
+	        					
+	        					$sale_order_id = $modelSalesOrder->id;
+	        					$sale_customer_id = $modelSalesOrder->customer_id;
+
+	        					$customer_project_model = ClientDetailsMistryProject::findOne(['id' => $modelSalesOrder->customer_id, 'status' => 1]); 
+
+	        					// check customer has project 
+	        					if($customer_project_model){
+
+	        					}
+	        					// var_dump($customer_project_model); die;
+
+
+
+
+	        					///////////////////////////////////////////////////////////////////////
 								
 								$modelSalesOrder->sales_order_updated_by = Yii::$app->user->identity->username;
 								$modelSalesOrder->sales_order_updated_on = date('Y-m-d H:i:s');

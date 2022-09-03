@@ -6,7 +6,7 @@ use yii\data\Sort;
 use yii\helpers\ArrayHelper;
 
 use app\modules\setup\models\Branch;
-use app\modules\sales\models\SalesOrder;
+use app\modules\sales\models\Salesorder;
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\stockDelivery\models\StockDeliverySearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */

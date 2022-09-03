@@ -90,7 +90,7 @@ class ProjectMistryController extends Controller
             $model->end_date = date('Y-m-d', strtotime($model->end_date));
 
             // Validate mistry already exist
-            $mistry_exist = ProjectMistry::findOne($model->mistry_id);
+            $mistry_exist = ProjectMistry::find()->where(['mistry_id' => $model->mistry_id, 'client_details_project_id' => $projectModel->id, 'status' => 1])->one();
 
             if(!$mistry_exist){
                 if ($model->save()) {
@@ -100,7 +100,7 @@ class ProjectMistryController extends Controller
                 }
                 
             }else{
-                Yii::$app->session->setFlash('error', 'Sorry, Mistery already Added.');
+                Yii::$app->session->setFlash('error', 'Mistery already Added.');
             }
             return $this->redirect(['index','id' => $id]);    
 
@@ -196,7 +196,6 @@ class ProjectMistryController extends Controller
 
             $mistryOtp_model->phone = $mobile_number;
             $mistryOtp_model->otp = $opt_code; 
-            // var_dump($mobile_number); die;
 
             $text = "OTP for Registration is ".$opt_code.".%0D%0ALIANDSONS ENTERPRISES";
             $sentOtpCode = $mistryOtp_model->sendSms($mobile_number,$text);

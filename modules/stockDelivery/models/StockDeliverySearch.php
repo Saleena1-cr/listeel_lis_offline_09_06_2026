@@ -5,7 +5,7 @@ namespace app\modules\stockdelivery\models;
 use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\modules\stockdelivery\models\StockDelivery;
+use app\modules\stockDelivery\models\StockDelivery;
 
 /**
  * StockDeliverySearch represents the model behind the search form about `app\modules\stockdelivery\models\StockDelivery`.
