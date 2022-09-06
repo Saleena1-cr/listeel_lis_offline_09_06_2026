@@ -4,9 +4,8 @@ use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use kartik\select2\Select2;
 use yii\helpers\ArrayHelper;
-use app\modules\setup\models\Customertype;
+use app\modules\setup\models\CustomerType;
 
-var_dump(Customertype::findOne(1)); die;
 ?>
 
 <div class="customer-form">
