@@ -76,7 +76,8 @@ $this->title = 'Setup';
                </div>             
           </div>
           
-
+     </div>
+     <div class="row ">     
           <div class="col-sm-3">  
                <div class="card shadow-sm m-4">
                     <div class="card-header">
@@ -102,12 +103,10 @@ $this->title = 'Setup';
           <div class="col-sm-3">  
                <div class="card shadow-sm m-4">
                     <div class="card-header">
-                      <h3 class="text-dark text-center">Truck</h3>
+                      <h3 class="text-dark text-center">Sales Closing Heads</h3>
                     </div>
                     <div class="card-body p-2">
-                         <?= Html::a('Add Truck Type', ['/setup/truck-type/index'], ['class' => 'btn btn-success btn-block']) ?>
-                         <?= Html::a('Add New Truck', ['/setup/truck/index'], ['class' => 'btn btn-success btn-block']) ?>
-                         <?= Html::a('Assign Truck', ['/setup/truck-assign/index'], ['class' => 'btn btn-success btn-block']) ?>
+                         <?= Html::a('Sales Closing Head Types', ['/sales/sales-closing-type'], ['class'=>'btn btn-success btn-block']) ?>
                     </div>
                </div>             
           </div>
@@ -122,18 +121,22 @@ $this->title = 'Setup';
                     </div>
                </div>             
           </div>
+     </div>     
+     <div class="row ">     
 
           <div class="col-sm-3">  
                <div class="card shadow-sm m-4">
                     <div class="card-header">
-                      <h3 class="text-dark text-center">Sales Closing Heads</h3>
+                      <h3 class="text-dark text-center">Truck</h3>
                     </div>
                     <div class="card-body p-2">
-                         <?= Html::a('Sales Closing Head Types', ['/sales/sales-closing-type'], ['class'=>'btn btn-success btn-block']) ?>
+                         <?= Html::a('Add Truck Type', ['/setup/truck-type/index'], ['class' => 'btn btn-success btn-block']) ?>
+                         <?= Html::a('Add New Truck', ['/setup/truck/index'], ['class' => 'btn btn-success btn-block']) ?>
+                         <?= Html::a('Assign Truck', ['/setup/truck-assign/index'], ['class' => 'btn btn-success btn-block']) ?>
                     </div>
                </div>             
           </div>
-
+          
           <div class="col-sm-3">  
                <div class="card shadow-sm m-4">
                     <div class="card-header">
