@@ -34,7 +34,11 @@ use app\modules\purchase\models\Entries;
 use app\modules\purchase\models\Entryitems;
 use app\modules\purchase\models\Entrytypes;
 use app\modules\distribution\models\Branch;
+
 use app\modules\project\models\ClientDetailsMistryProject;
+use app\modules\project\models\ProjectMistry;
+use app\modules\setup\models\MistryProductPointSetting;
+use app\modules\mistry\models\MistryPoint;
 
 use app\modules\setup\models\Ledgers;
 use app\models\UserBranch;
@@ -136,25 +140,13 @@ class StockDeliveryController extends Controller
         					$modelsStockDelivery->stock_delivery_status = "FDL";
 
         					if($modelSalesOrder->sales_order_status != "CAN")//if the sales order cancel first do not change the status
-							{
+							{	
 								$modelSalesOrder->sales_order_status = "FDL";
 
 								///////////////////////////////////////////////////////////////////////
 	        					// calculate mistry point here
-	        					
-	        					$sale_order_id = $modelSalesOrder->id;
-	        					$sale_customer_id = $modelSalesOrder->customer_id;
-
-	        					$customer_project_model = ClientDetailsMistryProject::findOne(['id' => $modelSalesOrder->customer_id, 'status' => 1]); 
-
-	        					// check customer has project 
-	        					if($customer_project_model){
-
-	        					}
-	        					// var_dump($customer_project_model); die;
-
-
-
+	        					// var_dump($modelSalesOrder); die;
+	        					$this->actionCalculateMistryPoint($modelSalesOrder->id, $modelSalesOrder->customer_id, $modelSalesOrder->created_date);
 
 	        					///////////////////////////////////////////////////////////////////////
 								
@@ -163,6 +155,7 @@ class StockDeliveryController extends Controller
 			
 								$statusOnline = 'FDL';
         					}
+
 							if($flag = $modelsStockDelivery->save(false))
                             {
         					   $flag = $modelSalesOrder->save(false);
@@ -228,6 +221,66 @@ class StockDeliveryController extends Controller
         return $this->render('view', [
             'modelsStockDelivery' => $this->findModel($id),
         ]);
+    }
+
+    public function actionCalculateMistryPoint($sale_order_id,$sale_customer_id,$sale_date){
+
+    	$order_exist = MistryPoint::find()->where(['sales_order_id' => $sale_order_id])->exists();
+    	if(!$order_exist){
+
+    		$customer_project_model = ClientDetailsMistryProject::find()->asArray()->where(['customer_id' => $sale_customer_id, 'status' => 1])->andFilterWhere(['<=','date(start_date)',$sale_date])->all(); 
+
+			// check customer has project 
+			if($customer_project_model){
+
+				$mistry_arr = []; //For mistry array and Mistrygrade.
+	    		$item_arr = [];	  // For item and item quantity.	
+
+				foreach ($customer_project_model as $key_project => $project_val) {
+
+					// Finding all mistry in project
+					$project_mistry_model = ProjectMistry::find()->select('mistry.id, mistry.mistry_grade_id')->asArray()->where(['client_details_project_id' => $project_val['id']])->leftJoin('mistry', 'mistry.id = project_mistry.mistry_id')->All();
+
+					if($project_mistry_model){
+						foreach ($project_mistry_model as $key_mistry => $mistry_val) {
+							$mistry_arr[] = $mistry_val;	
+
+							// checking id mistry id already exist in mistry_arr
+							if(!in_array($mistry_val['id'], array_column($mistry_arr, 'id'))){
+							  $mistry_arr[] = $mistry_val;
+							}
+						}
+					}
+
+					// Getting sale items id
+					$sales_items = SalesItem::find()->asArray()->where(['sales_order_id'=> $sale_order_id])->all();
+					$item_arr = array_column($sales_items, 'item_id','sales_item_qty');
+
+					$order_source = 'Offline';
+
+					// Calculating each mistry item points
+					foreach ($mistry_arr as $mistry_value) {
+
+						foreach ($item_arr as $item_qty => $item_id) { 
+							$product_point = MistryProductPointSetting::find()->asArray()->where(['product_id' => $item_id])->andWhere(['order_source' => $order_source])->andWhere(['mistry_grade_id' => $mistry_value['mistry_grade_id']])->one();
+							if($product_point){
+								$particular_mistry_point = (int)($product_point['point'] * $item_qty);
+
+								$mistryPointModel = new MistryPoint();
+
+								$mistryPointModel->mistry_id = $mistry_value['id'];
+								$mistryPointModel->client_details_project_id = $project_val['id'];
+								$mistryPointModel->sales_order_id = $sale_order_id;
+								$mistryPointModel->point = $particular_mistry_point;
+								$mistryPointModel->original_point = $particular_mistry_point;
+								
+								$mistryPointModel->save(false);
+							}
+						}
+					}
+				}
+			}
+    	}
     }
 
 	public function actionViewsalesorder($id)

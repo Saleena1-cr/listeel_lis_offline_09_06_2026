@@ -65,7 +65,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'header'=>'',
                 'format' => 'raw',
                 'value' => function($model) {
-                    return Html::a('Points Report',Url::to('index.php?r=mistry/mistry-grade/points-report&id='.$model->id),[ 'class' => 'btn btn-warning btn-block btn-xs']);
+                    return Html::a('Points Report',Url::to('index.php?r=mistry/mistry-point/index&id='.$model->id),[ 'class' => 'btn btn-warning btn-block btn-xs']);
                 },
             ],
 

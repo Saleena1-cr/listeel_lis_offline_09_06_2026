@@ -24,7 +24,7 @@ use dosamigos\datepicker\DatePicker;
                     'template' => '{addon}{input}',
                     'clientOptions' => [
                         'autoclose' => true,
-                        'format' => 'dd-M-yyyy'
+                        'format' => 'yyyy-m-d'
                     ]
             ]);?>
         </div>
@@ -34,7 +34,7 @@ use dosamigos\datepicker\DatePicker;
                     'template' => '{addon}{input}',
                     'clientOptions' => [
                         'autoclose' => true,
-                        'format' => 'dd-M-yyyy'
+                        'format' => 'yyyy-m-d'
                     ]
             ]);?>
         </div>
