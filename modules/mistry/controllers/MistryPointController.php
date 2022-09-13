@@ -126,6 +126,11 @@ class MistryPointController extends Controller
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post())) {
+            if($model->approval == 'Approved'){
+                $model->approval_taken_by = Yii::$app->user->identity->username;
+                $model->approval_taken_date = date('Y-m-d');
+            }
+            
             if($model->save()){
                 Yii::$app->session->setFlash('success', 'Successfully save.');
             }else{
@@ -141,10 +146,10 @@ class MistryPointController extends Controller
 
     public function actionRedeemStatus($id)
     {   
-
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post())) {
+            $model->redeemed_date = date('Y-m-d');
             if($model->save()){
                 Yii::$app->session->setFlash('success', 'Successfully save.');
             }else{

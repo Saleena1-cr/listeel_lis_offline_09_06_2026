@@ -239,43 +239,41 @@ class StockDeliveryController extends Controller
 				foreach ($customer_project_model as $key_project => $project_val) {
 
 					// Finding all mistry in project
-					$project_mistry_model = ProjectMistry::find()->select('mistry.id, mistry.mistry_grade_id')->asArray()->where(['client_details_project_id' => $project_val['id']])->leftJoin('mistry', 'mistry.id = project_mistry.mistry_id')->All();
+					$project_mistry_model = ProjectMistry::find()->select('mistry.id, mistry.mistry_grade_id, project_mistry.client_details_project_id')->asArray()->where(['client_details_project_id' => $project_val['id']])->leftJoin('mistry', 'mistry.id = project_mistry.mistry_id')->All();
 
 					if($project_mistry_model){
 						foreach ($project_mistry_model as $key_mistry => $mistry_val) {
 							$mistry_arr[] = $mistry_val;	
 
 							// checking id mistry id already exist in mistry_arr
-							if(!in_array($mistry_val['id'], array_column($mistry_arr, 'id'))){
-							  $mistry_arr[] = $mistry_val;
-							}
+							// if(!in_array($mistry_val['id'], array_column($mistry_arr, 'id'))){
+							//   $mistry_arr[] = $mistry_val;
+							// }
 						}
-					}
+					}	
+				}		
 
-					// Getting sale items id
-					$sales_items = SalesItem::find()->asArray()->where(['sales_order_id'=> $sale_order_id])->all();
-					$item_arr = array_column($sales_items, 'item_id','sales_item_qty');
+				// Getting sale items id
+				$sales_items = SalesItem::find()->asArray()->where(['sales_order_id'=> $sale_order_id])->all();
+				$order_source = 'Offline';
 
-					$order_source = 'Offline';
+				// Calculating each mistry item points
+				foreach ($mistry_arr as $mistry_value) { 
+					// var_dump($sales_items); die;
+					foreach ($sales_items as $item_key => $sales_item) {  
+						$product_point = MistryProductPointSetting::find()->asArray()->where(['product_id' => $sales_item['item_id']])->andWhere(['order_source' => $order_source])->andWhere(['mistry_grade_id' => $mistry_value['mistry_grade_id']])->one();
+						if($product_point){
+							$particular_mistry_point = (int)($product_point['point'] * $sales_item['sales_item_qty']);
 
-					// Calculating each mistry item points
-					foreach ($mistry_arr as $mistry_value) {
+							$mistryPointModel = new MistryPoint();
 
-						foreach ($item_arr as $item_qty => $item_id) { 
-							$product_point = MistryProductPointSetting::find()->asArray()->where(['product_id' => $item_id])->andWhere(['order_source' => $order_source])->andWhere(['mistry_grade_id' => $mistry_value['mistry_grade_id']])->one();
-							if($product_point){
-								$particular_mistry_point = (int)($product_point['point'] * $item_qty);
-
-								$mistryPointModel = new MistryPoint();
-
-								$mistryPointModel->mistry_id = $mistry_value['id'];
-								$mistryPointModel->client_details_project_id = $project_val['id'];
-								$mistryPointModel->sales_order_id = $sale_order_id;
-								$mistryPointModel->point = $particular_mistry_point;
-								$mistryPointModel->original_point = $particular_mistry_point;
-								
-								$mistryPointModel->save(false);
-							}
+							$mistryPointModel->mistry_id = $mistry_value['id'];
+							$mistryPointModel->client_details_project_id = $mistry_value['client_details_project_id'];
+							$mistryPointModel->sales_order_id = $sale_order_id;
+							$mistryPointModel->point = $particular_mistry_point;
+							$mistryPointModel->original_point = $particular_mistry_point;
+							
+							$mistryPointModel->save(false);
 						}
 					}
 				}

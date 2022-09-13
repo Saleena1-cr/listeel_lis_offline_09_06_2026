@@ -78,7 +78,7 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' =>  'start_date',
                 'value' => function($model){
-                    return date('d-M-Y', strtotime($model->start_date));
+                    return $model->start_date ? date('d-M-Y', strtotime($model->start_date)) : '';
                 },
                 'format' => 'raw',
                 'filter' =>  DatePicker::widget([
@@ -94,7 +94,7 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' =>  'end_date',
                 'value' => function($model){
-                    return date('d-M-Y', strtotime($model->end_date));
+                    return $model->end_date ? date('d-M-Y', strtotime($model->end_date)) : '';
                 },
                 'format' => 'raw',
                 'filter' =>  DatePicker::widget([

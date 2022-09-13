@@ -3,8 +3,8 @@
 namespace app\modules\setup\controllers;
 
 use Yii;
-use app\modules\setup\models\Customertype;
-use app\modules\setup\models\CustomertypeSearch;
+use app\modules\setup\models\CustomerType;
+use app\modules\setup\models\CustomerTypeSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;

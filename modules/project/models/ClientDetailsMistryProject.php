@@ -77,10 +77,10 @@ class ClientDetailsMistryProject extends \yii\db\ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getClientDetails()
-    {
-        return $this->hasOne(ClientDetails::className(), ['id' => 'client_details_id']);
-    }
+    // public function getClientDetails()
+    // {
+    //     return $this->hasOne(ClientDetails::className(), ['id' => 'client_details_id']);
+    // }
 
     /**
      * @return \yii\db\ActiveQuery

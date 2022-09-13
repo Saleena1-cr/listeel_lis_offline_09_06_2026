@@ -124,7 +124,12 @@ class ProjectMistryController extends Controller
     {
         $model = $this->findModel($id);
         $model->start_date = date('d-m-Y', strtotime($model->start_date));
-        $model->end_date = date('d-m-Y', strtotime($model->end_date));
+        if(is_null($model->end_date)){
+            $model->end_date = '';
+        }else{
+            $model->end_date = date('d-m-Y', strtotime($model->end_date));
+        }
+        
 
 
         if ($model->load(Yii::$app->request->post())) {

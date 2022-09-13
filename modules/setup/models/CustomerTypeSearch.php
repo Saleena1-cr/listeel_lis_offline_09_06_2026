@@ -5,12 +5,12 @@ namespace app\modules\setup\models;
 use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\modules\setup\models\Customertype;
+use app\modules\setup\models\CustomerType;
 
 /**
  * CustomertypeSearch represents the model behind the search form about `app\modules\setup\models\Customertype`.
  */
-class CustomerTypeSearch extends Customertype
+class CustomerTypeSearch extends CustomerType
 {
     /**
      * @inheritdoc
