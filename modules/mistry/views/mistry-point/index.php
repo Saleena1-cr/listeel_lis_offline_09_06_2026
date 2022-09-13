@@ -2,6 +2,12 @@
 
 use yii\helpers\Html;
 use yii\grid\GridView;
+use yii\helpers\Url;
+use yii\helpers\ArrayHelper;
+use app\modules\mistry\models\Mistry;
+use app\modules\project\models\ClientDetailsMistryProject;
+use app\modules\project\models\ProjectMistry;
+use app\modules\sales\models\Salesorder;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\mistry\models\MistryPointSearch */
@@ -9,14 +15,32 @@ use yii\grid\GridView;
 
 $this->title = 'Mistry Points';
 $this->params['breadcrumbs'][] = $this->title;
+
+$mistry_arr = ArrayHelper::map(Mistry::find()->asArray()->where(['status' => 1])->all(), 'id', 'name');
+
+$subquery_project = ProjectMistry::find()->asArray()->select('client_details_project_id')->where(['mistry_id' => $mistry_id])->groupBy(['client_details_project_id']);
+
+// var_dump($subquery_project); die;
+$client_project_arr = ArrayHelper::map(ClientDetailsMistryProject::find()->asArray()->where(['status' => 1])->andWhere(['in', 'id', $subquery_project])->all(), 'id', 'name');
+$status = ['Pending' => 'Pending', 'Approved' => 'Approved', 'Cancelled' => 'Cancelled'];
+$status_color = ['Pending' => 'warning', 'Approved' => 'primary', 'Cancelled' => 'danger'];
+
+$redeem = ['0' => 'No', '1' => 'Yes'];
+$redeem_color = ['0' => 'success', '1' => 'warning'];
 ?>
 <div class="mistry-point-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <div class="row mb-0">
+      <div class="col-md-6">
+          <h2 style="color:#3e2f2f"><?= $this->title ?></h2> 
+      </div>
+      <div class="col-md-6" align="right">
+          <button class="btn btn-outline-warning" onclick="window.history.back()"><i class="glyphicon glyphicon-arrow-left" aria-hidden="true"></i> Back</button>
+      </div>
+    </div>
 
     <p>
-        <?= Html::a('Create Mistry Point', ['create'], ['class' => 'btn btn-success']) ?>
+        <!-- <?//= Html::a('Create Mistry Point', ['create'], ['class' => 'btn btn-success']) ?> -->
     </p>
 
     <?= GridView::widget([
@@ -25,21 +49,72 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
 
-            'id',
-            'mistry_id',
-            'client_details_project_id',
-            'sales_order_id',
-            'point',
-            // 'original_point',
-            // 'approval',
-            // 'approval_taken_by',
-            // 'approval_taken_date',
-            // 'redeemed',
-            // 'redeemed_date',
-            // 'created_at',
-            // 'updated_at',
-
-            ['class' => 'yii\grid\ActionColumn'],
+            // 'id',
+            [
+                'attribute' => 'mistry_id',
+                'label' => 'Name',
+                'value' => function($model)use($mistry_arr){
+                    return $mistry_arr[$model->mistry_id];
+                },
+                'filter' => false,
+            ],
+            [
+                'attribute' => 'client_details_project_id',
+                'label' => 'Project',
+                'value' => function($model)use($client_project_arr){
+                    return $client_project_arr[$model->client_details_project_id];
+                },
+                'filter' => $client_project_arr,
+            ],
+            [
+                'attribute' => 'sales_order_id',
+                'label' => 'Sales Order no (Offline)',
+                'value' => function($model){
+                    return Salesorder::findOne(['id' => $model->sales_order_id])->sales_order_no;
+                },
+                'filter' => false,
+            ],
+            [
+                'attribute' => 'sales_order_id',
+                'label' => 'Sale Date',
+                'value' => function($model){
+                    return date('d-M-Y',strtotime(Salesorder::findOne(['id' => $model->sales_order_id])->created_date));
+                },
+                'filter' => false,
+            ],
+            [
+                'attribute' => 'point',
+                'label' => 'Point',
+                'value' => function($model){
+                    return $model->point;
+                },
+                'filter' => false,
+            ],
+            [
+                'attribute' => 'approval',
+                'label' => 'Status',
+                'headerOptions' => ['style' => 'text-align: center !important;'],
+                'contentOptions' => ['style' => 'text-align: center !important;'],
+                'format' => 'raw',
+                'value' => function($model)use($status,$status_color){
+                    return Html::button($model->approval,['header' => 'Approve Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/approve-status&id='.$model->id), 'class' => 'btn btn-'.$status_color[$model->approval].' btn-xm openModal']);
+                },
+                'filter' => $status,
+            ],
+            [
+                'attribute' => 'redeemed',
+                'label' => 'Status',
+                'headerOptions' => ['style' => 'text-align: center !important;'],
+                'contentOptions' => ['style' => 'text-align: center !important;'],
+                'format' => 'raw',
+                // 'value' => function($model)use($redeem,$redeem_color){
+                //     return Html::button($redeem[$model->redeemed],['header' => 'Redeem Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/redeem-status&id='.$model->id), 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm openModal']);
+                'value' => function($model)use($redeem,$redeem_color){
+                    return Html::button($redeem[$model->redeemed],['url' => '#', 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm']);
+                },
+                'filter' => $redeem,
+            ],
+            // ['class' => 'yii\grid\ActionColumn'],
         ],
     ]); ?>
 

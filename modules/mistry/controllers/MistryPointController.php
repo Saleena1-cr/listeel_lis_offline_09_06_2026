@@ -38,6 +38,7 @@ class MistryPointController extends Controller
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'mistry_id' => $id,
         ]);
     }
 
@@ -116,6 +117,44 @@ class MistryPointController extends Controller
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+
+    public function actionApproveStatus($id)
+    {   
+
+        $model = $this->findModel($id);
+
+        if ($model->load(Yii::$app->request->post())) {
+            if($model->save()){
+                Yii::$app->session->setFlash('success', 'Successfully save.');
+            }else{
+                Yii::$app->session->setFlash('error', 'Fail to save.');
+            }
+            return $this->redirect(Yii::$app->request->referrer);
+        } else { 
+            return $this->renderAjax('status_form', [
+                'model' => $model
+            ]);
+        }
+    }
+
+    public function actionRedeemStatus($id)
+    {   
+
+        $model = $this->findModel($id);
+
+        if ($model->load(Yii::$app->request->post())) {
+            if($model->save()){
+                Yii::$app->session->setFlash('success', 'Successfully save.');
+            }else{
+                Yii::$app->session->setFlash('error', 'Fail to save.');
+            }
+            return $this->redirect(Yii::$app->request->referrer);
+        } else { 
+            return $this->renderAjax('redeem_form', [
+                'model' => $model
+            ]);
         }
     }
 }
