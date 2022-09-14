@@ -16,12 +16,14 @@ use app\modules\sales\models\Salesorder;
 $this->title = 'Mistry Points';
 $this->params['breadcrumbs'][] = $this->title;
 
+$mistry_enroll_scheme = Mistry::find()->select('mistry_type.can_enroll_scheme')->asArray()->leftJoin('mistry_type','mistry_type.id = mistry.mistry_type_id')->where(['mistry.id' => $mistry_id])->one();
+
 $mistry_arr = ArrayHelper::map(Mistry::find()->asArray()->where(['status' => 1])->all(), 'id', 'name');
 
 $subquery_project = ProjectMistry::find()->asArray()->select('client_details_project_id')->where(['mistry_id' => $mistry_id])->groupBy(['client_details_project_id']);
 
-// var_dump($subquery_project); die;
 $client_project_arr = ArrayHelper::map(ClientDetailsMistryProject::find()->asArray()->where(['status' => 1])->andWhere(['in', 'id', $subquery_project])->all(), 'id', 'name');
+
 $status = ['Pending' => 'Pending', 'Approved' => 'Approved', 'Cancelled' => 'Cancelled'];
 $status_color = ['Pending' => 'warning', 'Approved' => 'primary', 'Cancelled' => 'danger'];
 
@@ -29,7 +31,6 @@ $redeem = ['0' => 'No', '1' => 'Yes'];
 $redeem_color = ['0' => 'success', '1' => 'warning'];
 ?>
 <div class="mistry-point-index">
-
     <div class="row mb-0">
       <div class="col-md-6">
           <h2 style="color:#3e2f2f"><?= $this->title ?></h2> 
@@ -103,14 +104,17 @@ $redeem_color = ['0' => 'success', '1' => 'warning'];
             ],
             [
                 'attribute' => 'redeemed',
-                'label' => 'Status',
+                'label' => 'Redeem',
                 'headerOptions' => ['style' => 'text-align: center !important;'],
                 'contentOptions' => ['style' => 'text-align: center !important;'],
                 'format' => 'raw',
-                // 'value' => function($model)use($redeem,$redeem_color){
-                //     return Html::button($redeem[$model->redeemed],['header' => 'Redeem Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/redeem-status&id='.$model->id), 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm openModal']);
-                'value' => function($model)use($redeem,$redeem_color){
-                    return Html::button($redeem[$model->redeemed],['url' => '#', 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm']);
+                'value' => function($model)use($redeem,$redeem_color,$mistry_enroll_scheme){
+
+                    if($mistry_enroll_scheme['can_enroll_scheme']){
+                        return Html::button($redeem[$model->redeemed],['url' => '#', 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm', 'title' => 'Redeem by scheme', 'style' => 'cursor:default;']);
+                    }else{
+                        return Html::button($redeem[$model->redeemed],['header' => 'Redeem Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/redeem-status&id='.$model->id), 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm openModal']);
+                    }
                 },
                 'filter' => $redeem,
             ],

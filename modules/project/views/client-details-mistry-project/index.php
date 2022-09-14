@@ -19,8 +19,16 @@ $button_color_arr = [ 'In progress' => 'warning', 'Completed' => 'success', 'Can
 ?>
 <div class="client-details-mistry-project-index">
 
-    <h2><?= $customerModel->customer_name .'('. $customerModel->customer_no  .') - '. Html::encode($this->title) ?></h2>
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    
+
+    <div class="row mb-0">
+      <div class="col-md-6">
+          <h2><?= $customerModel->customer_name .'('. $customerModel->customer_no  .') - '. Html::encode($this->title) ?></h2>
+      </div>
+      <div class="col-md-6" align="right">
+          <button class="btn btn-outline-warning" onclick="window.history.back()"><i class="glyphicon glyphicon-arrow-left" aria-hidden="true"></i> Back</button>
+      </div>
+    </div>
 
     <p>
         <?= Html::button('Add Project',['header' => 'Add Project', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=project/client-details-mistry-project/create&id='.$customerModel->id), 'class' => 'btn btn-success openModal ']) ?>

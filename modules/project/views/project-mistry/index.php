@@ -28,7 +28,14 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <div class="project-mistry-index">
 
-    <h2><?= Html::encode($this->title) ?></h2>
+    <div class="row mb-0">
+      <div class="col-md-6">
+          <h2><?= Html::encode($this->title) ?></h2>
+      </div>
+      <div class="col-md-6" align="right">
+          <button class="btn btn-outline-warning" onclick="window.history.back()"><i class="glyphicon glyphicon-arrow-left" aria-hidden="true"></i> Back</button>
+      </div>
+    </div>
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
     <div class="row" style="margin-top:30px;margin-bottom:30px;">
