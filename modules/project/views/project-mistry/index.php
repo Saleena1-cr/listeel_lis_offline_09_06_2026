@@ -7,8 +7,11 @@ use yii\helpers\ArrayHelper;
 use dosamigos\datepicker\DatePicker;
 
 use app\modules\mistry\models\Mistry;
+use app\modules\project\models\ProjectMistry;
 
-$mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->all(), 'id', 'name');
+
+$subquery = ProjectMistry::find()->select('mistry_id')->where(['status' => 1])->andWhere(['client_details_project_id' => $projectModel->id]);
+$mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->andWhere(['in','id',$subquery])->all(), 'id', 'name');
 
 $this->title = 'Project Details';
 $this->params['breadcrumbs'][] = $this->title;
@@ -21,7 +24,7 @@ $this->params['breadcrumbs'][] = $this->title;
 }
 .text-details{
     font-size: 16px;
-    color: #0f0f0fd9;
+    color: #0f0f0fba;
     font-weight: 600;
 }
 </style>
@@ -30,7 +33,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <div class="row mb-0">
       <div class="col-md-6">
-          <h2><?= Html::encode($this->title) ?></h2>
+          <span style="color:#3e2f2f; font-size: 3rem;"><?= $this->title ?></span> 
       </div>
       <div class="col-md-6" align="right">
           <button class="btn btn-outline-warning" onclick="window.history.back()"><i class="glyphicon glyphicon-arrow-left" aria-hidden="true"></i> Back</button>
@@ -38,7 +41,7 @@ $this->params['breadcrumbs'][] = $this->title;
     </div>
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
-    <div class="row" style="margin-top:30px;margin-bottom:30px;">
+    <div class="row" style="margin-top:20px;margin-bottom:20px;">
         <div class="col-md-4 ">
             <span class="project-detail">Customer Name : </span> <span class="text-details"><?= $customerModel->customer_name ?></span> 
         </div>
@@ -61,7 +64,6 @@ $this->params['breadcrumbs'][] = $this->title;
             <span class="project-detail">Customer Address : </span> <span class="text-details"><?= $customerModel->customer_address ?></span> 
         </div>
     </div>
-
 
     <p>
          <?= Html::button('Add Mistry to Project',['header' => 'Add Mistry to Project', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=project/project-mistry/create&id='.$projectModel->id), 'class' => 'btn btn-success openModal ']) ?>

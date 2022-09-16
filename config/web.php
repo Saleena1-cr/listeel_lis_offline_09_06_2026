@@ -232,6 +232,9 @@ $config = [
         'stock' => [
             'class' => 'app\modules\stock\StockModule',
         ],
+        'scheme' => [
+            'class' => 'app\modules\scheme\Scheme',
+        ],
 		'stockManual' => [
             'class' => 'app\modules\stockManual\StockManualModule',
         ],
@@ -241,39 +244,30 @@ $config = [
 		'manualDelivery' => [
             'class' => 'app\modules\manualDelivery\ManualDeliveryModule',
         ],
-
 		'setup' => [
             'class' => 'app\modules\setup\Setup',
         ],
-
         'reporting' => [
             'class' => 'app\modules\reporting\Module',
         ],
-
 		'auth' => [
             'class' => 'app\modules\auth\AuthModule',
         ],
-
 		 'adminauth' => [
             'class' => 'app\modules\adminauth\Module',
         ],
-
 		'distribution' => [
             'class' => 'app\modules\distribution\DistributionModule',
         ],
-		
 		'openingStock' => [
             'class' => 'app\modules\openingStock\OpeningStockMoudule',
         ],
-		
 		'lowstock' => [
             'class' => 'app\modules\lowstock\LowstockModule',
         ],
-		
 		'deposit' => [
             'class' => 'app\modules\deposit\depositModule',
         ],
-
 //app\modules\adminauth\models\Authassignment
 
 

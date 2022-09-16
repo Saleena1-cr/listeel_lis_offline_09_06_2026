@@ -1,0 +1,180 @@
+<?php
+
+namespace app\modules\scheme\controllers;
+
+use Yii;
+use app\modules\scheme\models\MistryScheme;
+use app\modules\scheme\models\MistrySchemeEnrollment;
+use app\modules\scheme\models\MistrySchemeEnrollmentSearch;
+use app\modules\mistry\models\MistryPoint;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+
+/**
+ * MistrySchemeEnrollmentController implements the CRUD actions for MistrySchemeEnrollment model.
+ */
+class MistrySchemeEnrollmentController extends Controller
+{
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::className(),
+                'actions' => [
+                    'delete' => ['post'],
+                ],
+            ],
+        ];
+    }
+
+
+    public function actionIndex($id=null)
+    {   
+        $model_scheme = MistryScheme::findOne($id);
+        $searchModel = new MistrySchemeEnrollmentSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $id);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'model_scheme' => $model_scheme,
+        ]);
+    }
+
+    /**
+     * Displays a single MistrySchemeEnrollment model.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionView($id)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+    /**
+     * Creates a new MistrySchemeEnrollment model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return mixed
+     */
+    // public function actionCreate()
+    // {
+    //     $model = new MistrySchemeEnrollment();
+
+    //     if ($model->load(Yii::$app->request->post()) && $model->save()) {
+    //         return $this->redirect(['view', 'id' => $model->id]);
+    //     } else {
+    //         return $this->render('create', [
+    //             'model' => $model,
+    //         ]);
+    //     }
+    // }
+
+    public function actionCreate($id)
+    {
+        $model = new MistrySchemeEnrollment();
+
+        $model_mistry_scheme = MistryScheme::findOne($id);
+
+        //Calculate mistry point
+        $mistry_points = MistryPoint::find()->asArray()->select('mistry_id, SUM(point) as point')->where(['approval' => 'Pending'])->andWhere(['redeemed' => 0])->groupBy(['mistry_id'])->all(); 
+
+        
+        // var_dump($mistry_points); die;
+
+        $mistry_point_arr = '';
+        foreach ($mistry_points as $mistry_val) {
+            
+            if($model_mistry_scheme->min_eligibility_point <= $mistry_val['point'] && $model_mistry_scheme->max_eligibility_point >= $mistry_val['point']){
+                $mistry_point_arr[] = $mistry_val;
+            }
+        }
+
+        // var_dump($mistry_point_arr); die;
+
+         if ($model->load(Yii::$app->request->post())) {
+
+            // $model->mistry_scheme_id = $id;
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
+                }
+                
+            return $this->redirect(['index','id' => $id]);    
+
+        } else {
+
+            $model->mistry_scheme_id = $id;
+            return $this->renderAjax('_form', [
+                'model' => $model,
+                'model_mistry_scheme' => $model_mistry_scheme,
+                'mistry_point_arr' => $mistry_point_arr,
+            ]);
+        }
+
+    }
+
+    /**
+     * Updates an existing MistrySchemeEnrollment model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('update', [
+                'model' => $model,
+            ]);
+        }
+    }
+
+    /**
+     * Deletes an existing MistrySchemeEnrollment model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionDelete($id)
+    {
+        $this->findModel($id)->delete();
+
+        return $this->redirect(['index']);
+    }
+
+    /**
+     * Finds the MistrySchemeEnrollment model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return MistrySchemeEnrollment the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = MistrySchemeEnrollment::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+
+    public function actionRemove($id)
+    {
+        $model = $this->findModel($id);
+        $model->status = 0;
+        if ($model->save(false)) {
+            Yii::$app->session->setFlash('success', ' Successfully Deleted.');
+        }else{
+            Yii::$app->session->setFlash('error', ' Fail to Delete.');
+        }
+        return $this->redirect(Yii::$app->request->referrer);
+    }
+}

@@ -117,6 +117,7 @@ $redeem_color = ['0' => 'success', '1' => 'warning'];
                     }
                 },
                 'filter' => $redeem,
+                'visible' => $mistry_enroll_scheme['can_enroll_scheme'] == 1 ? false : true,
             ],
             // ['class' => 'yii\grid\ActionColumn'],
         ],
