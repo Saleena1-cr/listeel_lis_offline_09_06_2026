@@ -57,7 +57,7 @@ class MistrySchemeEnrollment extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'mistry_scheme_id' => 'Mistry Scheme ID',
-            'mistry_id' => 'Mistry ID',
+            'mistry_id' => '',
             'reward_won' => 'Reward Won',
             'status' => 'Status',
             'created_at' => 'Created At',

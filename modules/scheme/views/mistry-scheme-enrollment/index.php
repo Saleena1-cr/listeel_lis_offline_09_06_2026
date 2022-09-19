@@ -62,7 +62,7 @@ $this->params['breadcrumbs'][] = $this->title;
     </div>
     
     <p>
-        <?= Html::button('Add Mistry to Scheme',['header' => 'Add Mistry to Scheme', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=scheme/mistry-scheme-enrollment/create&id='.$model_scheme->id), 'class' => 'btn btn-success openModal ']) ?>
+        <?= Html::button('Add Mistry to Scheme',['header' => 'Add Mistry to Scheme', 'size' => 'modal-md', 'url' => Url::to('index.php?r=scheme/mistry-scheme-enrollment/create&id='.$model_scheme->id), 'class' => 'btn btn-success openModal ']) ?>
     </p>
 
     <?= GridView::widget([
@@ -89,10 +89,10 @@ $this->params['breadcrumbs'][] = $this->title;
                             'model' => $searchModel,
                             'attribute' => 'created_at',
                             'template' => '{addon}{input}',
-                                'clientOptions' => [
-                                    'autoclose' => true,
-                                    'format' => 'dd-M-yyyy'
-                                ]
+                            'clientOptions' => [
+                                'autoclose' => true,
+                                'format' => 'dd-M-yyyy'
+                            ],
                         ]),
             ],
             // 'created_at',

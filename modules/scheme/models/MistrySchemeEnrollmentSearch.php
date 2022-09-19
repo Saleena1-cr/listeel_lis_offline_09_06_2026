@@ -59,12 +59,15 @@ class MistrySchemeEnrollmentSearch extends MistrySchemeEnrollment
             'id' => $this->id,
             'mistry_scheme_id' => $this->mistry_scheme_id,
             'mistry_id' => $this->mistry_id,
-            'created_at' => $this->created_at,
+            // 'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
 
+        $created_at = $this->created_at ? date('Y-m-d', strtotime($this->created_at)) : null;
+
         $query->andFilterWhere(['like', 'reward_won', $this->reward_won])
-            ->andFilterWhere(['like', 'status', $this->status]);
+            ->andFilterWhere(['like', 'status', $this->status])
+            ->andFilterWhere(['like', 'created_at', $created_at]);
 
         return $dataProvider;
     }

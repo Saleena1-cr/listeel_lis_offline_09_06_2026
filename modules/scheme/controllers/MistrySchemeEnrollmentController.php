@@ -3,6 +3,7 @@
 namespace app\modules\scheme\controllers;
 
 use Yii;
+use app\modules\mistry\models\Mistry;
 use app\modules\scheme\models\MistryScheme;
 use app\modules\scheme\models\MistrySchemeEnrollment;
 use app\modules\scheme\models\MistrySchemeEnrollmentSearch;
@@ -79,10 +80,9 @@ class MistrySchemeEnrollmentController extends Controller
         $model_mistry_scheme = MistryScheme::findOne($id);
 
         //Calculate mistry point
-        $mistry_points = MistryPoint::find()->asArray()->select('mistry_id, SUM(point) as point')->where(['approval' => 'Pending'])->andWhere(['redeemed' => 0])->groupBy(['mistry_id'])->all(); 
+        $mistry_eligible_arr = Mistry::find()->select('mistry.id')->leftJoin('mistry_type', 'mistry_type.id = mistry.mistry_type_id')->where(['mistry.status' => 1])->andWhere(['mistry_type.can_enroll_scheme' => 1]);
 
-        
-        // var_dump($mistry_points); die;
+        $mistry_points = MistryPoint::find()->asArray()->select('mistry_point.mistry_id, mistry.name as name, SUM(mistry_point.point) as point')->leftJoin('mistry', 'mistry.id = mistry_point.mistry_id')->where(['mistry_point.approval' => 'Pending'])->andWhere(['mistry_point.redeemed' => 0])->andWhere(['in', 'mistry_point.mistry_id', $mistry_eligible_arr])->groupBy(['mistry_point.mistry_id'])->all(); 
 
         $mistry_point_arr = '';
         foreach ($mistry_points as $mistry_val) {
@@ -92,17 +92,40 @@ class MistrySchemeEnrollmentController extends Controller
             }
         }
 
-        // var_dump($mistry_point_arr); die;
-
          if ($model->load(Yii::$app->request->post())) {
 
-            // $model->mistry_scheme_id = $id;
+            if(count($model->mistry_id) > 0){
+                $flag = 0;
+                $transaction = Yii::$app->db->beginTransaction();
 
-                if ($model->save()) {
+                foreach ($model->mistry_id as $k => $val) {
+
+                    //Check mistry already added. then skip
+                    $mistry_aready_check = MistrySchemeEnrollment::find()->where(['mistry_scheme_id' => $model->mistry_scheme_id,'mistry_id' => $val, 'status' => 1])->one();
+                    if($mistry_aready_check){
+                        $flag++;
+                        continue;
+                    }-
+
+                    $model_mistry_scheme_insert = new MistrySchemeEnrollment();
+                    $model_mistry_scheme_insert->mistry_scheme_id = $model->mistry_scheme_id;
+                    $model_mistry_scheme_insert->mistry_id = $val;
+                    if($model_mistry_scheme_insert->save(false)) {
+                        $flag++;
+                    }
+                }
+
+                if($flag == count($model->mistry_id)) {
+                     $transaction->commit();
                     Yii::$app->session->setFlash('success', ' Successfully Added.');
                 }else{
+                    $transaction->rollBack();
                     Yii::$app->session->setFlash('error', ' Fail to Add.');
                 }
+
+            }else {
+                Yii::$app->session->setFlash('error', 'Please select mistry to add. Fail to Add.');
+            }
                 
             return $this->redirect(['index','id' => $id]);    
 
