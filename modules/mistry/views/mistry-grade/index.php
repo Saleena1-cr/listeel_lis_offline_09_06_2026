@@ -38,8 +38,10 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'header'=>'Actions',
                 'format' => 'raw',
+                // 'contentOptions' => ['class' => 'text-center'],
                 'value' => function($model) {
-                    return Html::button('Edit',['header' => 'Update Mistry type', 'size' => 'modal-md',  'url' => Url::to('index.php?r=mistry/mistry-grade/update&id='.$model->id), 'class' => 'btn btn-primary btn-block btn-sm openModal']);
+                        return Html::button('Edit',['header' => 'Update Mistry type', 'size' => 'modal-md',  'url' => Url::to('index.php?r=mistry/mistry-grade/update&id='.$model->id), 'class' => 'btn btn-primary btn-block btn-sm openModal ']);
+                    
                 },
             ],
         ],

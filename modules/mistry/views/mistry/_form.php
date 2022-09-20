@@ -26,14 +26,14 @@ $mistryGrede_arr = ArrayHelper::map(MistryGrade::find()->where(['status' => 1])-
         <div class="col-md-6">
            <?= $form->field($model, 'mistry_type_id')->dropDownList($mistryType_arr, ['class' => 'form-control', 'prompt' =>  '- Select Type -']) ?>
         </div> 
-        <div class="col-md-6">
-           <?= $form->field($model, 'mistry_grade_id')->dropDownList($mistryGrede_arr, ['class' => 'form-control', 'prompt' =>  '- Select Grade -']) ?>
+        <div class="col-md-6 d-none">
+           <?= $form->field($model, 'mistry_grade_id')->dropDownList($mistryGrede_arr, ['class' => 'form-control']) ?>
         </div>       
-    </div>
+    <!-- </div>
     
-    <div class="row">
+    <div class="row"> -->
         <div class="col-md-6">
-           <?= $form->field($model, 'status')->dropDownList(['1' => 'Active', '0' => 'Inactive'], ['class' => 'form-control']) ?>
+           <?= $form->field($model, 'status')->dropDownList(['1' => 'Active', '0' => 'Inactive'], ['class' => 'form-control', 'disabled' => 'disabled']) ?>
         </div>       
     </div>
 

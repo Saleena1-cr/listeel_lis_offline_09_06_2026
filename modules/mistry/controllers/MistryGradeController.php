@@ -3,6 +3,7 @@
 namespace app\modules\mistry\controllers;
 
 use Yii;
+use app\modules\mistry\models\Mistry;
 use app\modules\mistry\models\MistryGrade;
 use app\modules\mistry\models\MistryGradeSearch;
 use yii\web\Controller;
@@ -69,10 +70,10 @@ class MistryGradeController extends Controller
                 Yii::$app->session->setFlash('error', ' Fail to Add.');
             }
             return $this->redirect(['index']);
-
         } else {
-            return $this->renderAjax('create', [
+            return $this->renderAjax('_form', [
                 'model' => $model,
+                'restrict_inactive' => 1,
             ]);
         }
     }
@@ -87,7 +88,15 @@ class MistryGradeController extends Controller
     {
         $model = $this->findModel($id);
 
+        // Restrict delete. Check for default grade. i.e id = 1
+        $restrict_inactive = 1;
+        $mistry_has_grade = Mistry::find()->where(['mistry_grade_id' => $id])->one();
+        if($id == 1 || $mistry_has_grade){
+            $restrict_inactive = 0;
+        }
+
         if ($model->load(Yii::$app->request->post()) ) {
+
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', ' Successfully Updated.');
             }else{
@@ -96,8 +105,9 @@ class MistryGradeController extends Controller
 
             return $this->redirect(['index']);
         } else {
-            return $this->renderAjax('update', [
+            return $this->renderAjax('_form', [
                 'model' => $model,
+                'restrict_inactive' => $restrict_inactive,
             ]);
         }
     }

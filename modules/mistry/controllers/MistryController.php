@@ -5,6 +5,8 @@ namespace app\modules\mistry\controllers;
 use Yii;
 use app\modules\mistry\models\Mistry;
 use app\modules\mistry\models\MistrySearch;
+use app\modules\mistry\models\MistryGrade;
+use app\modules\mistry\models\MistryType;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -61,12 +63,21 @@ class MistryController extends Controller
     public function actionCreate()
     {
         $model = new Mistry();
+        
+        if(!MistryGrade::findOne(1)){
+            Yii::$app->session->setFlash('error', 'Please create Mistry-Grade first.');
+            return $this->redirect(['index']);
+        }
+        if(!MistryType::findOne(1)){
+            Yii::$app->session->setFlash('error', 'Please create Mistry-Type first.');
+            return $this->redirect(['index']);
+        }
 
-        if ($model->load(Yii::$app->request->post())) {
+        if ($model->load(Yii::$app->request->post())) { 
             $model->auth_key = Yii::$app->security->generateRandomString(60);
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', ' Successfully Added.');
-            }else{
+            }else{  
                 Yii::$app->session->setFlash('error', ' Fail to Add.');
             }
             return $this->redirect(['index']);
