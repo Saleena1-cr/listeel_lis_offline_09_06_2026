@@ -75,5 +75,3 @@ $("#checkAll").change(function(){
 
 </script>
 <?php $this->registerJs(str_replace(['<script>', '</script>'], '', ob_get_clean()), \yii\web\View::POS_END); ?>
-
-
