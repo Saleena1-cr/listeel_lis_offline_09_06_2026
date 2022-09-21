@@ -259,20 +259,29 @@ class StockDeliveryController extends Controller
 								$product_point = MistryProductPointSetting::find()->asArray()->where(['product_id' => $sales_item['item_id']])->andWhere(['order_source' => $order_source])->andWhere(['mistry_grade_id' => $mistry_value['mistry_grade_id']])->one();
 								if($product_point){
 									$particular_mistry_point = (int)($product_point['point'] * $sales_item['sales_item_qty']);
+									$particular_mistry_ticket_point = (int)($product_point['ticket_point'] * $sales_item['sales_item_qty']);
 
 									$mistryPointModel = new MistryPoint();
 
 									$mistryPointModel->mistry_id = $mistry_value['id'];
 									$mistryPointModel->client_details_project_id = $mistry_value['client_details_project_id'];
+
+									//finding item type id
+									$item_type_id = Item::findOne($sales_item['item_id'])->item_type_id;
+									$mistryPointModel->product_type_id = $item_type_id;
+
 									$mistryPointModel->sales_order_id = $sale_order_id;
 									$mistryPointModel->point = $particular_mistry_point;
 									$mistryPointModel->original_point = $particular_mistry_point;
-									$mistryPointModel->ticket_point = $particular_mistry_point;
-									$mistryPointModel->original_ticket_point = $particular_mistry_point;
+									$mistryPointModel->ticket_point = $particular_mistry_ticket_point;
+									$mistryPointModel->original_ticket_point = $particular_mistry_ticket_point;
 									
 									$mistryPointModel->save(false);
 								}
 							}
+
+							// finding each mistry point, based on each mistry point by (item type) and mistry grade setting table, update mistry Grade, 
+
 						}
 					}	
 				}		
