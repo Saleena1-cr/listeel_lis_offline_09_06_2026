@@ -42,9 +42,9 @@ class MistryProductPointSetting extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['product_id', 'point', 'order_source', 'mistry_grade_id'], 'required'],
+            [['product_id', 'point', 'ticket_point', 'order_source', 'mistry_grade_id'], 'required'],
             [['product_id', 'mistry_grade_id'], 'integer'],
-            [['point'], 'number'],
+            [['point', 'ticket_point'], 'number'],
             [['order_source'], 'string'],
             [['created_at', 'updated_at'], 'safe']
         ];
@@ -58,6 +58,7 @@ class MistryProductPointSetting extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'product_id' => 'Product ID',
+            'ticket_point' => 'Ticket Point',
             'point' => 'Point',
             'order_source' => 'Order Source',
             'mistry_grade_id' => 'Mistry Grade ID',

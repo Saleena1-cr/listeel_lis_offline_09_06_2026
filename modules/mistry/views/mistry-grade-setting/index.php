@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
     <p>
-        <?= Html::button('Create Mistry Grade',['header' => 'Create Mistry Grade Setting', 'size' => 'modal-md', 'url' => Url::to('index.php?r=mistry/mistry-grade-setting/create'), 'class' => 'btn btn-success openModal ']) ?>
+        <?= Html::button('Add/Update Mistry Grade Points',['header' => 'Create Mistry Grade Setting', 'size' => 'modal-md', 'url' => Url::to('index.php?r=mistry/mistry-grade-setting/create'), 'class' => 'btn btn-success openModal ']) ?>
     </p>
 
     <?= GridView::widget([

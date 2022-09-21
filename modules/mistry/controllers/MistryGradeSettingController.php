@@ -69,8 +69,15 @@ class MistryGradeSettingController extends Controller
                 $counter = 0;
                 $transaction = Yii::$app->db->beginTransaction();
                 foreach ($model->product_type_id as $k => $product_type_id) {
+
+                    // Check for already exist
+                    $model_exist_check = MistryGradeSetting::find()->where(['mistry_grade_id' => $model->mistry_grade_id ])->andWhere(['product_type_id' => $product_type_id])->andwhere(['status' => 1 ])->one();
+                    if($model_exist_check){
+                        $model_grade_setting = $model_exist_check;
+                    }else{
+                        $model_grade_setting = new MistryGradeSetting();
+                    }
                     
-                    $model_grade_setting = new MistryGradeSetting();
                     $model_grade_setting->mistry_grade_id = $model->mistry_grade_id;
                     $model_grade_setting->product_type_id = $product_type_id;
                     $model_grade_setting->no_of_unit = $model->no_of_unit[$k];
@@ -95,6 +102,18 @@ class MistryGradeSettingController extends Controller
             return $this->renderAjax('_form', [
                 'model' => $model,
             ]);
+        }
+    }
+
+    public function actionAjaxUpdate(){
+
+        if(Yii::$app->request->isAjax){
+            $data = Yii::$app->request->post();
+            $grade_id =  $data['data_id'];
+            $return_array = ['status' => 'true', 'html' => $this->renderAjax('_form_ajax', ['grade_id' => $grade_id])];
+            return json_encode($return_array);
+        }else{
+            return json_encode(['status' => 'false']);
         }
     }
 

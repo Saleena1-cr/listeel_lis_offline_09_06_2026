@@ -267,6 +267,8 @@ class StockDeliveryController extends Controller
 									$mistryPointModel->sales_order_id = $sale_order_id;
 									$mistryPointModel->point = $particular_mistry_point;
 									$mistryPointModel->original_point = $particular_mistry_point;
+									$mistryPointModel->ticket_point = $particular_mistry_point;
+									$mistryPointModel->original_ticket_point = $particular_mistry_point;
 									
 									$mistryPointModel->save(false);
 								}

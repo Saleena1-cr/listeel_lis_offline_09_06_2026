@@ -102,23 +102,23 @@ $redeem_color = ['0' => 'success', '1' => 'warning'];
                 },
                 'filter' => $status,
             ],
-            [
-                'attribute' => 'redeemed',
-                'label' => 'Redeem',
-                'headerOptions' => ['style' => 'text-align: center !important;'],
-                'contentOptions' => ['style' => 'text-align: center !important;'],
-                'format' => 'raw',
-                'value' => function($model)use($redeem,$redeem_color,$mistry_enroll_scheme){
+            // [
+            //     'attribute' => 'redeemed',
+            //     'label' => 'Redeem',
+            //     'headerOptions' => ['style' => 'text-align: center !important;'],
+            //     'contentOptions' => ['style' => 'text-align: center !important;'],
+            //     'format' => 'raw',
+            //     'value' => function($model)use($redeem,$redeem_color,$mistry_enroll_scheme){
 
-                    if($mistry_enroll_scheme['can_enroll_scheme']){
-                        return Html::button($redeem[$model->redeemed],['url' => '#', 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm', 'title' => 'Redeem by scheme', 'style' => 'cursor:default;']);
-                    }else{
-                        return Html::button($redeem[$model->redeemed],['header' => 'Redeem Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/redeem-status&id='.$model->id), 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm openModal']);
-                    }
-                },
-                'filter' => $redeem,
-                'visible' => $mistry_enroll_scheme['can_enroll_scheme'] == 1 ? false : true,
-            ],
+            //         if($mistry_enroll_scheme['can_enroll_scheme']){
+            //             return Html::button($redeem[$model->redeemed],['url' => '#', 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm', 'title' => 'Redeem by scheme', 'style' => 'cursor:default;']);
+            //         }else{
+            //             return Html::button($redeem[$model->redeemed],['header' => 'Redeem Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/redeem-status&id='.$model->id), 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm openModal']);
+            //         }
+            //     },
+            //     'filter' => $redeem,
+            //     'visible' => $mistry_enroll_scheme['can_enroll_scheme'] == 1 ? false : true,
+            // ],
             // ['class' => 'yii\grid\ActionColumn'],
         ],
     ]); ?>

@@ -49,8 +49,8 @@ class MistryPoint extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['mistry_id', 'client_details_project_id', 'sales_order_id', 'point', 'original_point'], 'required'],
-            [['mistry_id', 'client_details_project_id', 'sales_order_id', 'point', 'original_point'], 'integer'],
+            [['mistry_id', 'client_details_project_id', 'sales_order_id', 'point', 'original_point', 'ticket_point', 'original_ticket_point'], 'required'],
+            [['mistry_id', 'client_details_project_id', 'sales_order_id', 'point', 'original_point', 'ticket_point', 'original_ticket_point'], 'integer'],
             [['approval'], 'string'],
             [['approval_taken_date', 'redeemed_date', 'created_at', 'updated_at'], 'safe'],
             [['approval_taken_by'], 'string', 'max' => 255],
@@ -70,6 +70,8 @@ class MistryPoint extends \yii\db\ActiveRecord
             'sales_order_id' => 'Sales Order ID',
             'point' => 'Point',
             'original_point' => 'Original Point',
+            'ticket_point' => 'Ticket Point',
+            'original_ticket_point' => 'Original Ticket Point',
             'approval' => 'Approval',
             'approval_taken_by' => 'Approval Taken By',
             'approval_taken_date' => 'Approval Taken Date',

@@ -90,18 +90,53 @@ $this->registerJs($js);
         <div>
            
             <div class="container-items"><!-- widgetContainer -->
-                <div class="row text-center" style="margin-bottom: 10px; font-weight: 600;">
-                     <div class="col-md-3">
+                <div class="row text-center" style="margin-bottom: 10px; font-weight: 600; font-size: 16px;">
+                     <div class="col-md-2">
                          
                      </div>
                      <div class="col-md-3">
-                         Offline
+                         <u>Offline</u>
                      </div>
                      <div class="col-md-3">
-                         Web
+                         <u>Web</u>
                      </div>
                      <div class="col-md-3">
-                         Mobile App
+                         <u>Mobile App</u>
+                     </div>
+                </div>
+                <div class="row text-warning" style="margin-bottom: 10px; font-weight: 600;">
+                     <div class="col-md-2">
+                         
+                     </div>
+                     <div class="col-md-3">
+                         <div class="row">
+                             <div class="col-md-6">
+                                 Point
+                             </div>
+                             <div class="col-md-6">
+                                 Ticker Point
+                             </div>
+                         </div>
+                     </div>
+                     <div class="col-md-3">
+                        <div class="row">
+                             <div class="col-md-6">
+                                 Point
+                             </div>
+                             <div class="col-md-6">
+                                 Ticker Point
+                             </div>
+                         </div>
+                     </div>
+                     <div class="col-md-3">
+                         <div class="row">
+                             <div class="col-md-6">
+                                 Point
+                             </div>
+                             <div class="col-md-6">
+                                 Ticker Point
+                             </div>
+                         </div>
                      </div>
                 </div>
                 
@@ -112,8 +147,8 @@ $this->registerJs($js);
                         <div class="item"><!-- widgetBody -->
                             <div>
                                 <div class="row">
-                                    <div class="col-md-3">
-                                        <h4 class="text-right"><?= $mistryGrade ?></h4>
+                                    <div class="col-md-2">
+                                        <h5 class="text-center"><?= $mistryGrade ?></h5>
                                     </div>
                                     <!-- <?//php foreach ($order_source_arr as $index2 => $mistryGrade): ?> -->
                                      
@@ -131,9 +166,18 @@ $this->registerJs($js);
                                                 }
                                             ?>
                                             <div class="col-md-3">
+
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <?= $form->field($modelPoint, "[{$index}]point")->textInput(['maxlength' => true])->label(false) ?>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <?= $form->field($modelPoint, "[{$index}]ticket_point")->textInput(['maxlength' => true])->label(false) ?>
+                                                    </div>
+                                                </div>
                                                 <!-- <p><?//= $mistryGrade ?></p> -->
                                                 
-                                                <?= $form->field($modelPoint, "[{$index}]point")->textInput(['maxlength' => true])->label(false) ?>
+                                                
 
                                                 <?= $form->field($modelPoint, "[{$index}]order_source")->hiddenInput()->label(false) ?>
                                                 <?= $form->field($modelPoint, "[{$index}]mistry_grade_id")->hiddenInput()->label(false) ?>
@@ -174,9 +218,16 @@ $this->registerJs($js);
                                             <?php $modelPoint->order_source = $index3; ?>
 
                                                 <div class="col-md-3">
-                                                    <!-- <p><?//= $mistryGrade ?></p> -->
-                                                    
-                                                    <?= $form->field($modelPoint, "[{$key}]point")->textInput(['maxlength' => true])->label(false) ?>
+
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            <?= $form->field($modelPoint, "[{$key}]point")->textInput(['maxlength' => true])->label(false) ?>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <?= $form->field($modelPoint, "[{$key}]ticket_point")->textInput(['maxlength' => true])->label(false) ?>
+                                                        </div>
+                                                    </div>
+                                                
 
                                                     <?= $form->field($modelPoint, "[{$key}]order_source")->hiddenInput()->label(false) ?>
                                                     <?= $form->field($modelPoint, "[{$key}]mistry_grade_id")->hiddenInput()->label(false) ?>

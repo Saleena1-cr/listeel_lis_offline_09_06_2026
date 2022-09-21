@@ -28,61 +28,61 @@ class ProductPointController extends Controller
     //         ]);
     // }
 
-    public function actionMistryPointsAdd($id)
-    {   
-        $modelProduct= Product::findOne($id);
+    // public function actionMistryPointsAdd($id)
+    // {   
+    //     $modelProduct= Product::findOne($id);
 
-        if(!$modelProduct){
-            Yii::$app->session->setFlash('error', 'Product Not found. Please upload Item from offline.');
-            return $this->redirect(Yii::$app->request->referrer);
-        }
+    //     if(!$modelProduct){
+    //         Yii::$app->session->setFlash('error', 'Product Not found. Please upload Item from offline.');
+    //         return $this->redirect(Yii::$app->request->referrer);
+    //     }
 
-        $modelsPoint = [new MistryProductPointSetting];
+    //     $modelsPoint = [new MistryProductPointSetting];
 
-        if ($modelProduct->load(Yii::$app->request->post())) {
+    //     if ($modelProduct->load(Yii::$app->request->post())) {
 
-            $modelsPoint = Model::createMultiple(MistryProductPointSetting::classname());
+    //         $modelsPoint = Model::createMultiple(MistryProductPointSetting::classname());
 
-            Model::loadMultiple($modelsPoint, Yii::$app->request->post());
+    //         Model::loadMultiple($modelsPoint, Yii::$app->request->post());
 
-            // validate all models
+    //         // validate all models
 
-            // $valid = Model::validateMultiple($modelsPoint) ;
+    //         // $valid = Model::validateMultiple($modelsPoint) ;
 
-            if (1) {
+    //         if (1) {
 
-                $transaction = \Yii::$app->db->beginTransaction();
+    //             $transaction = \Yii::$app->db->beginTransaction();
 
-                try {
-                        foreach ($modelsPoint as $modelPoint) {
+    //             try {
+    //                     foreach ($modelsPoint as $modelPoint) {
 
-                            $modelPoint->product_id = $modelProduct->id;
+    //                         $modelPoint->product_id = $modelProduct->id;
 
-                            if (! ($flag = $modelPoint->save(false))) {
-                                $transaction->rollBack();
-                                break;
-                            }
-                        }
+    //                         if (! ($flag = $modelPoint->save(false))) {
+    //                             $transaction->rollBack();
+    //                             break;
+    //                         }
+    //                     }
 
-                    if ($flag) {
-                        $transaction->commit(); 
-                        Yii::$app->session->setFlash('success', 'Successfully saved');
-                    }else{
-                        Yii::$app->session->setFlash('error', 'Fail to saved');
-                    }
-                } catch (Exception $e) {
-                    $transaction->rollBack();
-                     // var_dump($e); die;
-                }
-            }
-            return $this->redirect(Yii::$app->request->referrer);
-        }
+    //                 if ($flag) {
+    //                     $transaction->commit(); 
+    //                     Yii::$app->session->setFlash('success', 'Successfully saved');
+    //                 }else{
+    //                     Yii::$app->session->setFlash('error', 'Fail to saved');
+    //                 }
+    //             } catch (Exception $e) {
+    //                 $transaction->rollBack();
+    //                  // var_dump($e); die;
+    //             }
+    //         }
+    //         return $this->redirect(Yii::$app->request->referrer);
+    //     }
 
-        return $this->renderAjax('point_form', [
-            'modelProduct' => $modelProduct,
-            'modelsPoint' => (empty($modelsPoint)) ? [new MistryProductPointSetting] : $modelsPoint
-        ]);
-    }
+    //     return $this->renderAjax('point_form', [
+    //         'modelProduct' => $modelProduct,
+    //         'modelsPoint' => (empty($modelsPoint)) ? [new MistryProductPointSetting] : $modelsPoint
+    //     ]);
+    // }
 
     public function actionMistryPointsUpdate($id)
     {
@@ -105,19 +105,8 @@ class ProductPointController extends Controller
 
             $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelsPoint, 'id', 'id')));
 
-            // var_dump($deletedIDs); die;
-
             // delete all ids
             MistryProductPointSetting::deleteAll(['in', 'id', $deletedIDs]);
-
-
-
-            // validate all models
-
-            // $valid = $modelProduct->validate();
-
-            // $valid = Model::validateMultiple($modelsPoint) && $valid;
-
 
             if (1) {
 
@@ -127,6 +116,7 @@ class ProductPointController extends Controller
                         foreach ($modelsPoint as $modelPoint) {
 
                             $modelPoint->product_id = $modelProduct->id;
+                            // $modelPoint->ticket_point = $modelPoint->point;
 
                             if (! ($flag = $modelPoint->save(false))) {
                                 $transaction->rollBack();
