@@ -64,22 +64,33 @@ class MistryGradeSettingController extends Controller
 
         if ($model->load(Yii::$app->request->post())) {
 
-            echo '<pre>'; print_r($model->no_of_unit); die;
-
             if(count($model->product_type_id) > 0){
 
-                foreach ($model->product_type_id as $key => $value) {
-                    // code...
+                $counter = 0;
+                $transaction = Yii::$app->db->beginTransaction();
+                foreach ($model->product_type_id as $k => $product_type_id) {
+                    
+                    $model_grade_setting = new MistryGradeSetting();
+                    $model_grade_setting->mistry_grade_id = $model->mistry_grade_id;
+                    $model_grade_setting->product_type_id = $product_type_id;
+                    $model_grade_setting->no_of_unit = $model->no_of_unit[$k];
+
+                    if($model_grade_setting->save()){
+                        $counter++;
+                    }
+                }
+
+                if($counter == count($model->product_type_id)){
+                    $transaction->commit();
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{
+                    $transaction->rollBack();
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
                 }
             }
 
-
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Added.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Add.');
-            }
             return $this->redirect(['index']);
+
         } else {
             return $this->renderAjax('_form', [
                 'model' => $model,
@@ -97,10 +108,18 @@ class MistryGradeSettingController extends Controller
     {
         $model = $this->findModel($id);
 
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($model->load(Yii::$app->request->post()) ) {
+
+            if ($model->save()) {
+                Yii::$app->session->setFlash('success', ' Successfully Updated.');
+            }else{
+                Yii::$app->session->setFlash('error', ' Fail to Update.');
+            }
+
+            return $this->redirect(Yii::$app->request->referrer);
+            
         } else {
-            return $this->render('update', [
+            return $this->renderAjax('_form_update', [
                 'model' => $model,
             ]);
         }

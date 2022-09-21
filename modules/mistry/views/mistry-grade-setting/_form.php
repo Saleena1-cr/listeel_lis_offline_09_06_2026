@@ -16,13 +16,13 @@ $productType_arr = ArrayHelper::map(ProductType::find()->asArray()->where(['stat
 
     <div class="row">
         <div class="col-md-6">
-            <?= $form->field($model, 'mistry_grade_id')->dropDownList($mistryGrede_arr) ?>
+            <?= $form->field($model, 'mistry_grade_id')->dropDownList($mistryGrede_arr, ['prompt' => '- Select Mistry Grade -']) ?>
         </div>
-        <div class="col-md-6">
-            <?php if(!$model->isNewRecord){ ?>
-                <?= $form->field($model, 'status')->dropDownList(['1' => 'Active', '0' => 'Inactive']) ?>
-            <?php } ?>
-        </div>
+        <!-- <div class="col-md-6">
+            <?//php if(!$model->isNewRecord){ ?>
+                <?//= $form->field($model, 'status')->dropDownList(['1' => 'Active', '0' => 'Inactive']) ?>
+            <?//php } ?>
+        </div> -->
     </div>
 
     <div class="row">
@@ -36,7 +36,7 @@ $productType_arr = ArrayHelper::map(ProductType::find()->asArray()->where(['stat
 
     <?php foreach ($productType_arr as $key => $productTypeVal) { ?>
 
-    <div class="row" style="margin-top:12px;">
+    <div class="row" style="margin-top:8px;">
         <div class="col-md-6">
             <input type="hidden" id="mistrygradesetting-product_type_id_<?= $key?>" name="MistryGradeSetting[product_type_id][]" value="<?= $key?>">
             <input type="text" class="form-control product-type-name"  value="<?= $productTypeVal?>" disabled='true'>
@@ -48,7 +48,7 @@ $productType_arr = ArrayHelper::map(ProductType::find()->asArray()->where(['stat
     
     <?php } ?>
     
-    <div class="form-group" style="margin-top:15px;">
+    <div class="form-group text-center" style="margin-top:15px;">
         <?= Html::submitButton($model->isNewRecord ? 'Create' : 'Update', ['id' => 'submit_btn', 'class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
     </div>
 
@@ -61,19 +61,19 @@ $productType_arr = ArrayHelper::map(ProductType::find()->asArray()->where(['stat
 <?php ob_start(); ?>
 <script>
 
-// $('#submit_btn').on('click', function () { 
-//  // Validation empty value for number of points fields   
-//  var value = $('.no-of-unit').filter(function () {
-//     return this.value === '';
-//   });
-//   if (value.length == 0) {
-//     //alert('Everything has a value.');
-//   } else if (value.length > 0) {
-//     alert('Please fill out all Points fields.');
-//     return false;
-//   }
+$('#submit_btn').on('click', function () { 
+ // Validation empty value for number of points fields   
+ var value = $('.no-of-unit').filter(function () {
+    return this.value === '';
+  });
+  if (value.length == 0) {
+    //alert('Everything has a value.');
+  } else if (value.length > 0) {
+    alert('Please fill out all Points fields.');
+    return false;
+  }
 
-// });
+});
 
 </script>
 <?php $this->registerJs(str_replace(['<script>', '</script>'], '', ob_get_clean()), \yii\web\View::POS_END); ?>

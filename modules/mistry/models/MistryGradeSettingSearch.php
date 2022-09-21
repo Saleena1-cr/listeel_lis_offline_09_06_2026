@@ -41,7 +41,7 @@ class MistryGradeSettingSearch extends MistryGradeSetting
      */
     public function search($params)
     {
-        $query = MistryGradeSetting::find();
+        $query = MistryGradeSetting::find()->where(['status' => 1]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
