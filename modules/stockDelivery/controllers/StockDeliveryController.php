@@ -39,6 +39,10 @@ use app\modules\project\models\ClientDetailsMistryProject;
 use app\modules\project\models\ProjectMistry;
 use app\modules\setup\models\MistryProductPointSetting;
 use app\modules\mistry\models\MistryPoint;
+use app\modules\mistry\models\MistryGrade;
+use app\modules\mistry\models\MistryGradeSetting;
+use app\modules\mistry\models\ProductType;
+use app\modules\mistry\models\Mistry;
 
 use app\modules\setup\models\Ledgers;
 use app\models\UserBranch;
@@ -226,7 +230,8 @@ class StockDeliveryController extends Controller
     public function actionCalculateMistryPoint($sale_order_id,$sale_customer_id,$sale_date){
 
     	$order_exist = MistryPoint::find()->where(['sales_order_id' => $sale_order_id])->exists();
-    	if(!$order_exist){
+    	// if(!$order_exist){
+    	if($order_exist){	
 
     		$customer_project_model = ClientDetailsMistryProject::find()->asArray()->where(['customer_id' => $sale_customer_id, 'status' => 1])->andFilterWhere(['<=','date(start_date)',$sale_date])->all(); 
 
@@ -276,11 +281,46 @@ class StockDeliveryController extends Controller
 									$mistryPointModel->ticket_point = $particular_mistry_ticket_point;
 									$mistryPointModel->original_ticket_point = $particular_mistry_ticket_point;
 									
-									$mistryPointModel->save(false);
+									// $mistryPointModel->save(false);
 								}
 							}
 
-							// finding each mistry point, based on each mistry point by (item type) and mistry grade setting table, update mistry Grade, 
+							// STARTING OF CALCULATION OF MISTRY GRADE UPGRADE
+
+							// finding each mistry point, based on each mistry point by (item/product type) and update mistry Grade, 
+
+							//finding mistry upgrade to grade id
+							$mistry_grade_model = MistryGrade::find()->asArray()->where(['>', 'id', $mistry_value['mistry_grade_id']])->andWhere(['status' => 1])->one();
+							if($mistry_grade_model){
+
+								// finding all product_type_id and minimum points of particular mistry grade id
+								$mistryGradeSettingModel = \yii\helpers\ArrayHelper::map(MistryGradeSetting::find()->select('product_type_id, no_of_unit')->asArray()->where(['mistry_grade_id' => $mistry_grade_model['id']])->andWhere(['status' => 1])->all(), 'product_type_id', 'no_of_unit');
+
+
+								//finding particular mistry sum(point) with product type id
+								$mistryPointsModel = \yii\helpers\ArrayHelper::map(MistryPoint::find()->select('product_type_id, sum(point) as points')->asArray()->where(['mistry_id' => $mistry_value['id'] ])->groupBy(['product_type_id'])->all(), 'product_type_id', 'points');
+
+								// Finding all product type id
+								$productTypeModel = ProductType::find()->asArray()->where(['status' => 'Y'])->all(); 
+								$counter_mistry_upgrade_grade = 0;	
+								// checking each mistry points fulfilled product type minimum point
+								foreach ($productTypeModel as $key => $productTypeVal) {
+
+									if(isset($mistryGradeSettingModel[$productTypeVal['id']]) && isset($mistryPointsModel[$productTypeVal['id']]) && ($mistryPointsModel[$productTypeVal['id']] >= $mistryGradeSettingModel[$productTypeVal['id']]) )
+									{
+										$counter_mistry_upgrade_grade++;	
+									}
+								}
+
+								// checking product type minimum mistry point reached then upgrade mistry grade to next grade.
+								if(count($productTypeModel) == $counter_mistry_upgrade_grade){
+									$mistryModel = Mistry::findOne($mistry_value['id']);
+									$mistryModel->mistry_grade_id = $mistry_grade_model['id'];
+									$mistryModel->save();
+								}
+							}
+
+							// END OF CALCULATION OF MISTRY GRADE UPGRADE
 
 						}
 					}	
