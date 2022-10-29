@@ -74,7 +74,7 @@ use app\modules\distribution\models\Branch;
                                                     ],
                                         'pluginOptions' => [
                                             'allowClear' => true
-                                        ],
+                                        ],                        
                                     ]);
             if($id) {
                 echo '</div>';
