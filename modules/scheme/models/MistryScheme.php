@@ -12,7 +12,7 @@ use Yii;
  * @property string $description
  * @property string $start_date
  * @property string $end_date
- * @property integer $min_eligibility_point
+ * @property integer $point
  * @property integer $max_eligibility_point
  * @property string $next_lottery_date
  * @property string $status
@@ -46,10 +46,10 @@ class MistryScheme extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'start_date', 'end_date', 'min_eligibility_point', 'max_eligibility_point'], 'required'],
+            [['name', 'start_date', 'end_date', 'point'], 'required'],
             [['description'], 'string'],
             [['start_date', 'end_date', 'next_lottery_date', 'created_at', 'updated_at'], 'safe'],
-            [['min_eligibility_point', 'max_eligibility_point'], 'integer', 'message' => 'Please enter Number only'],
+            [['point'], 'integer', 'message' => 'Please enter Number only'],
             [['name'], 'string', 'max' => 255],
             [['status'], 'string', 'max' => 1]
         ];
@@ -66,8 +66,7 @@ class MistryScheme extends \yii\db\ActiveRecord
             'description' => 'Description',
             'start_date' => 'Start Date',
             'end_date' => 'End Date',
-            'min_eligibility_point' => 'Min Eligibility Point',
-            'max_eligibility_point' => 'Max Eligibility Point',
+            'point' => 'Eligibility Point',
             'next_lottery_date' => 'Next Lottery Date',
             'status' => 'Status',
             'created_at' => 'Created At',

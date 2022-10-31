@@ -87,7 +87,7 @@ class MistrySchemeEnrollmentController extends Controller
         $mistry_point_arr = '';
         foreach ($mistry_points as $mistry_val) {
             
-            if($model_mistry_scheme->min_eligibility_point <= $mistry_val['point'] && $model_mistry_scheme->max_eligibility_point >= $mistry_val['point']){
+            if($model_mistry_scheme->point <= $mistry_val['point']){
                 $mistry_point_arr[] = $mistry_val;
             }
         }
@@ -105,7 +105,7 @@ class MistrySchemeEnrollmentController extends Controller
                     if($mistry_aready_check){
                         $flag++;
                         continue;
-                    }-
+                    }
 
                     $model_mistry_scheme_insert = new MistrySchemeEnrollment();
                     $model_mistry_scheme_insert->mistry_scheme_id = $model->mistry_scheme_id;

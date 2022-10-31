@@ -40,20 +40,17 @@ $this->params['breadcrumbs'][] = $this->title;
     </div>
 
     <div class="row" style="margin-top:20px;margin-bottom:20px;">
-      <div class="col-md-12">
+      <div class="col-md-6">
           <span class="project-detail">Name : </span> <span class="text-details"><?= $model_scheme->name ?></span>
+      </div>
+      <div class="col-md-6">
+          <span class="project-detail">Point : </span> <span class="text-details"><?= $model_scheme->point ?></span>
       </div>
       <div class="col-md-6">
           <span class="project-detail">Start Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->start_date)) ?></span>
       </div>
       <div class="col-md-6">
           <span class="project-detail">End Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->end_date)) ?></span>
-      </div>
-      <div class="col-md-6">
-          <span class="project-detail">Minimum Eligible Point : </span> <span class="text-details"><?= $model_scheme->min_eligibility_point ?></span>
-      </div>
-      <div class="col-md-6">
-          <span class="project-detail">Maximum Eligible Point : </span> <span class="text-details"><?= $model_scheme->max_eligibility_point ?></span>
       </div>
       <div class="col-md-12">
           <span class="project-detail">Description : </span> <span class="text-details"><?= $model_scheme->description ?></span>

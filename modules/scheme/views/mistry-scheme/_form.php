@@ -13,8 +13,11 @@ use dosamigos\datepicker\DatePicker;
 
     <?php $form = ActiveForm::begin(); ?>
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-6">
             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
+        </div>
+        <div class="col-md-6">
+            <?= $form->field($model, 'point')->textInput() ?>
         </div>
     </div>
     <div class="row">
@@ -41,15 +44,7 @@ use dosamigos\datepicker\DatePicker;
     </div>
     <div class="row">
         <div class="col-md-12">
-            <?= $form->field($model, 'description')->textarea(['rows' => 3]) ?>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-6">
-            <?= $form->field($model, 'min_eligibility_point')->textInput() ?>
-        </div>
-        <div class="col-md-6">
-            <?= $form->field($model, 'max_eligibility_point')->textInput() ?>
+            <?= $form->field($model, 'description')->textarea(['rows' => 2]) ?>
         </div>
     </div>
 

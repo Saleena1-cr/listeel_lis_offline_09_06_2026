@@ -77,7 +77,6 @@ $scheme_arr = ArrayHelper::map(MistryScheme::find()->where(['status' => 1])->all
                         ]),
             ],
             // 'min_eligibility_point',
-            // 'max_eligibility_point',
             // 'next_lottery_date',
             [
                 'header'=>'Actions',
