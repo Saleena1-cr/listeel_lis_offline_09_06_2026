@@ -3,25 +3,32 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use dosamigos\datepicker\DatePicker;
-
-/* @var $this yii\web\View */
-/* @var $model app\modules\scheme\models\MistryScheme */
-/* @var $form yii\widgets\ActiveForm */
 ?>
 
 <div class="mistry-scheme-form ">
 
-    <?php $form = ActiveForm::begin(); ?>
+    <?php $form = ActiveForm::begin([
+        'options' => [
+            'enctype' => 'multipart/form-data',
+            'id' => 'dynamic-form'
+        ]
+    ]); ?>
     <div class="row">
         <div class="col-md-6">
             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-3">
             <?= $form->field($model, 'point')->textInput() ?>
+        </div>
+        <div class="col-md-3">
+            <?= $form->field($model, 'cash_reward')->textInput() ?>
         </div>
     </div>
     <div class="row">
         <div class="col-md-6">
+            <?= $form->field($model, 'description')->textarea(['rows' => 2]) ?>
+        </div>
+        <div class="col-md-3">
             <?= $form->field($model, 'start_date')->widget(
                 DatePicker::className(), [
                     'template' => '{addon}{input}',
@@ -31,7 +38,7 @@ use dosamigos\datepicker\DatePicker;
                     ]
             ]);?>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-3">
             <?= $form->field($model, 'end_date')->widget(
                 DatePicker::className(), [
                     'template' => '{addon}{input}',
@@ -41,10 +48,14 @@ use dosamigos\datepicker\DatePicker;
                     ]
             ]);?>
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
-            <?= $form->field($model, 'description')->textarea(['rows' => 2]) ?>
+        <div class="row">
+            <div class="col-md-12">
+                <?= $this->render('_form_option_values', [
+                    'form' => $form,
+                    'modelCatalogOption' => $model,
+                    'modelSchemePrizes' => $modelSchemePrizes
+                ]) ?>
+            </div>
         </div>
     </div>
 

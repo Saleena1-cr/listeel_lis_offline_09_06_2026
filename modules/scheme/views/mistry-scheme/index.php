@@ -25,7 +25,7 @@ $scheme_arr = ArrayHelper::map(MistryScheme::find()->where(['status' => 1])->all
       </div>
     </div>
     <p>
-        <?= Html::button('Add Scheme',['header' => 'Add Scheme', 'size' => 'modal-md', 'url' => Url::to('index.php?r=scheme/mistry-scheme/create'), 'class' => 'btn btn-success openModal ']) ?>
+        <?= Html::button('Add Scheme',['header' => 'Add Scheme', 'size' => 'modal-lg', 'url' => Url::to('index.php?r=scheme/mistry-scheme/create'), 'class' => 'btn btn-success openModal ']) ?>
     </p>
 
     <?= GridView::widget([
@@ -82,7 +82,7 @@ $scheme_arr = ArrayHelper::map(MistryScheme::find()->where(['status' => 1])->all
                 'header'=>'Actions',
                 'format' => 'raw',
                 'value' => function($model) {
-                    return Html::button('Edit',['header' => 'Update Scheme', 'size' => 'modal-md',  'url' => Url::to('index.php?r=scheme/mistry-scheme/update&id='.$model->id), 'class' => 'btn btn-primary btn-block btn-xs openModal']);
+                    return Html::button('Edit',['header' => 'Update Scheme', 'size' => 'modal-lg',  'url' => Url::to('index.php?r=scheme/mistry-scheme/update&id='.$model->id), 'class' => 'btn btn-primary btn-block btn-xs openModal']);
                 },
             ],
             [   

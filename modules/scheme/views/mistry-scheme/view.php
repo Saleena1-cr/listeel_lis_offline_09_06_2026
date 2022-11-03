@@ -34,6 +34,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'start_date',
             'end_date',
             'point',
+            'cash_reward',
             'next_lottery_date',
             'status',
             'created_at',

@@ -25,9 +25,9 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'end_date') ?>
 
-    <?php // echo $form->field($model, 'min_eligibility_point') ?>
+    <?php // echo $form->field($model, 'point') ?>
 
-    <?php // echo $form->field($model, 'max_eligibility_point') ?>
+    <?php // echo $form->field($model, 'cash_reward') ?>
 
     <?php // echo $form->field($model, 'next_lottery_date') ?>
 

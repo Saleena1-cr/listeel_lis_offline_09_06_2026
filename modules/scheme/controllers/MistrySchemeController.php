@@ -3,11 +3,16 @@
 namespace app\modules\scheme\controllers;
 
 use Yii;
+use yii\helpers\ArrayHelper;
 use app\modules\scheme\models\MistryScheme;
+use app\modules\scheme\models\MistrySchemeReward;
 use app\modules\scheme\models\MistrySchemeSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use app\modules\scheme\models\Model;
+use yii\web\UploadedFile;
+use yii\helpers\FileHelper;
 
 /**
  * MistrySchemeController implements the CRUD actions for MistryScheme model.
@@ -31,7 +36,7 @@ class MistrySchemeController extends Controller
      * @return mixed
      */
     public function actionIndex()
-    {
+    {       
         $searchModel = new MistrySchemeSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -61,21 +66,64 @@ class MistrySchemeController extends Controller
     public function actionCreate()
     {
         $model = new MistryScheme();
+        $modelSchemePrizes = [new MistrySchemeReward];
 
         if ($model->load(Yii::$app->request->post())) {
+
+            $modelSchemePrizes = Model::createMultiple(MistrySchemeReward::classname());
+            Model::loadMultiple($modelSchemePrizes, Yii::$app->request->post());
+
+            $transaction = \Yii::$app->db->beginTransaction();
+
+            $flag = true;
+
             $model->start_date = date('Y-m-d', strtotime($model->start_date));
             $model->end_date = date('Y-m-d', strtotime($model->end_date));
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', 'Successfully Added.');
+
+
+            if ($flag = $model->save()) {
+
+                foreach ($modelSchemePrizes as $index => $modelSchemePrize) {
+                    $modelSchemePrize->mistry_scheme_id  = $model->id;
+                    
+                    if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
+                    {
+                        //photo upload
+                        $path = 'uploads/scheme/';
+                        FileHelper::createDirectory($path);
+                        $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
+                        $rnd_string = Yii::$app->security->generateRandomString(6);
+                        $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
+
+                        $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
+                    }else {
+                      $modelSchemePrize->photo = null;
+                    }
+
+                    if(!$flag = $modelSchemePrize->save()) {
+                        $transaction->rollBack();
+                        break;
+                    }
+                }
+
+                if ($flag) {
+                    $transaction->commit();
+                    Yii::$app->session->setFlash('success', 'Successfully Added.');
+                }else{
+                    $transaction->rollBack();
+                    Yii::$app->session->setFlash('error', 'Fail to Add 1.');
+                }
+                
             }else{
-                Yii::$app->session->setFlash('error', 'Fail to Add.');
+                Yii::$app->session->setFlash('error', 'Fail to Add 2.');
             }
             return $this->redirect(['index']);
-        } else {
-            return $this->renderAjax('create', [
-                'model' => $model,
-            ]);
-        }
+        } 
+        return $this->renderAjax('create', [
+            'model' => $model,
+            'modelSchemePrizes' => (empty($modelSchemePrizes)) ? [new MistrySchemeReward] : $modelSchemePrizes
+        ]);
+
     }
 
     /**
@@ -87,23 +135,76 @@ class MistrySchemeController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $modelSchemePrizes = $model->mistrySchemeRewards;
 
-        if ($model->load(Yii::$app->request->post())) {
+        if ($model->load(Yii::$app->request->post())) { 
+
+            $oldIDs = ArrayHelper::map($modelSchemePrizes, 'id', 'id');
+
+            $modelSchemePrizes = Model::createMultiple(MistrySchemeReward::classname(), $modelSchemePrizes);
+            Model::loadMultiple($modelSchemePrizes, Yii::$app->request->post());
+            $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelSchemePrizes, 'id', 'id')));
+
+            $flag = true;
+            $transaction = \Yii::$app->db->beginTransaction();
+
             $model->start_date = date('Y-m-d', strtotime($model->start_date));
             $model->end_date = date('Y-m-d', strtotime($model->end_date));
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', 'Successfully Added.');
+            if ($flag = $model->save()) {
+
+                foreach ($modelSchemePrizes as $index => $modelSchemePrize) {
+                    $modelSchemePrize->mistry_scheme_id  = $model->id;
+
+                    // var_dump($modelSchemePrize->old_photo); die;
+                    if($modelSchemePrize->photo == ''){
+                        $modelSchemePrize->photo = $modelSchemePrize->old_photo;
+                    }
+                    
+                    if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
+                    {
+                        //photo upload
+                        $path = 'uploads/scheme/';
+                        FileHelper::createDirectory($path);
+                        $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
+                        $rnd_string = Yii::$app->security->generateRandomString(6);
+                        $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
+
+                        $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
+                    }else {
+                      // $modelSchemePrize->photo = null;
+                    }
+
+                    if(!$flag = $modelSchemePrize->save()) {
+                        $transaction->rollBack();
+                        break;
+                    }
+                }
+
+                if (!empty($deletedIDs)) {
+                    MistrySchemeReward::deleteAll(['id' => $deletedIDs]);
+                }
+
+                if ($flag) {
+                    $transaction->commit();
+                    Yii::$app->session->setFlash('success', 'Successfully Added.');
+                }else{
+                    $transaction->rollBack();
+                    Yii::$app->session->setFlash('error', 'Fail to Add 1.');
+                }
+                
             }else{
-                Yii::$app->session->setFlash('error', 'Fail to Add.');
+                Yii::$app->session->setFlash('error', 'Fail to Add 2.');
             }
             return $this->redirect(['index']);
-        } else {
-            $model->start_date = date('d-m-Y', strtotime($model->start_date));
-            $model->end_date = date('d-m-Y', strtotime($model->end_date));
-            return $this->renderAjax('update', [
-                'model' => $model,
-            ]);
         }
+
+        $model->start_date = date('d-m-Y', strtotime($model->start_date));
+        $model->end_date = date('d-m-Y', strtotime($model->end_date));
+        return $this->renderAjax('update', [
+            'model' => $model,
+            'modelSchemePrizes' => (empty($modelSchemePrizes)) ? [new MistrySchemeReward] : $modelSchemePrizes
+        ]);
+
     }
 
     /**

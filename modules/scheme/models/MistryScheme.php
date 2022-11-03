@@ -46,10 +46,11 @@ class MistryScheme extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'start_date', 'end_date', 'point'], 'required'],
+            [['name', 'start_date', 'end_date', 'point', 'cash_reward'], 'required'],
             [['description'], 'string'],
             [['start_date', 'end_date', 'next_lottery_date', 'created_at', 'updated_at'], 'safe'],
-            [['point'], 'integer', 'message' => 'Please enter Number only'],
+            [['point'], 'integer'],
+            [['cash_reward'], 'number'],
             [['name'], 'string', 'max' => 255],
             [['status'], 'string', 'max' => 1]
         ];
@@ -66,7 +67,8 @@ class MistryScheme extends \yii\db\ActiveRecord
             'description' => 'Description',
             'start_date' => 'Start Date',
             'end_date' => 'End Date',
-            'point' => 'Eligibility Point',
+            'point' => 'Credit Point',
+            'cash_reward' => 'Cash Reward',
             'next_lottery_date' => 'Next Lottery Date',
             'status' => 'Status',
             'created_at' => 'Created At',
@@ -88,5 +90,10 @@ class MistryScheme extends \yii\db\ActiveRecord
     public function getMistrySchemeEnrollments()
     {
         return $this->hasMany(MistrySchemeEnrollment::className(), ['mistry_scheme_id' => 'id']);
+    }
+
+    public function getMistrySchemeRewards()
+    {
+        return $this->hasMany(MistrySchemeReward::className(), ['mistry_scheme_id' => 'id']);
     }
 }
