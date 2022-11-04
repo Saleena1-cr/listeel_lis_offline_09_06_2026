@@ -16,7 +16,7 @@ use yii\widgets\ActiveForm;
 
             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
-            <?= $form->field($model, 'can_enroll_scheme')->dropDownList(['1' => 'Yes', '0' => 'No']); ?>
+            <!-- <?//= $form->field($model, 'can_enroll_scheme')->dropDownList(['1' => 'Yes', '0' => 'No']); ?> -->
 
             <?= $form->field($model, 'status')->dropDownList(['1' => 'Active', '0' => 'Inactive']); ?>
 

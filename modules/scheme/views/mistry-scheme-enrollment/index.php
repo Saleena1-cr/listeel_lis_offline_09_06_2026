@@ -26,6 +26,14 @@ $this->params['breadcrumbs'][] = $this->title;
     color: #0f0f0fba;
     font-weight: 600;
 }
+.card-design{
+    margin-bottom: 20px;
+    border: 1px #e1dede solid;
+    padding: 12px;
+    width: 250px;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    text-align: center;
+}
 </style>
 
 <div class="mistry-scheme-enrollment-index">
@@ -43,19 +51,40 @@ $this->params['breadcrumbs'][] = $this->title;
       <div class="col-md-6">
           <span class="project-detail">Name : </span> <span class="text-details"><?= $model_scheme->name ?></span>
       </div>
-      <div class="col-md-6">
+      <div class="col-md-3">
           <span class="project-detail">Point : </span> <span class="text-details"><?= $model_scheme->point ?></span>
       </div>
-      <div class="col-md-6">
-          <span class="project-detail">Start Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->start_date)) ?></span>
+      <div class="col-md-3">
+          <span class="project-detail">Cash : </span> <span class="text-details"><?= $model_scheme->cash_reward ?></span>
       </div>
+
       <div class="col-md-6">
-          <span class="project-detail">End Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->end_date)) ?></span>
-      </div>
-      <div class="col-md-12">
           <span class="project-detail">Description : </span> <span class="text-details"><?= $model_scheme->description ?></span>
       </div>
+      <div class="col-md-3">
+          <span class="project-detail">Start Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->start_date)) ?></span>
+      </div>
+      <div class="col-md-3">
+          <span class="project-detail">End Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->end_date)) ?></span>
+      </div>
+      <div class="col-md-3">
+          <span class="project-detail">Prize List : </span> <span class="text-details"></span>
+      </div>
       
+    </div>
+
+    <div class="row">
+        <?php foreach ($model_scheme_rewards as $key => $model_scheme_reward) { ?>
+            <div class="col-md-3">
+                <div class="card-body card-design">
+
+                    <div class="text-details"><?= $model_scheme_reward->name ?></div>
+                    <img class="<?= $model_scheme_reward->photo == '' ? 'd-none' : '' ?>" src="<?= $model_scheme_reward->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $model_scheme_reward->photo   ?>" width="90px" height="80px"/>                    
+                </div>
+                
+            </div>
+            
+        <?php } ?>
     </div>
     
     <p>

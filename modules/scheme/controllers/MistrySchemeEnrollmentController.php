@@ -5,6 +5,7 @@ namespace app\modules\scheme\controllers;
 use Yii;
 use app\modules\mistry\models\Mistry;
 use app\modules\scheme\models\MistryScheme;
+use app\modules\scheme\models\MistrySchemeReward;
 use app\modules\scheme\models\MistrySchemeEnrollment;
 use app\modules\scheme\models\MistrySchemeEnrollmentSearch;
 use app\modules\mistry\models\MistryPoint;
@@ -33,6 +34,7 @@ class MistrySchemeEnrollmentController extends Controller
     public function actionIndex($id=null)
     {   
         $model_scheme = MistryScheme::findOne($id);
+        $model_scheme_rewards = MistrySchemeReward::find()->where(['mistry_scheme_id' => $id])->all();
         $searchModel = new MistrySchemeEnrollmentSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $id);
 
@@ -40,6 +42,7 @@ class MistrySchemeEnrollmentController extends Controller
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'model_scheme' => $model_scheme,
+            'model_scheme_rewards' => $model_scheme_rewards,
         ]);
     }
 
