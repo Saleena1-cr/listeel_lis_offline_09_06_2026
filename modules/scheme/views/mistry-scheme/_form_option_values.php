@@ -30,6 +30,7 @@ use wbraganca\dynamicform\DynamicFormWidget;
         <thead>
             <tr>
                 <th class="required">Prize name</th>
+                <th class="required">Quantity</th>
                 <th style="width: 188px;">Image</th>
                 <th style="width: 90px; text-align: center">Actions</th>
             </tr>
@@ -39,7 +40,10 @@ use wbraganca\dynamicform\DynamicFormWidget;
             <?php foreach ($modelSchemePrizes as $index => $modelPrize): ?>
                 <tr class="form-options-item">
                     <td class="vcenter">
-                        <?= $form->field($modelPrize, "[{$index}]name")->label(false)->textInput(['maxlength' => 255]); ?>
+                        <?= $form->field($modelPrize, "[{$index}]name")->label(false)->textInput(['maxlength' => 255, 'placeholder' => 'Name...']); ?>
+                    </td>
+                    <td class="vcenter" style="max-width: 50px;">
+                        <?= $form->field($modelPrize, "[{$index}]quantity")->label(false)->textInput(['placeholder' => 'Qty...']); ?>
                     </td>
                     <td  style="max-width: 300px; overflow: hidden;">
                         <?php if (!$modelPrize->isNewRecord): ?>

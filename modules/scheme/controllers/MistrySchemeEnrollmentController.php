@@ -83,9 +83,9 @@ class MistrySchemeEnrollmentController extends Controller
         $model_mistry_scheme = MistryScheme::findOne($id);
 
         //Calculate mistry point
-        $mistry_eligible_arr = Mistry::find()->select('mistry.id')->leftJoin('mistry_type', 'mistry_type.id = mistry.mistry_type_id')->where(['mistry.status' => 1])->andWhere(['mistry_type.can_enroll_scheme' => 1]);
+        // $mistry_eligible_arr = Mistry::find()->select('mistry.id')->leftJoin('mistry_type', 'mistry_type.id = mistry.mistry_type_id')->where(['mistry.status' => 1])->andWhere(['mistry_type.can_enroll_scheme' => 1]);
 
-        $mistry_points = MistryPoint::find()->asArray()->select('mistry_point.mistry_id, mistry.name as name, SUM(mistry_point.point) as point')->leftJoin('mistry', 'mistry.id = mistry_point.mistry_id')->where(['mistry_point.approval' => 'Pending'])->andWhere(['mistry_point.redeemed' => 0])->andWhere(['in', 'mistry_point.mistry_id', $mistry_eligible_arr])->groupBy(['mistry_point.mistry_id'])->all(); 
+        $mistry_points = MistryPoint::find()->asArray()->select('mistry_point.mistry_id, mistry.name as name, SUM(mistry_point.point) as point')->leftJoin('mistry', 'mistry.id = mistry_point.mistry_id')->where(['mistry_point.approval' => 'Pending'])->andWhere(['mistry_point.redeemed' => 0])->groupBy(['mistry_point.mistry_id'])->all(); 
 
         $mistry_point_arr = '';
         foreach ($mistry_points as $mistry_val) {

@@ -8,7 +8,7 @@ use yii\helpers\ArrayHelper;
 use app\modules\mistry\models\MistryGrade;
 use app\modules\mistry\models\ProductType;
 
-$mistryGrede_arr = ArrayHelper::map(MistryGrade::find()->asArray()->where(['status' => 1])->andWhere(['<>', 'id', 1 ])->all(), 'id', 'name');
+$mistryGrede_arr = ArrayHelper::map(MistryGrade::find()->asArray()->where(['status' => 1])->all(), 'id', 'name');
 $productType_arr = ArrayHelper::map(ProductType::find()->asArray()->where(['status' => 'Y'])->all(), 'id', 'name');
 
 $this->title = 'Mistry Grade Settings';

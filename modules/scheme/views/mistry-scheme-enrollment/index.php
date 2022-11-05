@@ -77,11 +77,13 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php foreach ($model_scheme_rewards as $key => $model_scheme_reward) { ?>
             <div class="col-md-3">
                 <div class="card-body card-design">
-
-                    <div class="text-details"><?= $model_scheme_reward->name ?></div>
-                    <img class="<?= $model_scheme_reward->photo == '' ? 'd-none' : '' ?>" src="<?= $model_scheme_reward->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $model_scheme_reward->photo   ?>" width="90px" height="80px"/>                    
+                    <div class="text-details">
+                        <?= $model_scheme_reward->name ?>      
+                    </div>
+                    <img class="<?= $model_scheme_reward->photo == '' ? 'd-none' : '' ?>" src="<?= $model_scheme_reward->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $model_scheme_reward->photo   ?>" width="90px" height="80px"/>   
+                    <br><br>
+                    <div class="text-details"><p>Qty : <?= $model_scheme_reward->quantity ?> </p></div>
                 </div>
-                
             </div>
             
         <?php } ?>

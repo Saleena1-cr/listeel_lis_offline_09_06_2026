@@ -40,6 +40,7 @@ class MistryType extends \yii\db\ActiveRecord
         return [
             [['name'], 'required'],
             [['name'], 'string', 'max' => 255],
+            [['product_type_ids'], 'safe'],
             [['can_enroll_scheme', 'status'], 'string', 'max' => 1]
         ];
     }
@@ -52,6 +53,7 @@ class MistryType extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'name' => 'Type Name',
+            'product_type_ids' => 'Product Type',
             'can_enroll_scheme' => 'Can Enroll Scheme',
             'status' => 'Status',
         ];

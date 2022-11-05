@@ -8,10 +8,8 @@ use app\modules\mistry\models\MistryGrade;
 use app\modules\mistry\models\ProductType;
 use app\modules\mistry\models\MistryGradeSetting;
 
-$mistryGrede_arr = ArrayHelper::map(MistryGrade::find()->asArray()->where(['status' => 1])->andWhere(['<>', 'id', 1 ])->all(), 'id', 'name');
+$mistryGrede_arr = ArrayHelper::map(MistryGrade::find()->asArray()->where(['status' => 1])->all(), 'id', 'name');
 $productType_arr = ArrayHelper::map(ProductType::find()->asArray()->where(['status' => 'Y'])->all(), 'id', 'name');
-
-$productType_arr1 = ArrayHelper::map(MistryGradeSetting::find()->asArray()->where(['status' => 1])->all(), 'id', 'name');
 
 ?>
 
@@ -23,11 +21,6 @@ $productType_arr1 = ArrayHelper::map(MistryGradeSetting::find()->asArray()->wher
         <div class="col-md-6">
             <?= $form->field($model, 'mistry_grade_id')->dropDownList($mistryGrede_arr, ['prompt' => '- Select Mistry Grade -']) ?>
         </div>
-        <!-- <div class="col-md-6">
-            <?//php if(!$model->isNewRecord){ ?>
-                <?//= $form->field($model, 'status')->dropDownList(['1' => 'Active', '0' => 'Inactive']) ?>
-            <?//php } ?>
-        </div> -->
     </div>
 
     <div class="row">

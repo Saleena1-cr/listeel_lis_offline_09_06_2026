@@ -28,13 +28,13 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'id',
             'name',
             // 'can_enroll_scheme',
-            [
-                'attribute' => 'can_enroll_scheme',
-                'value' => function($model) {
-                    return $model->can_enroll_scheme == '1'? 'Yes':'No';
-                },
-                'filter'=> ['1' => 'Yes', '0' => 'No'],
-            ],
+            // [
+            //     'attribute' => 'can_enroll_scheme',
+            //     'value' => function($model) {
+            //         return $model->can_enroll_scheme == '1'? 'Yes':'No';
+            //     },
+            //     'filter'=> ['1' => 'Yes', '0' => 'No'],
+            // ],
             [
                 'attribute' => 'status',
                 'value' => function($model) {
