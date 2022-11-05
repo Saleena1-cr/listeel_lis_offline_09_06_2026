@@ -10,7 +10,6 @@ use Yii;
  * @property integer $id
  * @property integer $mistry_scheme_id
  * @property integer $mistry_id
- * @property string $reward_won
  * @property string $status
  * @property string $created_at
  * @property string $updated_at
@@ -42,10 +41,9 @@ class MistrySchemeEnrollment extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['mistry_scheme_id', 'mistry_id'], 'required'],
-            [['mistry_scheme_id', 'mistry_id'], 'integer'],
-            [['created_at', 'updated_at'], 'safe'],
-            [['reward_won', 'status'], 'string', 'max' => 1]
+            [['mistry_scheme_id', 'mistry_id', 'mistry_scheme_reward_id'], 'required'],
+            [['mistry_scheme_id', 'mistry_id', 'mistry_scheme_reward_id'], 'integer'],
+            [['created_at', 'updated_at', 'reward_type', 'collected'], 'safe'],
         ];
     }
 
@@ -57,9 +55,11 @@ class MistrySchemeEnrollment extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'mistry_scheme_id' => 'Mistry Scheme ID',
-            'mistry_id' => '',
-            'reward_won' => 'Reward Won',
+            'mistry_id' => 'Mistry',
+            'mistry_scheme_reward_id' => 'Prize', 
+            'reward_type' => 'Reward Type',
             'status' => 'Status',
+            'collected' => 'Price Collected',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
         ];
@@ -79,5 +79,10 @@ class MistrySchemeEnrollment extends \yii\db\ActiveRecord
     public function getMistryScheme()
     {
         return $this->hasOne(MistryScheme::className(), ['id' => 'mistry_scheme_id']);
+    }
+
+    public function getMistrySchemeReward()
+    {
+        return $this->hasOne(MistrySchemeReward::className(), ['id' => 'mistry_scheme_reward_id']);
     }
 }

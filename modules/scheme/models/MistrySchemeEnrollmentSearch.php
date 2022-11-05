@@ -18,8 +18,8 @@ class MistrySchemeEnrollmentSearch extends MistrySchemeEnrollment
     public function rules()
     {
         return [
-            [['id', 'mistry_scheme_id', 'mistry_id'], 'integer'],
-            [['reward_won', 'status', 'created_at', 'updated_at'], 'safe'],
+            [['id', 'mistry_scheme_id', 'mistry_id','mistry_scheme_reward_id'], 'integer'],
+            [['status', 'created_at', 'updated_at'], 'safe'],
         ];
     }
 
@@ -58,6 +58,7 @@ class MistrySchemeEnrollmentSearch extends MistrySchemeEnrollment
         $query->andFilterWhere([
             'id' => $this->id,
             'mistry_scheme_id' => $this->mistry_scheme_id,
+            'mistry_scheme_reward_id' => $this->mistry_scheme_reward_id,
             'mistry_id' => $this->mistry_id,
             // 'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
@@ -65,8 +66,7 @@ class MistrySchemeEnrollmentSearch extends MistrySchemeEnrollment
 
         $created_at = $this->created_at ? date('Y-m-d', strtotime($this->created_at)) : null;
 
-        $query->andFilterWhere(['like', 'reward_won', $this->reward_won])
-            ->andFilterWhere(['like', 'status', $this->status])
+        $query->andFilterWhere(['like', 'status', $this->status])
             ->andFilterWhere(['like', 'created_at', $created_at]);
 
         return $dataProvider;

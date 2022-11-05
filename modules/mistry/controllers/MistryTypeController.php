@@ -63,13 +63,7 @@ class MistryTypeController extends Controller
         $model = new MistryType();
 
         if ($model->load(Yii::$app->request->post())) {
-            if($model->product_type_ids){
-                $model->product_type_ids = json_encode($model->product_type_ids);
-            }else{
-                $model->product_type_ids = null;
-            }
             
-
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', ' Successfully Added.');
             }else{
@@ -95,7 +89,7 @@ class MistryTypeController extends Controller
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post()) ) {
-            $model->product_type_ids = json_encode($model->product_type_ids);
+
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', ' Successfully Updated.');
             }else{

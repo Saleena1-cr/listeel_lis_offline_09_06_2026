@@ -75,11 +75,19 @@ class MistryController extends Controller
 
         if ($model->load(Yii::$app->request->post())) { 
             $model->auth_key = Yii::$app->security->generateRandomString(60);
+
+            if($model->product_type_ids){
+                $model->product_type_ids = json_encode($model->product_type_ids);
+            }else{
+                $model->product_type_ids = null;
+            }
+
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', ' Successfully Added.');
             }else{  
                 Yii::$app->session->setFlash('error', ' Fail to Add.');
             }
+
             return $this->redirect(['index']);
 
         } else {
@@ -100,6 +108,13 @@ class MistryController extends Controller
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post())) {
+
+            if($model->product_type_ids){
+                $model->product_type_ids = json_encode($model->product_type_ids);
+            }else{
+                $model->product_type_ids = null;
+            }
+            
             if ($model->save()) {
                 Yii::$app->session->setFlash('success', ' Successfully Updated.');
             }else{

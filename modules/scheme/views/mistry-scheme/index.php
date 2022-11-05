@@ -89,14 +89,7 @@ $scheme_arr = ArrayHelper::map(MistryScheme::find()->where(['status' => 1])->all
                 'header'=>'',
                 'format' => 'raw',
                 'value' => function($model){
-                    return Html::a('Mistry List', ['mistry-scheme-enrollment/index', 'id' => $model->id ], ['class' => 'btn btn-warning btn-xs btn-block ']); 
-                }
-            ],
-            [   
-                'header'=>'',
-                'format' => 'raw',
-                'value' => function($model){
-                    return Html::a('Lottery', ['project-mistry/index', 'id' => $model->id ], ['class' => 'btn btn-info btn-xs btn-block']); 
+                    return Html::a('View Details', ['mistry-scheme-enrollment/index', 'id' => $model->id ], ['class' => 'btn btn-warning btn-xs btn-block ']); 
                 }
             ],
 

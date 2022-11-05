@@ -52,6 +52,7 @@ class Mistry extends \yii\db\ActiveRecord
             [['mistry_type_id', 'mistry_grade_id'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
             [['auth_key', 'name'], 'string', 'max' => 255],
+            [['product_type_ids'], 'safe'],
             [['phone'], 'string', 'max' => 10],
             [['phone'], 'match', 'pattern'=>"/^\d{10}$/", 'message' => 'Please enter a valid 10-digit mobile number'],
             [['status'], 'string', 'max' => 1]
@@ -70,6 +71,7 @@ class Mistry extends \yii\db\ActiveRecord
             'name' => 'Name',
             'phone' => 'Phone',
             'mistry_grade_id' => 'Mistry Grade',
+            'product_type_ids' => 'Product Type',
             'status' => 'Status',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',

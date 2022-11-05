@@ -6,11 +6,14 @@ use yii\helpers\Url;
 use yii\helpers\ArrayHelper;
 use dosamigos\datepicker\DatePicker;
 use app\modules\mistry\models\Mistry;
+use app\modules\scheme\models\MistryScheme;
 use app\modules\scheme\models\MistrySchemeEnrollment;
-
+use app\modules\scheme\models\MistrySchemeReward;
 
 $subquery = MistrySchemeEnrollment::find()->select('mistry_id')->where(['status' => 1])->andWhere(['mistry_scheme_id' => $model_scheme->id]);
 $mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->andWhere(['in', 'id', $subquery])->all(), 'id', 'name');
+$subquery2 = MistryScheme::find()->select('id')->where(['status' => 1])->andWhere(['id' => $model_scheme->id]);
+$mistry_reward_arr = ArrayHelper::map(MistrySchemeReward::find()->where(['status' => 1])->andWhere(['in', 'mistry_scheme_id', $subquery2])->all(), 'id', 'name');
 
 $this->title = 'Scheme Details';
 $this->params['breadcrumbs'][] = $this->title;
@@ -52,23 +55,13 @@ $this->params['breadcrumbs'][] = $this->title;
           <span class="project-detail">Name : </span> <span class="text-details"><?= $model_scheme->name ?></span>
       </div>
       <div class="col-md-3">
-          <span class="project-detail">Point : </span> <span class="text-details"><?= $model_scheme->point ?></span>
-      </div>
-      <div class="col-md-3">
-          <span class="project-detail">Cash : </span> <span class="text-details"><?= $model_scheme->cash_reward ?></span>
-      </div>
-
-      <div class="col-md-6">
-          <span class="project-detail">Description : </span> <span class="text-details"><?= $model_scheme->description ?></span>
-      </div>
-      <div class="col-md-3">
           <span class="project-detail">Start Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->start_date)) ?></span>
       </div>
       <div class="col-md-3">
           <span class="project-detail">End Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_scheme->end_date)) ?></span>
       </div>
-      <div class="col-md-3">
-          <span class="project-detail">Prize List : </span> <span class="text-details"></span>
+      <div class="col-md-12">
+          <span class="project-detail">Description : </span> <span class="text-details"><?= $model_scheme->description ?></span>
       </div>
       
     </div>
@@ -82,15 +75,21 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                     <img class="<?= $model_scheme_reward->photo == '' ? 'd-none' : '' ?>" src="<?= $model_scheme_reward->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $model_scheme_reward->photo   ?>" width="90px" height="80px"/>   
                     <br><br>
-                    <div class="text-details"><p>Qty : <?= $model_scheme_reward->quantity ?> </p></div>
+                    <div class="text-dark small" style="font-weight:bold;">
+                        <div>Available : <?php echo $model_scheme_reward->quantity - MistrySchemeEnrollment::find()->where(['status' => 1, 'mistry_scheme_id' => $model_scheme->id, 'mistry_scheme_reward_id' => $model_scheme_reward->id])->count();?> 
+                            / <?= $model_scheme_reward->quantity ?>
+                        </div>
+                        <div>Point : <?= $model_scheme_reward->cost_cp ?></div>
+                        <div>Value in Cash : <?= $model_scheme_reward->value_in_cash ?></div>
+                    </div>
                 </div>
             </div>
             
         <?php } ?>
     </div>
     
-    <p>
-        <?= Html::button('Add Mistry to Scheme',['header' => 'Add Mistry to Scheme', 'size' => 'modal-md', 'url' => Url::to('index.php?r=scheme/mistry-scheme-enrollment/create&id='.$model_scheme->id), 'class' => 'btn btn-success openModal ']) ?>
+    <p class="text-details"> Rewarded Mistry List :
+       <!--  <?//= Html::button('Add Mistry to Scheme',['header' => 'Add Mistry to Scheme', 'size' => 'modal-md', 'url' => Url::to('index.php?r=scheme/mistry-scheme-enrollment/create&id='.$model_scheme->id), 'class' => 'btn btn-success openModal ']) ?> -->
     </p>
 
     <?= GridView::widget([
@@ -98,7 +97,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-            // 'id',
+
             [
                 'attribute' => 'mistry_id',
                 'value' => function($model) use($mistry_arr){
@@ -106,11 +105,18 @@ $this->params['breadcrumbs'][] = $this->title;
                 },
                 'filter' => $mistry_arr,
             ],
-            'reward_won',
-            // 'status',
+            [
+                'attribute' => 'mistry_scheme_reward_id',
+                'value' => function($model) use($mistry_reward_arr){
+                    return $mistry_reward_arr[$model->mistry_scheme_reward_id];
+                },
+                'filter' => $mistry_reward_arr,
+            ],
+            
+
             [
                 'attribute' => 'created_at',
-                'value' => function($model) use($mistry_arr){
+                'value' => function($model){
                     return $model->created_at ? date('d-M-Y', strtotime($model->created_at)) : '';
                 },
                 'filter' =>  DatePicker::widget([
@@ -121,10 +127,10 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'autoclose' => true,
                                 'format' => 'dd-M-yyyy'
                             ],
-                        ]),
+                        ])
+                ,'label' => 'Date'
             ],
-            // 'created_at',
-            // 'updated_at',
+
             [   
                 'header'=>'',
                 'format' => 'raw',

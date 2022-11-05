@@ -90,6 +90,7 @@ class MistrySchemeEnrollmentController extends Controller
         $mistry_point_arr = '';
         foreach ($mistry_points as $mistry_val) {
             
+            // change point from mistry_scheme to mistry_scheme_reward cost_cp in API.
             if($model_mistry_scheme->point <= $mistry_val['point']){
                 $mistry_point_arr[] = $mistry_val;
             }

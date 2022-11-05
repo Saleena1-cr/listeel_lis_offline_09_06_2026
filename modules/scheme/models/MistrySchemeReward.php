@@ -40,8 +40,10 @@ class MistrySchemeReward extends \yii\db\ActiveRecord
     public function rules()
     {   
         return [
-            [['mistry_scheme_id', 'name','quantity'], 'required'],
+            [['mistry_scheme_id', 'name', 'quantity', 'cost_cp', 'value_in_cash'], 'required'],
             [['mistry_scheme_id','quantity'], 'integer'],
+            [['cost_cp'], 'integer'],
+            [['value_in_cash'], 'number'],
             [['created_at', 'updated_at', 'old_photo'], 'safe'],
             [['name', 'photo'], 'string', 'max' => 255],
             [['photo'], 'file', 'skipOnEmpty' => true, 'extensions' => 'jpg, jpeg, gif, png','maxSize' => 1024 * 1024 * 2 , 'maxFiles' => 0],
@@ -57,9 +59,11 @@ class MistrySchemeReward extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'mistry_scheme_id' => 'Mistry Scheme ID',
-            'name' => 'Prize Name',
+            'name' => 'Name',
             'quantity' => 'Quantity',
             'photo' => 'Photo',
+            'cost_cp' => 'Point',
+            'value_in_cash' => 'Value in Cash',
             'status' => 'Status',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',

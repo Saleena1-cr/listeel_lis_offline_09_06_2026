@@ -18,7 +18,7 @@ class MistrySchemeSearch extends MistryScheme
     public function rules()
     {
         return [
-            [['id', 'point'], 'integer'],
+            [['id'], 'integer'],
             [['name', 'description', 'start_date', 'end_date', 'next_lottery_date', 'status', 'created_at', 'updated_at'], 'safe'],
         ];
     }
@@ -59,7 +59,6 @@ class MistrySchemeSearch extends MistryScheme
             'id' => $this->id,
             // 'start_date' => $this->start_date,
             // 'end_date' => $this->end_date,
-            'point' => $this->point,
             'next_lottery_date' => $this->next_lottery_date,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

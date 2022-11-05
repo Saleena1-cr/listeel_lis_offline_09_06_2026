@@ -29,7 +29,7 @@ use wbraganca\dynamicform\DynamicFormWidget;
     <table class="table table-bordered table-striped margin-b-none">
         <thead>
             <tr>
-                <th class="required">Prize name</th>
+                <th class="required">Scheme Item Details</th>
                 <th class="required">Quantity</th>
                 <th style="width: 188px;">Image</th>
                 <th style="width: 90px; text-align: center">Actions</th>
@@ -40,9 +40,19 @@ use wbraganca\dynamicform\DynamicFormWidget;
             <?php foreach ($modelSchemePrizes as $index => $modelPrize): ?>
                 <tr class="form-options-item">
                     <td class="vcenter">
-                        <?= $form->field($modelPrize, "[{$index}]name")->label(false)->textInput(['maxlength' => 255, 'placeholder' => 'Name...']); ?>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <?= $form->field($modelPrize, "[{$index}]name")->textInput(['maxlength' => 255, 'placeholder' => 'Name...']); ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?= $form->field($modelPrize, "[{$index}]cost_cp")->textInput(['placeholder' => 'eg... 100']); ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?= $form->field($modelPrize, "[{$index}]value_in_cash")->textInput(['placeholder' => '0.00']); ?>
+                            </div>
+                        </div>
                     </td>
-                    <td class="vcenter" style="max-width: 50px;">
+                    <td class="vcenter" style="max-width: 40px;">
                         <?= $form->field($modelPrize, "[{$index}]quantity")->label(false)->textInput(['placeholder' => 'Qty...']); ?>
                     </td>
                     <td  style="max-width: 300px; overflow: hidden;">

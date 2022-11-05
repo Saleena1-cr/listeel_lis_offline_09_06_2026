@@ -18,17 +18,6 @@ use dosamigos\datepicker\DatePicker;
             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
         </div>
         <div class="col-md-3">
-            <?= $form->field($model, 'point')->textInput() ?>
-        </div>
-        <div class="col-md-3">
-            <?= $form->field($model, 'cash_reward')->textInput() ?>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-6">
-            <?= $form->field($model, 'description')->textarea(['rows' => 2]) ?>
-        </div>
-        <div class="col-md-3">
             <?= $form->field($model, 'start_date')->widget(
                 DatePicker::className(), [
                     'template' => '{addon}{input}',
@@ -48,6 +37,12 @@ use dosamigos\datepicker\DatePicker;
                     ]
             ]);?>
         </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <?= $form->field($model, 'description')->textarea(['rows' => 2]) ?>
+        </div>
+        
         <div class="row">
             <div class="col-md-12">
                 <?= $this->render('_form_option_values', [
