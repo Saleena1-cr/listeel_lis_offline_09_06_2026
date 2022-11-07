@@ -235,6 +235,9 @@ $config = [
         'scheme' => [
             'class' => 'app\modules\scheme\Scheme',
         ],
+        'lottery' => [
+            'class' => 'app\modules\lottery\Lottery',
+        ],
 		'stockManual' => [
             'class' => 'app\modules\stockManual\StockManualModule',
         ],

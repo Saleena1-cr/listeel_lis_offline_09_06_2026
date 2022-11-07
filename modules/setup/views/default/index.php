@@ -146,8 +146,9 @@ $this->title = 'Setup';
                          <?= Html::a('Add Mistry Type', ['/mistry/mistry-type/index'], ['class'=>'btn btn-success btn-block']) ?>
                          <?= Html::a('Add Mistry Grade', ['/mistry/mistry-grade/index'], ['class'=>'btn btn-success btn-block']) ?>
                          <?= Html::a('Add New Mistry', ['/mistry/mistry/index'], ['class'=>'btn btn-success btn-block']) ?>
-                         <?= Html::a('Add New Scheme', ['/scheme/mistry-scheme/index'], ['class'=>'btn btn-success btn-block']) ?>
                          <?= Html::a('Mistry Grade Setting', ['/mistry/mistry-grade-setting/index'], ['class'=>'btn btn-success btn-block']) ?>
+                         <?= Html::a('Add New Scheme', ['/scheme/mistry-scheme/index'], ['class'=>'btn btn-success btn-block']) ?>
+                         <?= Html::a('Add New Lottery', ['/lottery/mistry-lottery/index'], ['class'=>'btn btn-success btn-block']) ?>
                     </div>
                </div>             
           </div>
