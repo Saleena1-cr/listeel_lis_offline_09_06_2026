@@ -71,7 +71,7 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
     </div>
 
     <p>
-     <?= Html::a('Create Mistry Lottery Enrollment', ['create'], ['class' => 'btn btn-success']) ?> 
+     <!-- <?//= Html::a('Create Mistry Lottery Enrollment', ['create'], ['class' => 'btn btn-success']) ?>  -->
      <?= Html::a('Spin Lottery', ['spin-lottery', 'id' => $model_lottery->id], ['class' => 'btn btn-success']) ?> 
     </p>
 

@@ -25,7 +25,8 @@ class AppAsset extends AssetBundle
     public $js = [
 		'js/main.js',
         'js/datatables.min.js',
-        'js/select2.min.js'
+        'js/select2.min.js',
+        'js/jquery.confetti.js',
     ];
     public $depends = [
         'yii\web\YiiAsset',

@@ -63,7 +63,7 @@ class MistryLotteryEnrollment extends \yii\db\ActiveRecord
             'mistry_lottery_id' => 'Mistry Lottery',
             'win' => 'Win',
             'phase' => 'Phase',
-            'spin_member_count' => 'Number of members',
+            'spin_member_count' => 'Number of Winner',
             'reward_amount' => 'Reward Amount',
             'lottery_date' => 'Lottery Date',
             'status' => 'Status',

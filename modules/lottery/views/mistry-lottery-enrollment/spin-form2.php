@@ -15,7 +15,51 @@ $lottery_members = ArrayHelper::map(Mistry::find()->where(['status' => 1])->andW
 
 $model->reward_amount = $model_lottery->amount;
 ?>
+<style type="text/css">
+.round-button {
+  width:14%;
+  margin-bottom: 15px;
+}
+.round-button-circle {
+  width: 100%;
+  height:0;
+  padding-bottom: 75%;
+  border-radius: 50%;
+  border:10px solid #cfdcec;
+  overflow:hidden;
+        
+  background: #F22F2F; 
+  box-shadow: 0 0 3px gray;
+}
+.round-button-circle:hover {
+  background:#F70101;
+}
+.round-button a {
+  display:block;
+  float:left;
+  width:100%;
+  padding-top:46%;
+  padding-bottom:50%;
+  line-height:1em;
+  margin-top:-0.5em;
+        
+  text-align:center;
+  color:#e2eaf3;
+  font-family:Verdana;
+  font-size:1.2em;
+  font-weight:bold;
+  text-decoration:none;
+}
 
+.background-red{
+        background: red;
+    }
+a.disabled {
+  pointer-events: none;
+  cursor: default;
+}
+
+</style>
 <div class="mistry-lottery-enrollment-form">
     <h3 class="text-danger">LOTTERY PHASE - <?= is_null($lottery_phase['phase']) ? 1 : $lottery_phase['phase'] + 1 ?></h3>
     <div class="row">
@@ -32,25 +76,47 @@ $model->reward_amount = $model_lottery->amount;
 
             <?php ActiveForm::end(); ?>
         </div>
+
         <div class="col-md-9">
-            <div class="row">
-                <div class="panel panel-default" style="background-color:#a5d0b4;">
-                  <div class="panel-body">
-                        <?php foreach ($lottery_members as $id => $name) { ?>
-                            <div class="col-md-3">
-                                <div id="<?= $id ?>" class="text-center" style="background-color:white;border:1px solid #a5d0b4;margin: 0px;">
-                                    <div class="text-dark" style="font-weight:bold;padding:5px;">
-                                        <?= $name ?>
-                                        </div>
-                                </div>
-                            </div>
-                        <?php } ?>
+            
+            <div class="row" style="background: #dbdbdb87;
+                border: 1px solid #d2d1d1;
+                box-shadow: 10px 10px 5px #c1bbbb;
+                border-radius: 8px;
+                padding: 20px;" >
+                <div class="col-md-12 ">
+                    <div class="round-button center-block"><div class="round-button-circle"><a href="#" id="spin_btn" class="round-button">SPIN</a></div></div>
+                </div>
+                <div class="col-md-12 d-none" >
+                    <div class="panel panel-default" style="background-color:#89ca87;">
+                        <div class="panel-body" id="parentDivMemberIdWon">
+                            <h4 class="" style="font-weight:bold;">Winner:</h4>
+                    
+                        </div>
                     </div>
                 </div>
+                <div class="col-md-12">
+                    <div class="panel panel-default" style="background-color:#bdc8c1;">
+                      <div class="panel-body" id="parentDivMemberId">
+                            <?php if(count($lottery_members) > 0){?>
+                                <?php foreach ($lottery_members as $id => $name) { ?>
+                                    <div class="col-md-3" id="<?= $id ?>">
+                                        <div  class="lottery_members text-center" style="background-color:white;border:1px solid #a5d0b4;margin: 0px;">
+                                            <div class="text-dark" style="font-weight:bold;padding:5px;">
+                                                <?= $name ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php } ?>
+                            <?php }else{ ?>
+                                 <h4 class="text-danger">Mistry not found.</h4>
+                            <?php } ?>    
 
-                
+                        </div>
+                    </div>
+                </div>
             </div>
-
+            
         </div>
     </div>
 </div>   
@@ -58,8 +124,102 @@ $model->reward_amount = $model_lottery->amount;
 <?php $this->registerJs(
 <<<JS
 
+var won_member_ids = []; 
+var max_winner_check = 0;
+$('a#spin_btn').click(function (e) {
+    e.preventDefault()
+    $('a#spin_btn').addClass("disabled");
+    // const a = e.target;
+    var no_members = $('#mistrylotteryenrollment-spin_member_count').val();
+    if(no_members == ''){
+        alert('Please insert number of winner');
+        $("#mistrylotteryenrollment-spin_member_count").focus();
+        return false;
+    }
 
+    // for (let m=0; m<no_members; m++){    
+        var member_ids = []; // members array to spin lottery
+        $('#parentDivMemberId').children().each( (index, element) => {
+            //finding member id who is participant
+            member_ids.push(element.id);
+         });
 
+        if(max_winner_check == 0){
+            if(no_members > member_ids.length){
+                alert('Sorry, Winning person number greater than Lottery Member.');
+                return false;
+            }else{
+                max_winner_check = 1;
+            } 
+        }
+
+        if(member_ids.length == 0){
+            a.setAttribute('disabled', 'true');
+            $('#parentDivMemberId').append("<h3 class='text-danger text-center'>No Mistry found.</h3>");
+            return false;
+        } 
+
+        var won_id = 0;
+        for (let i=0; i<=100; i++) {
+            (function(i){
+                setTimeout(function(){
+
+                    //changing background for all members 
+                     for (let k=0; k<member_ids.length; k++){
+                        $('#'+member_ids[k]+' div').css({'background-color': 'red'});
+                     }
+
+                    // changing background randomly for each member 
+                    won_id = member_ids[Math.floor(Math.random() * member_ids.length)];
+                    $('#'+won_id+' div').css({'background-color': 'yellow'}); 
+
+                    if(i==100){ 
+                        won_member_ids.push(won_id);    //adding won member id to won member array
+                        // console.log(won_member_ids); 
+                        // console.log(member_ids); 
+
+                        // dispalying won member
+
+                        var won_div = $("#"+won_id).clone();
+                        $("#"+won_id).remove();     //removing wom member from lottery spin
+                        $('#parentDivMemberIdWon').append(won_div).show();
+                        $('#parentDivMemberIdWon').parent().parent().show();
+                        $('a#spin_btn').removeClass("disabled");
+                         $.confetti.start();
+
+                         
+                         setTimeout( function(){ 
+                            $.confetti.stop();
+                          }  , 3000 );
+                    }
+                    
+                }, 100 * i);
+                
+            }(i));
+        }
+    // }   
+
+    //check to no of win    
+    if(won_member_ids.length + 1 == no_members){
+        $('#spin_btn').prop("onclick", null).off("click").html('Closed<br><span style="font-size:20px; color:#fff;" class="glyphicon glyphicon-remove-sign"></span>').css({cursor:"default"});
+        return false;
+    }else{ 
+        //spin count remaining  
+        let spin_counter = no_members - (won_member_ids.length + 1);
+        $('#spin_btn').html('SPIN <div class="badge text-success" style="padding:2px">'+ spin_counter +'</div>').css({cursor:"pointer"});
+    }
+
+});
+
+    
+function removeItem(array, item){
+    for(var i in array){
+        if(array[i]==item){
+            array.splice(i,1);
+            break;
+        }
+    }
+}
 
 
 
