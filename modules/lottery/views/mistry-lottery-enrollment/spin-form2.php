@@ -100,7 +100,7 @@ a.disabled {
                       <div class="panel-body" id="parentDivMemberId">
                             <?php if(count($lottery_members) > 0){?>
                                 <?php foreach ($lottery_members as $id => $name) { ?>
-                                    <div class="col-md-3" id="<?= $id ?>">
+                                    <div class="col-md-3" id="<?= $id ?>" style="margin-bottom: 10px;">
                                         <div  class="lottery_members text-center" style="background-color:white;border:1px solid #a5d0b4;margin: 0px;">
                                             <div class="text-dark" style="font-weight:bold;padding:5px;">
                                                 <?= $name ?>
@@ -128,11 +128,12 @@ var won_member_ids = [];
 var max_winner_check = 0;
 $('a#spin_btn').click(function (e) {
     e.preventDefault()
-    $('a#spin_btn').addClass("disabled");
+    $('a#spin_btn').addClass("disabled"); // disable button once click
     // const a = e.target;
     var no_members = $('#mistrylotteryenrollment-spin_member_count').val();
     if(no_members == ''){
         alert('Please insert number of winner');
+        $('a#spin_btn').removeClass("disabled");
         $("#mistrylotteryenrollment-spin_member_count").focus();
         return false;
     }
@@ -166,12 +167,12 @@ $('a#spin_btn').click(function (e) {
 
                     //changing background for all members 
                      for (let k=0; k<member_ids.length; k++){
-                        $('#'+member_ids[k]+' div').css({'background-color': 'red'});
+                        $('#'+member_ids[k]+' div').css({'background-color': 'white'});
                      }
 
                     // changing background randomly for each member 
                     won_id = member_ids[Math.floor(Math.random() * member_ids.length)];
-                    $('#'+won_id+' div').css({'background-color': 'yellow'}); 
+                    $('#'+won_id+' div').css({'background-color': '#24ff24'}); 
 
                     if(i==100){ 
                         won_member_ids.push(won_id);    //adding won member id to won member array
@@ -185,7 +186,7 @@ $('a#spin_btn').click(function (e) {
                         $('#parentDivMemberIdWon').append(won_div).show();
                         $('#parentDivMemberIdWon').parent().parent().show();
                         $('a#spin_btn').removeClass("disabled");
-                         $.confetti.start();
+                        $.confetti.start();
 
                          
                          setTimeout( function(){ 
