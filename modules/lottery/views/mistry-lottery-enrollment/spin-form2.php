@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\widgets\ActiveForm;
 use yii\helpers\ArrayHelper;
 use app\modules\mistry\models\Mistry;
@@ -88,7 +89,7 @@ a.disabled {
                     <div class="round-button center-block"><div class="round-button-circle"><a href="#" id="spin_btn" class="round-button">SPIN</a></div></div>
                 </div>
                 <div class="col-md-12 d-none" >
-                    <div class="panel panel-default" style="background-color:#89ca87;">
+                    <div class="panel panel-default" style="background-color:#bae1b9;">
                         <div class="panel-body" id="parentDivMemberIdWon">
                             <h4 class="" style="font-weight:bold;">Winner:</h4>
                     
@@ -121,7 +122,11 @@ a.disabled {
     </div>
 </div>   
 
-<?php $this->registerJs(
+<?php 
+
+$url = Url::to(['mistry-lottery-enrollment/winner']);
+
+$this->registerJs(
 <<<JS
 
 var won_member_ids = []; 
@@ -132,21 +137,35 @@ $('a#spin_btn').click(function (e) {
     // const a = e.target;
     var no_members = $('#mistrylotteryenrollment-spin_member_count').val();
     if(no_members == ''){
-        alert('Please insert number of winner');
+        alert('Please enter number of winner');
         $('a#spin_btn').removeClass("disabled");
         $("#mistrylotteryenrollment-spin_member_count").focus();
         return false;
     }
 
+    var money = $('#mistrylotteryenrollment-reward_amount').val();  
+    if(money == '' || money == 0){
+        alert('Please enter Reward Amount...');
+        $('a#spin_btn').removeClass("disabled");
+        $("#mistrylotteryenrollment-reward_amount").focus();
+        return false;
+    }
+
+
     // for (let m=0; m<no_members; m++){    
         var member_ids = []; // members array to spin lottery
         $('#parentDivMemberId').children().each( (index, element) => {
             //finding member id who is participant
-            member_ids.push(element.id);
+            if(jQuery.inArray(element.id, won_member_ids) === -1) { // filter member already won
+                member_ids.push(element.id);
+            }
+            
          });
 
         if(max_winner_check == 0){
             if(no_members > member_ids.length){
+                $('a#spin_btn').removeClass("disabled");
+                $("#mistrylotteryenrollment-spin_member_count").focus();
                 alert('Sorry, Winning person number greater than Lottery Member.');
                 return false;
             }else{
@@ -172,7 +191,7 @@ $('a#spin_btn').click(function (e) {
 
                     // changing background randomly for each member 
                     won_id = member_ids[Math.floor(Math.random() * member_ids.length)];
-                    $('#'+won_id+' div').css({'background-color': '#24ff24'}); 
+                    $('#'+won_id+' div').css({'background-color': '#5cb85c'}); 
 
                     if(i==100){ 
                         won_member_ids.push(won_id);    //adding won member id to won member array
@@ -180,18 +199,21 @@ $('a#spin_btn').click(function (e) {
                         // console.log(member_ids); 
 
                         // dispalying won member
-
+                        $('#'+won_id+' div').css({'background-color': 'white'}); 
                         var won_div = $("#"+won_id).clone();
-                        $("#"+won_id).remove();     //removing wom member from lottery spin
+                        $("#"+won_id+' div').css({'background-color': '#bae1b9'});    //removing wom member from lottery spin
                         $('#parentDivMemberIdWon').append(won_div).show();
                         $('#parentDivMemberIdWon').parent().parent().show();
                         $('a#spin_btn').removeClass("disabled");
-                        $.confetti.start();
 
-                         
+                        //congratulation javascript
+                        $.confetti.start();
                          setTimeout( function(){ 
                             $.confetti.stop();
                           }  , 3000 );
+
+                        // Call ajax saving winner
+                        SaveWinner($model_lottery->id, won_id, money);   
                     }
                     
                 }, 100 * i);
@@ -209,19 +231,26 @@ $('a#spin_btn').click(function (e) {
         let spin_counter = no_members - (won_member_ids.length + 1);
         $('#spin_btn').html('SPIN <div class="badge text-success" style="padding:2px">'+ spin_counter +'</div>').css({cursor:"pointer"});
     }
-
 });
 
-    
-function removeItem(array, item){
-    for(var i in array){
-        if(array[i]==item){
-            array.splice(i,1);
-            break;
-        }
-    }
-}
+function SaveWinner(lottery_id, mistery_id, amount){
 
+    $.ajax({
+             url: '$url',
+             data: {lottery_id: lottery_id,mistery_id:mistery_id,amount:amount},
+             method:'POST',
+             dataType: 'json',
+             success: function(data){
+                        if(data.success==false){
+                            alert(data.msg);
+                            return false;
+                        }else{
+                            alert(data.msg);
+                        }
+                        
+               }
+          });
+}
 
 
 JS
