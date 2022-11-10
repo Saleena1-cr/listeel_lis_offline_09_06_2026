@@ -107,6 +107,32 @@ class MistryLotteryEnrollmentController extends Controller
         }
     }
 
+    public function actionWinner()
+    {   
+        if(Yii::$app->request->isAjax && $data = Yii::$app->request->post()){
+
+            $lottery_id =  $data['lottery_id'];
+            $phase_no =  $data['phase_no'];
+            $mistery_id =  $data['mistery_id'];
+            $amount =  $data['amount'];
+
+            $model = MistryLotteryEnrollment::find()->where(['mistry_lottery_id' => $data['lottery_id'], 'mistry_id' => $data['mistery_id'], 'status' => 1])->one();
+            $model->phase = $data['phase_no'];
+            $model->win = '1';
+            $model->reward_amount = $data['amount'];
+            $model->lottery_date = date('Y-m-d h:m:i');
+
+            if($model->save()){
+                return json_encode(['status' => 'true']);
+            }else{ 
+                return json_encode(['status' => 'false']);
+            }
+
+        }else{
+            return json_encode(['status' => 'false']);
+        }
+    }
+
     /**
      * Deletes an existing MistryLotteryEnrollment model.
      * If deletion is successful, the browser will be redirected to the 'index' page.

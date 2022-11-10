@@ -8,7 +8,7 @@ use app\modules\mistry\models\Mistry;
 use app\modules\lottery\models\MistryLotteryEnrollment;
 
 $lottery_phase = MistryLotteryEnrollment::find()->select('max(phase) as phase')->asArray()->where(['mistry_lottery_id' => $model_lottery->id,'status' => 1])->one();
-
+$phase_number = is_null($lottery_phase['phase']) ? 1 : $lottery_phase['phase'] + 1;
 $subquery = MistryLotteryEnrollment::find()->asArray()->select('mistry_id')->where(['mistry_lottery_id' => $model_lottery->id,'status' => 1, 'win' => 0]);
 
 $lottery_members = ArrayHelper::map(Mistry::find()->where(['status' => 1])->andWhere(['in', 'id', $subquery])->all(), 'id', 'name');
@@ -62,7 +62,15 @@ a.disabled {
 
 </style>
 <div class="mistry-lottery-enrollment-form">
-    <h3 class="text-danger">LOTTERY PHASE - <?= is_null($lottery_phase['phase']) ? 1 : $lottery_phase['phase'] + 1 ?></h3>
+    <div class="row mb-0">
+      <div class="col-md-6">
+          <h3 class="text-danger">LOTTERY PHASE - <?= $phase_number ?></h3>
+      </div>
+      <div class="col-md-6" align="right">
+          <button class="btn btn-outline-warning" onclick="window.history.back()"><i class="glyphicon glyphicon-arrow-left" aria-hidden="true"></i> Back</button>
+      </div>
+    </div>
+    
     <div class="row">
         <div class="col-md-3">
             <?php $form = ActiveForm::begin(); ?>
@@ -72,7 +80,7 @@ a.disabled {
             <?= $form->field($model, 'reward_amount')->textInput() ?>
 
             <div class="form-group">
-                <?= Html::submitButton($model->isNewRecord ? 'Submit' : 'Update', ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
+                <!-- <?//= Html::submitButton($model->isNewRecord ? 'Submit' : 'Update', ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?> -->
             </div>
 
             <?php ActiveForm::end(); ?>
@@ -86,13 +94,16 @@ a.disabled {
                 border-radius: 8px;
                 padding: 20px;" >
                 <div class="col-md-12 ">
-                    <div class="round-button center-block"><div class="round-button-circle"><a href="#" id="spin_btn" class="round-button">SPIN</a></div></div>
+                    <div class="round-button center-block">
+                        <div class="round-button-circle">
+                            <a href="#" id="spin_btn" class="round-button <?= count($lottery_members) == 0 ? 'disabled' : '' ?>">SPIN</a>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-md-12 d-none" >
                     <div class="panel panel-default" style="background-color:#bae1b9;">
                         <div class="panel-body" id="parentDivMemberIdWon">
                             <h4 class="" style="font-weight:bold;">Winner:</h4>
-                    
                         </div>
                     </div>
                 </div>
@@ -174,13 +185,13 @@ $('a#spin_btn').click(function (e) {
         }
 
         if(member_ids.length == 0){
-            a.setAttribute('disabled', 'true');
+            $('a#spin_btn').addClass("disabled");
             $('#parentDivMemberId').append("<h3 class='text-danger text-center'>No Mistry found.</h3>");
             return false;
         } 
 
         var won_id = 0;
-        for (let i=0; i<=100; i++) {
+        for (let i=0; i<=10; i++) {
             (function(i){
                 setTimeout(function(){
 
@@ -193,7 +204,7 @@ $('a#spin_btn').click(function (e) {
                     won_id = member_ids[Math.floor(Math.random() * member_ids.length)];
                     $('#'+won_id+' div').css({'background-color': '#5cb85c'}); 
 
-                    if(i==100){ 
+                    if(i==10){ 
                         won_member_ids.push(won_id);    //adding won member id to won member array
                         // console.log(won_member_ids); 
                         // console.log(member_ids); 
@@ -213,7 +224,7 @@ $('a#spin_btn').click(function (e) {
                           }  , 3000 );
 
                         // Call ajax saving winner
-                        SaveWinner($model_lottery->id, won_id, money);   
+                        SaveWinner($model_lottery->id, $phase_number, won_id, money);   
                     }
                     
                 }, 100 * i);
@@ -233,22 +244,25 @@ $('a#spin_btn').click(function (e) {
     }
 });
 
-function SaveWinner(lottery_id, mistery_id, amount){
-
+function SaveWinner(lottery_id, phase_no, mistery_id, amount){
+    // alert(phase_no);
     $.ajax({
              url: '$url',
-             data: {lottery_id: lottery_id,mistery_id:mistery_id,amount:amount},
+             data: {lottery_id: lottery_id, phase_no:phase_no, mistery_id:mistery_id, amount:amount},
              method:'POST',
              dataType: 'json',
              success: function(data){
-                        if(data.success==false){
-                            alert(data.msg);
-                            return false;
+                        if(data.status=='true'){
+                            // alert('successfully save');
                         }else{
-                            alert(data.msg);
+                            alert('Fail to Save. Please Re-Spin Lottery. !!!');
+                            location.reload();
                         }
                         
-               }
+               },
+              error: function (data, textStatus, jqXHR) { 
+                    // console.log(textStatus); 
+                }
           });
 }
 

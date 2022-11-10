@@ -90,6 +90,9 @@ class MistryLotteryController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $model->start_date = date('d-m-Y', strtotime($model->start_date));
+        $model->end_date = date('d-m-Y', strtotime($model->end_date));
+        $model->next_lottery_date = date('d-m-Y', strtotime($model->next_lottery_date));
 
         if ($model->load(Yii::$app->request->post())) {
 
@@ -98,9 +101,9 @@ class MistryLotteryController extends Controller
             $model->next_lottery_date = date('Y-m-d', strtotime($model->next_lottery_date));
 
             if($model->save()) {
-                Yii::$app->session->setFlash('success', 'Successfully Added.');
+                Yii::$app->session->setFlash('success', 'Successfully saved.');
             }else{
-                Yii::$app->session->setFlash('error', 'Fail to Add 1.');
+                Yii::$app->session->setFlash('error', 'Fail to save.');
             }
             return $this->redirect(['index']);
         }

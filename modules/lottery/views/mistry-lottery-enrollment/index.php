@@ -62,7 +62,7 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
           <span class="project-detail">End Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_lottery->end_date)) ?></span>
       </div>
       <div class="col-md-3">
-          <span class="project-detail">Next Lottery Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_lottery->next_lottery_date)) ?></span>
+          <span class="project-detail">Lottery Date : </span> <span class="text-details"><?= date('d-M-Y', strtotime($model_lottery->next_lottery_date)) ?></span>
       </div>
       <div class="col-md-12">
           <span class="project-detail">Description : </span> <span class="text-details"><?= $model_lottery->description ?></span>
@@ -72,7 +72,9 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
 
     <p>
      <!-- <?//= Html::a('Create Mistry Lottery Enrollment', ['create'], ['class' => 'btn btn-success']) ?>  -->
-     <?= Html::a('Spin Lottery', ['spin-lottery', 'id' => $model_lottery->id], ['class' => 'btn btn-success']) ?> 
+     <?php if(floor((strtotime(date("Y-m-d")) - strtotime($model_lottery->next_lottery_date))/(60*60*24)) == 0) { ?>
+        <?= Html::a('Spin Lottery', ['spin-lottery', 'id' => $model_lottery->id], ['class' => 'btn btn-success']) ?> 
+    <?php } ?>
     </p>
 
     <?= GridView::widget([
@@ -101,10 +103,22 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
             [
                 'attribute' =>  'win',
                 'value' => function($model)use($win_arr){
-                    return $win_arr[$model->win];
+                    if($model->win == 0){
+                        return '<span class="text-danger">'.$win_arr[$model->win].'</span>';
+                    }else{
+                        return '<span class="text-success" style="font-weight:bold;">'.$win_arr[$model->win].'</span>';
+                    }
+                    
                 },
                 'format' => 'raw',
                 'filter' => $win_arr,
+            ],
+            [
+                'attribute' =>  'lottery_date',
+                'value' => function($model){
+                    return date('d-M-Y H:i A', strtotime($model->lottery_date));
+                },
+                'format' => 'raw',
             ],
             'reward_amount',
             // 'lottery_date',

@@ -44,7 +44,7 @@ class MistryLotteryEnrollment extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['mistry_id', 'mistry_lottery_id', 'spin_member_count'], 'required'],
+            [['mistry_id', 'mistry_lottery_id'], 'required'],
             [['mistry_id', 'mistry_lottery_id', 'phase', 'spin_member_count'], 'integer'],
             [['reward_amount'], 'number'],
             [['lottery_date', 'created_at'], 'safe'],
