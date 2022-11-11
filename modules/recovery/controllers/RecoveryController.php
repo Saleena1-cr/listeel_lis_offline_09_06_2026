@@ -275,9 +275,11 @@ class RecoveryController extends Controller
                                         $transaction->commit();
 										$customer = Customer::findOne(['id' => $model->cr_id]); 
     
-										//$text="Reciept No. : ".$model->receipt_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.\nTeam\n LI AND SONS\nENTEPRISES";
-                                        $text = "Receipt No.: ".$model->receipt_no."%0D%0AReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.%0D%0ATeam%0D%0ALIANDSONS ENTERPRISES";
-                                        $model->sendSms($customer->customer_phone,$text);
+                                        // $text = "Receipt No.: ".$model->receipt_no."%0D%0AReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.%0D%0ATeam%0D%0ALIANDSONS ENTERPRISES";
+                                        // $model->sendSms($customer->customer_phone,$text);
+                                        $text = "Receipt No. ".$model->receipt_no." Receive with thanks from ".$customer->customer_name." a sum of Rs. ".$model->amount." through ".$model->payment_mode." payment on account of due clearance. Thank You. - M/S L.I. & SONS ENTERPRISES";
+                                        $template_id = '1507166807308569374';
+                                        $model->sendSms($customer->customer_phone,urlencode($text), $template_id);
                                         return $this->redirect(['view', 'id' => $model->id]);
                                 }else{
                                         Yii::$app->getSession()->setFlash('error','unable to save model.(#44444)');

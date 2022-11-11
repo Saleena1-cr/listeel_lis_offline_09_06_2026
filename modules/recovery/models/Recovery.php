@@ -82,19 +82,29 @@ class Recovery extends \yii\db\ActiveRecord
         return $this->hasOne(Branch::className(), ['id' => 'branch_id']);
     }
 	
-	public function sendSms($mobile,$text)
+	public function sendSms($mobile,$text,$template_id=null)
      {
+        if (!$template_id) return;
 
-            $url = 'http://sms.bulksmsserviceproviders.com/api/send_http.php';
-            $myvars = 'authkey=396db3bf62b49896deab60a4eab59ee7&mobiles='.$mobile.'&message='.$text.'&sender=LISONS&route=B';
+        $url = 'http://sms.bulksmsserviceproviders.com/api/send_http.php?authkey=396db3bf62b49896deab60a4eab59ee7&mobiles='.$mobile.'&message='.$text.'&sender=LISONS&route=B&Template_ID='.$template_id;
+        $ch =curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true
+        ]);
+        $result = curl_exec($ch);
+        curl_close($ch);
 
-            $ch = curl_init( $url );
-            curl_setopt( $ch, CURLOPT_POST, 1);
-            curl_setopt( $ch, CURLOPT_POSTFIELDS, $myvars);
-            curl_setopt( $ch, CURLOPT_FOLLOWLOCATION, 1);
-            curl_setopt( $ch, CURLOPT_HEADER, 0);
-            curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1);
+        /*$url = 'http://sms.bulksmsserviceproviders.com/api/send_http.php';
+        $myvars = 'authkey=396db3bf62b49896deab60a4eab59ee7&mobiles='.$mobile.'&message='.$text.'&sender=LISONS&route=B';
 
-            $response = curl_exec( $ch );
+        $ch = curl_init( $url );
+        curl_setopt( $ch, CURLOPT_POST, 1);
+        curl_setopt( $ch, CURLOPT_POSTFIELDS, $myvars);
+        curl_setopt( $ch, CURLOPT_FOLLOWLOCATION, 1);
+        curl_setopt( $ch, CURLOPT_HEADER, 0);
+        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1);
+
+        $response = curl_exec( $ch );*/
     }
 }
