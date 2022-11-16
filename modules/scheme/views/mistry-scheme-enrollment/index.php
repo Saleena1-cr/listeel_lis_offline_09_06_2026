@@ -17,6 +17,8 @@ $mistry_reward_arr = ArrayHelper::map(MistrySchemeReward::find()->where(['status
 
 $this->title = 'Scheme Details';
 $this->params['breadcrumbs'][] = $this->title;
+
+$online_url = Yii::$app->params['online_url'];
 ?>
 
 <style type="text/css">
@@ -73,14 +75,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="text-details">
                         <?= $model_scheme_reward->name ?>      
                     </div>
-                    <img class="<?= $model_scheme_reward->photo == '' ? 'd-none' : '' ?>" src="<?= $model_scheme_reward->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $model_scheme_reward->photo   ?>" width="90px" height="80px"/>   
+                    <img class="<?= $model_scheme_reward->photo == '' ? 'd-none' : '' ?>" src="<?= $model_scheme_reward->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $online_url.$model_scheme_reward->photo   ?>" width="90px" height="80px"/>   
                     <br><br>
                     <div class="text-dark small" style="font-weight:bold;">
-                        <div>Available : <?php echo $model_scheme_reward->quantity - MistrySchemeEnrollment::find()->where(['status' => 1, 'mistry_scheme_id' => $model_scheme->id, 'mistry_scheme_reward_id' => $model_scheme_reward->id])->count();?> 
+                        <div>Available : <?php echo $model_scheme_reward->quantity - MistrySchemeEnrollment::find()->where(['status' => 1, 'reward_type' => 'Prize', 'mistry_scheme_id' => $model_scheme->id, 'mistry_scheme_reward_id' => $model_scheme_reward->id])->count();?> 
                             / <?= $model_scheme_reward->quantity ?>
                         </div>
                         <div>Point : <?= $model_scheme_reward->cost_cp ?></div>
-                        <div>Value in Cash : <?= $model_scheme_reward->value_in_cash ?></div>
+                        <div>Valphotoue in Cash : <?= $model_scheme_reward->value_in_cash ?></div>
                     </div>
                 </div>
             </div>

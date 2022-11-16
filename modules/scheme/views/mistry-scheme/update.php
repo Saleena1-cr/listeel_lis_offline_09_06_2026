@@ -12,7 +12,6 @@ $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="mistry-scheme-update">
 
-
     <?= $this->render('_form', [
         'model' => $model,
         'modelSchemePrizes' => $modelSchemePrizes

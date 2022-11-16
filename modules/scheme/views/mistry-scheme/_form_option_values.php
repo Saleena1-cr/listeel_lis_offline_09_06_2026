@@ -5,6 +5,7 @@ use yii\jui\JuiAsset;
 use yii\web\JsExpression;
 // use kartik\widgets\FileInput;
 use wbraganca\dynamicform\DynamicFormWidget;
+$online_url = Yii::$app->params['online_url'];
 ?>
 
 <div id="panel-option-values" class="panel panel-default" style="margin: 10px 15px 10px 15px;">
@@ -25,7 +26,7 @@ use wbraganca\dynamicform\DynamicFormWidget;
 
     ]); ?>
 
-
+    
     <table class="table table-bordered table-striped margin-b-none">
         <thead>
             <tr>
@@ -62,7 +63,7 @@ use wbraganca\dynamicform\DynamicFormWidget;
                         <?php endif; ?>
 
                         <?= $form->field($modelPrize, "[{$index}]photo")->label(false)->fileInput(['accept' => '.jpg,.jpeg,.png','onChange'=>'readURL(this)']) ?>
-                        <img class="<?= $modelPrize->photo == '' ? 'd-none' : '' ?>" id="frame-<?= $index ?>-photo" src="<?= $modelPrize->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $modelPrize->photo   ?>" width="70px" height="60px"/>
+                        <img class="<?= $modelPrize->photo == '' ? 'd-none' : '' ?>" id="frame-<?= $index ?>-photo" src="<?= $modelPrize->photo == '' ? Yii::getAlias('@web').'/img/no_image3.jpg' : $online_url.$modelPrize->photo   ?>" width="70px" height="60px"/>
                         <button type="button" id="remove-<?= $index ?>-photo" class="delete-photo btn btn-danger btn-xs <?= $modelPrize->photo == '' ? 'd-none' : ''  ?>"><small>Remove</small></button>
                     </td>
 

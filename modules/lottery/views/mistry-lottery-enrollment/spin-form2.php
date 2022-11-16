@@ -191,7 +191,7 @@ $('a#spin_btn').click(function (e) {
         } 
 
         var won_id = 0;
-        for (let i=0; i<=10; i++) {
+        for (let i=0; i<=100; i++) {
             (function(i){
                 setTimeout(function(){
 
@@ -204,7 +204,7 @@ $('a#spin_btn').click(function (e) {
                     won_id = member_ids[Math.floor(Math.random() * member_ids.length)];
                     $('#'+won_id+' div').css({'background-color': '#5cb85c'}); 
 
-                    if(i==10){ 
+                    if(i==100){ 
                         won_member_ids.push(won_id);    //adding won member id to won member array
                         // console.log(won_member_ids); 
                         // console.log(member_ids); 

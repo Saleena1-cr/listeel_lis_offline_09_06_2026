@@ -88,14 +88,68 @@ class MistrySchemeController extends Controller
                     
                     if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
                     {
-                        //photo upload
-                        $path = 'uploads/scheme/';
-                        FileHelper::createDirectory($path);
+                        
                         $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
-                        $rnd_string = Yii::$app->security->generateRandomString(6);
-                        $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
 
-                        $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
+                        // photo saving to online server start here
+
+                        if (isset($modelSchemePrize->photo))
+                        {
+                            $url = Yii::$app->params['online_url']."/api/web/v1/mistryschemes/uploadfile";
+                            $filename = $modelSchemePrize->photo->name;
+                            $filedata = $modelSchemePrize->photo->tempName;
+                            $filesize = $modelSchemePrize->photo->size;
+                            if ($filedata != '')
+                            {
+                                $headers = array();
+                                $headers[] = 'Content-Type: multipart/form-data';
+                                // $headers[] = 'Accept: application/json';
+                                $headers[] = 'token: 1234567890987654321 ';
+
+                                $postfields = array("photo" => curl_file_create($filedata), "filename" => $filename);
+                                $ch = curl_init();
+                                $options = array(
+                                    CURLOPT_URL => $url,
+                                    CURLOPT_HEADER => false,
+                                    CURLOPT_POST => 1,
+                                    CURLOPT_HTTPHEADER => $headers,
+                                    CURLOPT_POSTFIELDS => $postfields,
+                                    CURLOPT_INFILESIZE => $filesize,
+                                    CURLOPT_RETURNTRANSFER => true
+                                ); // cURL options
+                                curl_setopt_array($ch, $options);
+                                $response = curl_exec($ch);
+                                if(!curl_errno($ch))
+                                {
+                                    $info = curl_getinfo($ch);
+                                    if ($info['http_code'] == 200){
+                                        $response_arr = json_decode($response,true);
+                                        $modelSchemePrize->photo = $response_arr['file_url'];
+                                    }else{
+                                        Yii::$app->session->setFlash('error', 'Fail to Photo.');
+                                        $flag = false;
+                                        break;
+                                    }
+                                }
+                                else
+                                {
+                                    // $errmsg = curl_error($ch);
+                                    Yii::$app->session->setFlash('error', 'Fail to Photo.');
+                                    $flag = false;
+                                    break;
+                                }
+                                curl_close($ch);
+                            }
+                        }
+
+                        // for saving in local
+                        //photo upload
+                        // $path = 'uploads/scheme/';
+                        // FileHelper::createDirectory($path);
+                        // $rnd_string = Yii::$app->security->generateRandomString(6);
+                        // $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
+
+                        // $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
                     }else {
                       $modelSchemePrize->photo = null;
                     }
@@ -111,11 +165,11 @@ class MistrySchemeController extends Controller
                     Yii::$app->session->setFlash('success', 'Successfully Added.');
                 }else{
                     $transaction->rollBack();
-                    Yii::$app->session->setFlash('error', 'Fail to Add 1.');
+                    Yii::$app->session->setFlash('error', 'Fail to save 1.');
                 }
                 
             }else{
-                Yii::$app->session->setFlash('error', 'Fail to Add 2.');
+                Yii::$app->session->setFlash('error', 'Fail to save 2.');
             }
             return $this->redirect(['index']);
         } 
@@ -155,21 +209,69 @@ class MistrySchemeController extends Controller
                 foreach ($modelSchemePrizes as $index => $modelSchemePrize) {
                     $modelSchemePrize->mistry_scheme_id  = $model->id;
 
-                    // var_dump($modelSchemePrize->old_photo); die;
                     if($modelSchemePrize->photo == ''){
                         $modelSchemePrize->photo = $modelSchemePrize->old_photo;
                     }
                     
                     if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
-                    {
-                        //photo upload
-                        $path = 'uploads/scheme/';
-                        FileHelper::createDirectory($path);
+                    {   
                         $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
-                        $rnd_string = Yii::$app->security->generateRandomString(6);
-                        $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
+                        if (isset($modelSchemePrize->photo))
+                        {  
+                            $url = Yii::$app->params['online_url']."/api/web/v1/mistryschemes/uploadfile";
+                            $filename = $modelSchemePrize->photo->name;
+                            $filedata = $modelSchemePrize->photo->tempName;
+                            $filesize = $modelSchemePrize->photo->size;
+                            if ($filedata != '')
+                            {
+                                $headers = array();
+                                $headers[] = 'Content-Type: multipart/form-data';
+                                // $headers[] = 'Accept: application/json';
+                                $headers[] = 'token: 1234567890987654321 ';
 
-                        $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
+                                $postfields = array("photo" => curl_file_create($filedata), "filename" => $filename);
+                                $ch = curl_init();
+                                $options = array(
+                                    CURLOPT_URL => $url,
+                                    CURLOPT_HEADER => false,
+                                    CURLOPT_POST => 1,
+                                    CURLOPT_HTTPHEADER => $headers,
+                                    CURLOPT_POSTFIELDS => $postfields,
+                                    CURLOPT_INFILESIZE => $filesize,
+                                    CURLOPT_RETURNTRANSFER => true
+                                ); // cURL options
+                                curl_setopt_array($ch, $options);
+                                $response = curl_exec($ch);
+                                if(!curl_errno($ch))
+                                {
+                                    $info = curl_getinfo($ch);
+                                    if ($info['http_code'] == 200){
+                                        $response_arr = json_decode($response,true);
+                                        $modelSchemePrize->photo = $response_arr['file_url'];
+                                    }else{
+                                        Yii::$app->session->setFlash('error', 'Fail to Photo.');
+                                        $flag = false;
+                                        break;
+                                    }
+                                }
+                                else
+                                {
+                                    // $errmsg = curl_error($ch);
+                                    Yii::$app->session->setFlash('error', 'Fail to Photo.');
+                                    $flag = false;
+                                    break;
+                                }
+                                curl_close($ch);
+                            }
+                        }
+                        //photo upload to local server
+                        // $path = 'uploads/scheme/';
+                        // FileHelper::createDirectory($path);
+                        // $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
+                        // $rnd_string = Yii::$app->security->generateRandomString(6);
+                        // $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
+
+                        // $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
                     }else {
                       // $modelSchemePrize->photo = null;
                     }
@@ -204,7 +306,6 @@ class MistrySchemeController extends Controller
             'model' => $model,
             'modelSchemePrizes' => (empty($modelSchemePrizes)) ? [new MistrySchemeReward] : $modelSchemePrizes
         ]);
-
     }
 
     /**
