@@ -35,7 +35,7 @@ class MistryLotteryEnrollmentController extends Controller
     {   
         $model_lottery = MistryLottery::findOne($id);
         $searchModel = new MistryLotteryEnrollmentSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams,$id);
 
         return $this->render('index', [
             'searchModel' => $searchModel,

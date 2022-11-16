@@ -40,12 +40,17 @@ class MistryLotteryEnrollmentSearch extends MistryLotteryEnrollment
      *
      * @return ActiveDataProvider
      */
-    public function search($params)
-    {
-        $query = MistryLotteryEnrollment::find();
+    public function search($params,$lottery_id)
+    {   
+        $query = MistryLotteryEnrollment::find()->where(['mistry_lottery_id' => $lottery_id]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort' => [
+                        'defaultOrder' => [
+                            'phase' => SORT_DESC,
+                        ],
+                       ] 
         ]);
 
         $this->load($params);

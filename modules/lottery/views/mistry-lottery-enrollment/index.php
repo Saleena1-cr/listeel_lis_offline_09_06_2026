@@ -27,7 +27,7 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
 .card-design{
     margin-bottom: 20px;
     border: 1px #e1dede solid;
-    padding: 12px;
+    padding:liandsons.com/task_test/api/web/v1/mistrylotteries/purchase?token=9u38qwP2pgV7AOKmqHPYYrWWGs1SgfqnHvreTK3_MyqweJpazN4d2VMKgg-8 12px;
     width: 250px;
     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
     text-align: center;
@@ -87,7 +87,7 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
             [
                 'attribute' =>  'mistry_id',
                 'value' => function($model)use($mistry_arr){
-                    return $mistry_arr[$model->mistry_id];
+                    return $model->mistry_id;
                 },
                 'format' => 'raw',
                 'filter' => $mistry_arr,
@@ -116,7 +116,7 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
             [
                 'attribute' =>  'lottery_date',
                 'value' => function($model){
-                    return date('d-M-Y H:i A', strtotime($model->lottery_date));
+                    return isset($model->lottery_date) ? date('d-M-Y H:i A', strtotime($model->lottery_date)) : '';
                 },
                 'format' => 'raw',
             ],
