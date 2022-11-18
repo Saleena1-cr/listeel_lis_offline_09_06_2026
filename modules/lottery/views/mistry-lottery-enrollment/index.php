@@ -87,7 +87,7 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
             [
                 'attribute' =>  'mistry_id',
                 'value' => function($model)use($mistry_arr){
-                    return $model->mistry_id;
+                    return $mistry_arr[$model->mistry_id];
                 },
                 'format' => 'raw',
                 'filter' => $mistry_arr,
@@ -116,9 +116,10 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
             [
                 'attribute' =>  'lottery_date',
                 'value' => function($model){
-                    return isset($model->lottery_date) ? date('d-M-Y H:i A', strtotime($model->lottery_date)) : '';
+                    return isset($model->lottery_date) ? date('d-M-Y', strtotime($model->lottery_date)) : '';
                 },
                 'format' => 'raw',
+                'filter' => false,
             ],
             'reward_amount',
             // 'lottery_date',

@@ -106,4 +106,15 @@ class MistryPoint extends \yii\db\ActiveRecord
     {
         return $this->hasOne(SalesOrder::className(), ['id' => 'sales_order_id']);
     }
+
+    public static function getTotal($provider, $fieldName)
+    {
+        $total = 0;
+
+        foreach ($provider as $item) {
+            $total += $item[$fieldName];
+        }
+
+        return $total;
+    }
 }

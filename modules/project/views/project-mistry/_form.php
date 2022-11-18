@@ -5,6 +5,7 @@ use yii\widgets\ActiveForm;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 use dosamigos\datepicker\DatePicker;
+use kartik\select2\Select2;
 
 use app\modules\mistry\models\Mistry;
 
@@ -18,7 +19,20 @@ $mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->all(), 'i
 
     <div class="row">
         <div class="col-md-12">
-            <?= $form->field($model, 'mistry_id')->dropDownList($mistry_arr, ['class' => 'form-control'])->label('Mistry Name') ?>
+            <!-- <?//= $form->field($model, 'mistry_id')->dropDownList($mistry_arr, ['class' => 'form-control'])->label('Mistry Name') ?> -->
+            <label for="projectmistry-mistry_id">Mistry Name</label>
+                <?=
+                $form->field($model, 'mistry_id')->widget(Select2::classname(), [
+                    'data' => $mistry_arr,
+                    'language' => 'en',
+                    'options' => ['placeholder' => '--Select--',
+                                ],
+                    'pluginOptions' => [
+                        'allowClear' => true,
+                        'multiple' => false,
+                    ],
+                ])->label(false);
+                ?>
         </div>
         <div class="col-md-12">
             <?= $form->field($model, 'start_date')->widget(
@@ -31,7 +45,7 @@ $mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->all(), 'i
             ]);?>
         </div>
         <div class="col-md-12">
-            <?= $form->field($model, 'end_date')->widget(
+       description     <?= $form->field($model, 'end_date')->widget(
                 DatePicker::className(), [
                     'template' => '{addon}{input}',
                     'clientOptions' => [

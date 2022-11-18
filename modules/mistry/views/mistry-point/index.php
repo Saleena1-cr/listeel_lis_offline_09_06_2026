@@ -5,6 +5,9 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 use yii\helpers\ArrayHelper;
 use app\modules\mistry\models\Mistry;
+use app\modules\mistry\models\MistryPoint;
+use app\modules\scheme\models\MistrySchemeEnrollment;
+use app\modules\lottery\models\MistryLotteryEnrollment;
 use app\modules\project\models\ClientDetailsMistryProject;
 use app\modules\project\models\ProjectMistry;
 use app\modules\sales\models\Salesorder;
@@ -29,14 +32,26 @@ $status_color = ['Pending' => 'warning', 'Approved' => 'primary', 'Cancelled' =>
 
 $redeem = ['0' => 'No', '1' => 'Yes'];
 $redeem_color = ['0' => 'success', '1' => 'warning'];
+
+// calculating mistry point
+$model = MistryPoint::find()->asArray()->select('sum(point) as commision, sum(ticket_point) as ticketPoint')->where(['mistry_id'=>$mistry_id])->groupBy('mistry_id')->one();
+
+$model_commission_point = MistrySchemeEnrollment::find()->where(['mistry_scheme_enrollment.mistry_id' => $mistry_id, 'mistry_scheme_enrollment.status' => 1])->leftjoin('mistry_scheme_reward', 'mistry_scheme_reward.id = mistry_scheme_enrollment.mistry_scheme_reward_id')->sum('mistry_scheme_reward.cost_cp') ;
+
+$model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_enrollment.mistry_id' => $mistry_id, 'mistry_lottery_enrollment.status' => 1])->leftjoin('mistry_lottery', 'mistry_lottery.id = mistry_lottery_enrollment.mistry_lottery_id')->sum('mistry_lottery.ticket_cost_point') ;
 ?>
 <div class="mistry-point-index">
     <div class="row mb-0">
       <div class="col-md-6">
-          <h2 style="color:#3e2f2f"><?= $this->title ?></h2> 
+          <h2 style="color:#3e2f2f"><?= $mistry_arr[$mistry_id] ?> <span></span> </h2> 
       </div>
       <div class="col-md-6" align="right">
           <button class="btn btn-outline-warning" onclick="window.history.back()"><i class="glyphicon glyphicon-arrow-left" aria-hidden="true"></i> Back</button>
+      </div>
+
+      <div class="col-md-12" style="font-size: 17px;">
+          <div class="text-info">Commission Point Available : <?= (int)$model['commision'] - (int)$model_commission_point ?></div>
+          <div class="text-info">Ticket Point Available : <?= (int)$model['ticketPoint'] - (int)$model_ticket_point ?></div>
       </div>
     </div>
 
@@ -47,6 +62,7 @@ $redeem_color = ['0' => 'success', '1' => 'warning'];
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
+        'showFooter' => true,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
 
@@ -85,23 +101,35 @@ $redeem_color = ['0' => 'success', '1' => 'warning'];
             ],
             [
                 'attribute' => 'point',
-                'label' => 'Point',
+                'label' => 'Commission Point',
                 'value' => function($model){
                     return $model->point;
                 },
                 'filter' => false,
+                'footer' => '<p class="text-danger" style="font-weight:bold;">Total = '. MistryPoint::getTotal($dataProvider->models, 'point') . '</p>',
             ],
             [
-                'attribute' => 'approval',
-                'label' => 'Status',
-                'headerOptions' => ['style' => 'text-align: center !important;'],
-                'contentOptions' => ['style' => 'text-align: center !important;'],
-                'format' => 'raw',
-                'value' => function($model)use($status,$status_color){
-                    return Html::button($model->approval,['header' => 'Approve Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/approve-status&id='.$model->id), 'class' => 'btn btn-'.$status_color[$model->approval].' btn-xm openModal']);
+                'attribute' => 'ticket_point',
+                'label' => 'Ticket Point',
+                'value' => function($model){
+                    return (int)$model->ticket_point;
                 },
-                'filter' => $status,
+                'filter' => false,
+                'footer' => '<p class="text-danger" style="font-weight:bold;">Total = '. MistryPoint::getTotal($dataProvider->models, 'ticket_point') . '</p>',
             ],
+
+            // [
+            //     'attribute' => 'approval',
+            //     'label' => 'Status',
+            //     'headerOptions' => ['style' => 'text-align: center !important;'],
+            //     'contentOptions' => ['style' => 'text-align: center !important;'],
+            //     'format' => 'raw',
+            //     'value' => function($model)use($status,$status_color){
+            //         return Html::button($model->approval,['header' => 'Approve Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/approve-status&id='.$model->id), 'class' => 'btn btn-'.$status_color[$model->approval].' btn-xm openModal']);
+            //     },
+            //     'filter' => $status,
+            // ],
+
             // [
             //     'attribute' => 'redeemed',
             //     'label' => 'Redeem',
