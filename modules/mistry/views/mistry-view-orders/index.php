@@ -7,12 +7,12 @@ use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 
 use app\modules\mistry\models\Mistry;
+use app\modules\sales\models\Salesorder;
 $approve_arr = ['0' => 'Pending', '1' => 'Approved'];
 
-/* @var $this yii\web\View */
-/* @var $searchModel app\modules\mistry\models\MistryViewOrdersSearch */
-/* @var $dataProvider yii\data\ActiveDataProvider */
+
 $mistry_arr = ArrayHelper::map(Mistry::find()->asArray()->where(['status' => 1])->all(),'id','name');
+$sales_order_arr = ArrayHelper::map(Salesorder::find()->asArray()->all(),'id','sales_order_no');
 $this->title = 'Mistry View Orders Request';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -33,7 +33,16 @@ $this->params['breadcrumbs'][] = $this->title;
                 },
 
             ],
-            'sales_order_id',
+            // 'sales_order_id',
+            [
+                'attribute' => 'sales_order_id',
+                'value' => function($model)use($sales_order_arr){
+                    $url = Url::to('index.php?r=mistry/mistry-view-orders/view-order-details&id='.$model->sales_order_id.'&mistry_id='.$model->mistry_id);
+                    return Html::button($sales_order_arr[$model->sales_order_id],['header' => 'Order Details ', 'size' => 'modal-lg', 'url' => $url, 'class' => 'btn btn-light openModal', 'title' =>'View Order Details']);
+                },
+                'format' => 'raw',
+                'label' => 'Order Number',
+            ],
             [
                 'attribute' => 'view_approved',
                 'value' => function($model)use($approve_arr){
@@ -49,7 +58,6 @@ $this->params['breadcrumbs'][] = $this->title;
                         if($model->view_approved == 0){
                             return Html::button('<span class="glyphicon glyphicon-ok text-white
                             "></span> Approve',['header' => 'Mistry view request', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-view-orders/update&id='.$model->id), 'class' => 'btn btn-success openModal ']);
-
                         }else{
                             return '';
                         }

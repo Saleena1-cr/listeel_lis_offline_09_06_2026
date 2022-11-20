@@ -9,6 +9,11 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 
+use app\modules\mistry\models\Mistry;
+use app\modules\mistry\models\MistryPoint;
+use app\modules\sales\models\Salesorder;
+use app\modules\sales\models\Salesitem;
+
 /**
  * MistryViewOrdersController implements the CRUD actions for MistryViewOrders model.
  */
@@ -125,5 +130,17 @@ class MistryViewOrdersController extends Controller
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');
         }
+    }
+
+    public function actionViewOrderDetails($id,$mistry_id){ 
+
+        $model_order = Salesorder::find()->asArray()->select('sales_order.sales_order_no as sales_order_no, sales_order.created_date as created_date,customer.customer_name as customer_name,customer.customer_address as customer_address')->leftJoin('customer', 'customer.id = sales_order.customer_id')->where(['sales_order.id' => $id])->one(); 
+
+        $model_items = Salesitem::find()->asArray()->select('item.item_code,sales_item.sales_item_price_with_tax,sales_item.sales_item_qty,uom.uom_code')->leftjoin('item', 'item.id = sales_item.item_id')->leftjoin('uom', 'uom.id = sales_item.sales_item_uom')->where(['sales_item.sales_order_id' => $id])->all();
+
+        return $this->renderAjax('order_view', [
+            'order' => $model_order, 
+            'orderItems' => $model_items, 
+        ]);
     }
 }
