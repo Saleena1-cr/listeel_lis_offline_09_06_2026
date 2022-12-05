@@ -204,4 +204,16 @@ class MistrySchemeEnrollmentController extends Controller
         }
         return $this->redirect(Yii::$app->request->referrer);
     }
+
+    public function actionCollect($id)
+    {
+        $model = $this->findModel($id);
+        $model->collected = 1;
+        if ($model->save(false)) {
+            Yii::$app->session->setFlash('success', ' Successfully Collected.');
+        }else{
+            Yii::$app->session->setFlash('error', ' Fail to Collect.');
+        }
+        return $this->redirect(Yii::$app->request->referrer);
+    }
 }

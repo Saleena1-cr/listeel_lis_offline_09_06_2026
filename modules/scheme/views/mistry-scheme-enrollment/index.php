@@ -132,6 +132,18 @@ $online_url = Yii::$app->params['online_url'];
                         ])
                 ,'label' => 'Date'
             ],
+            [   
+                'header'=>'Reward Status',
+                'format' => 'raw',
+                'value' => function($model){
+                    if($model->collected == 0){
+                        return Html::a('Reward', ['mistry-scheme-enrollment/collect', 'id' => $model->id ], ['class' => 'btn btn-success btn-block btn-xs', 'data-confirm' => 'Are you sure !!!']); 
+                    }else{
+                        return '<span class="text-success">Rewarded</span>';
+                    }
+                    
+                }
+            ],
 
             [   
                 'header'=>'',
