@@ -3,7 +3,7 @@
 namespace app\modules\setup\controllers;
 
 use Yii;
-use app\modules\setup\models\Financialyear;
+use app\modules\setup\models\FinancialYear;
 use app\modules\setup\models\FinancialyearSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;

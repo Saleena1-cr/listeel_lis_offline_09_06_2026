@@ -5,12 +5,12 @@ namespace app\modules\setup\models;
 use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\modules\setup\models\Financialyear;
+use app\modules\setup\models\FinancialYear;
 
 /**
  * FinancialyearSearch represents the model behind the search form about `app\modules\setup\models\Financialyear`.
  */
-class FinancialyearSearch extends Financialyear
+class FinancialyearSearch extends FinancialYear
 {
     /**
      * @inheritdoc

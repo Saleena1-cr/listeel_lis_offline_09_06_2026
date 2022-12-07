@@ -47,8 +47,8 @@ class TruckAssign extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'truck_id' => 'Truck ID',
-            'driver_id' => 'Driver ID',
+            'truck_id' => 'Truck',
+            'driver_id' => 'Driver',
             'status' => 'Status',
             'created_date' => 'Created Date',
             'created_by' => 'Created By',
