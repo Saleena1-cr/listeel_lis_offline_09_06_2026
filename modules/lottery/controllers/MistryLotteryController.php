@@ -59,26 +59,34 @@ class MistryLotteryController extends Controller
      * @return mixed
      */
     public function actionCreate()
-    {
-        $model = new MistryLottery();
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
-        if ($model->load(Yii::$app->request->post())) {
+            $model = new MistryLottery();
 
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
-            $model->next_lottery_date = date('Y-m-d', strtotime($model->next_lottery_date));
+            if ($model->load(Yii::$app->request->post())) {
 
-            if($model->save()) {
-                Yii::$app->session->setFlash('success', 'Successfully Added.');
-            }else{
-                Yii::$app->session->setFlash('error', 'Fail to Add 1.');
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
+                $model->next_lottery_date = date('Y-m-d', strtotime($model->next_lottery_date));
+
+                if($model->save()) {
+                    Yii::$app->session->setFlash('success', 'Successfully Added.');
+                }else{
+                    Yii::$app->session->setFlash('error', 'Fail to Add 1.');
+                }
+                return $this->redirect(['index']);
             }
-            return $this->redirect(['index']);
-        }
-            
-        return $this->renderAjax('create', [
-            'model' => $model,
-        ]);
+                
+            return $this->renderAjax('create', [
+                'model' => $model,
+            ]);
+        }    
+
     }
 
     /**
@@ -88,29 +96,36 @@ class MistryLotteryController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-        $model->start_date = date('d-m-Y', strtotime($model->start_date));
-        $model->end_date = date('d-m-Y', strtotime($model->end_date));
-        $model->next_lottery_date = date('d-m-Y', strtotime($model->next_lottery_date));
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
-        if ($model->load(Yii::$app->request->post())) {
+            $model = $this->findModel($id);
+            $model->start_date = date('d-m-Y', strtotime($model->start_date));
+            $model->end_date = date('d-m-Y', strtotime($model->end_date));
+            $model->next_lottery_date = date('d-m-Y', strtotime($model->next_lottery_date));
 
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
-            $model->next_lottery_date = date('Y-m-d', strtotime($model->next_lottery_date));
+            if ($model->load(Yii::$app->request->post())) {
 
-            if($model->save()) {
-                Yii::$app->session->setFlash('success', 'Successfully saved.');
-            }else{
-                Yii::$app->session->setFlash('error', 'Fail to save.');
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
+                $model->next_lottery_date = date('Y-m-d', strtotime($model->next_lottery_date));
+
+                if($model->save()) {
+                    Yii::$app->session->setFlash('success', 'Successfully saved.');
+                }else{
+                    Yii::$app->session->setFlash('error', 'Fail to save.');
+                }
+                return $this->redirect(['index']);
             }
-            return $this->redirect(['index']);
-        }
 
-        return $this->renderAjax('update', [
-            'model' => $model,
-        ]);
+            return $this->renderAjax('update', [
+                'model' => $model,
+            ]);
+        }    
     }
 
     /**

@@ -61,6 +61,46 @@ a.disabled {
 }
 
 </style>
+<style type="text/css">
+    #overlay-spinner{   
+  position: absolute;
+  top: 1px;
+  z-index: 100;
+/*  width: 100%;*/
+/*  height:100%;*/
+  display: none;
+/*  background: rgba(0,0,0,0.6);*/
+  left: 43.7%;  
+}
+.cv-spinner {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;  
+}
+.spinner {
+    width: 105px;
+    height: 105px;
+    border: 4px #cfdcec solid;
+    /*border-top-color: rgb(207, 220, 236);
+    border-top-style: solid;
+    border-top-width: 4px;*/
+    border-top: 2px #a64040 solid;
+    border-radius: 61%;
+    animation: sp-anime 0.8s infinite linear;
+}
+@keyframes sp-anime {
+  100% { 
+    transform: rotate(360deg); 
+  }
+}
+.is-hide{
+  display:none;
+}
+</style>
+
+
+
 <div class="mistry-lottery-enrollment-form">
     <div class="row mb-0">
       <div class="col-md-6">
@@ -71,7 +111,7 @@ a.disabled {
       </div>
     </div>
     
-    <div class="row">
+    <div class="row"> 
         <div class="col-md-3">
             <?php $form = ActiveForm::begin(); ?>
 
@@ -94,12 +134,20 @@ a.disabled {
                 border-radius: 8px;
                 padding: 20px;" >
                 <div class="col-md-12 ">
+
                     <div class="round-button center-block">
                         <div class="round-button-circle">
                             <a href="#" id="spin_btn" class="round-button <?= count($lottery_members) == 0 ? 'disabled' : '' ?>">SPIN</a>
+                            <div id="overlay-spinner">
+                              <div class="cv-spinner">
+                                <span class="spinner"></span>
+                              </div>
+                            </div>
                         </div>
                     </div>
+
                 </div>
+
                 <div class="col-md-12 d-none" >
                     <div class="panel panel-default" style="background-color:#bae1b9;">
                         <div class="panel-body" id="parentDivMemberIdWon">
@@ -191,6 +239,7 @@ $('a#spin_btn').click(function (e) {
         } 
 
         var won_id = 0;
+        $("#overlay-spinner").fadeIn(300);　// spin fade in
         for (let i=0; i<=100; i++) {
             (function(i){
                 setTimeout(function(){
@@ -216,11 +265,11 @@ $('a#spin_btn').click(function (e) {
                         $('#parentDivMemberIdWon').append(won_div).show();
                         $('#parentDivMemberIdWon').parent().parent().show();
                         $('a#spin_btn').removeClass("disabled");
-
+                        $("#overlay-spinner").fadeOut(300); // spin fade out
                         //congratulation javascript
                         $.confetti.start();
                          setTimeout( function(){ 
-                            $.confetti.stop();
+                            $.confetti.stop(); 
                           }  , 3000 );
 
                         // Call ajax saving winner
@@ -229,7 +278,7 @@ $('a#spin_btn').click(function (e) {
                     
                 }, 100 * i);
                 
-            }(i));
+            }(i));  
         }
     // }   
 

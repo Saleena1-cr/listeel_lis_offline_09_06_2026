@@ -62,31 +62,45 @@ class MistryLotteryEnrollmentController extends Controller
      * @return mixed
      */
     public function actionCreate()
-    {
-        $model = new MistryLotteryEnrollment();
-
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->render('create', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = new MistryLotteryEnrollment();
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('create', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     public function actionSpinLottery($id = null)
     {   
-        $model_lottery = MistryLottery::findOne($id);
-        $model = new MistryLotteryEnrollment();
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
-        } 
+            $model_lottery = MistryLottery::findOne($id);
+            $model = new MistryLotteryEnrollment();
 
-        return $this->render('spin-form2', [
-            'model' => $model,
-            'model_lottery' => $model_lottery,
-        ]);
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } 
+
+            return $this->render('spin-form2', [
+                'model' => $model,
+                'model_lottery' => $model_lottery,
+            ]);
+        }    
     }
     /**
      * Updates an existing MistryLotteryEnrollment model.
@@ -95,16 +109,23 @@ class MistryLotteryEnrollmentController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->render('update', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('update', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     public function actionWinner()

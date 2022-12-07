@@ -63,31 +63,38 @@ class ClientDetailsMistryProjectController extends Controller
      * @return mixed
      */
     public function actionCreate($id)
-    {
-        $model = new ClientDetailsMistryProject();
-
-        if ($model->load(Yii::$app->request->post())) {
-
-            $model->client_details_id = Customer::findOne($id)->online_id;
-            $model->customer_id = $id;
-
-            if($model->start_date != '')
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-
-            if($model->end_date != '')
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
-
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Added.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Add.');
-            }
-            return $this->redirect(['index','id' => $id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('create', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = new ClientDetailsMistryProject();
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                $model->client_details_id = Customer::findOne($id)->online_id;
+                $model->customer_id = $id;
+
+                if($model->start_date != '')
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+
+                if($model->end_date != '')
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
+                }
+                return $this->redirect(['index','id' => $id]);
+            } else {
+                return $this->renderAjax('create', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**
@@ -97,28 +104,35 @@ class ClientDetailsMistryProjectController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post())) {
-
-            if($model->start_date != '')
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-
-            if($model->end_date != '')
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
-
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Added.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Add.');
-            }
-            return $this->redirect(['index','id' => $id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('update', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                if($model->start_date != '')
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+
+                if($model->end_date != '')
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
+                }
+                return $this->redirect(['index','id' => $id]);
+            } else {
+                return $this->renderAjax('update', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**

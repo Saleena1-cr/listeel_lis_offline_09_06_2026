@@ -60,22 +60,29 @@ class MistryGradeController extends Controller
      * @return mixed
      */
     public function actionCreate()
-    {
-        $model = new MistryGrade();
-
-        if ($model->load(Yii::$app->request->post())) {
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Added.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Add.');
-            }
-            return $this->redirect(['index']);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('_form', [
-                'model' => $model,
-                'restrict_inactive' => 1,
-            ]);
-        }
+
+            $model = new MistryGrade();
+
+            if ($model->load(Yii::$app->request->post())) {
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
+                }
+                return $this->redirect(['index']);
+            } else {
+                return $this->renderAjax('_form', [
+                    'model' => $model,
+                    'restrict_inactive' => 1,
+                ]);
+            }
+        }    
     }
 
     /**
@@ -85,32 +92,39 @@ class MistryGradeController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
-        // Restrict delete. Check for default grade. i.e id = 1
-        $restrict_inactive = 1;
-        $mistry_has_grade = Mistry::find()->where(['mistry_grade_id' => $id])->one();
-        if($id == 1 || $mistry_has_grade){
-            $restrict_inactive = 0;
-        }
+            $model = $this->findModel($id);
 
-        if ($model->load(Yii::$app->request->post()) ) {
-
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Updated.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Update.');
+            // Restrict delete. Check for default grade. i.e id = 1
+            $restrict_inactive = 1;
+            $mistry_has_grade = Mistry::find()->where(['mistry_grade_id' => $id])->one();
+            if($id == 1 || $mistry_has_grade){
+                $restrict_inactive = 0;
             }
 
-            return $this->redirect(['index']);
-        } else {
-            return $this->renderAjax('_form', [
-                'model' => $model,
-                'restrict_inactive' => $restrict_inactive,
-            ]);
-        }
-    }
+            if ($model->load(Yii::$app->request->post()) ) {
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Updated.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Update.');
+                }
+
+                return $this->redirect(['index']);
+            } else {
+                return $this->renderAjax('_form', [
+                    'model' => $model,
+                    'restrict_inactive' => $restrict_inactive,
+                ]);
+            }
+        }    
+    }   
 
     /**
      * Deletes an existing MistryGrade model.

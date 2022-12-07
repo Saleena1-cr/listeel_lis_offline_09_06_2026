@@ -60,16 +60,23 @@ class MistryPointController extends Controller
      * @return mixed
      */
     public function actionCreate()
-    {
-        $model = new MistryPoint();
-
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->render('create', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = new MistryPoint();
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('create', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**
@@ -79,16 +86,23 @@ class MistryPointController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->render('update', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('update', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**
@@ -122,44 +136,57 @@ class MistryPointController extends Controller
 
     public function actionApproveStatus($id)
     {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
         $model = $this->findModel($id);
 
-        if ($model->load(Yii::$app->request->post())) {
-            if($model->approval == 'Approved'){
-                $model->approval_taken_by = Yii::$app->user->identity->username;
-                $model->approval_taken_date = date('Y-m-d');
+            if ($model->load(Yii::$app->request->post())) {
+                if($model->approval == 'Approved'){
+                    $model->approval_taken_by = Yii::$app->user->identity->username;
+                    $model->approval_taken_date = date('Y-m-d');
+                }
+                
+                if($model->save()){
+                    Yii::$app->session->setFlash('success', 'Successfully save.');
+                }else{
+                    Yii::$app->session->setFlash('error', 'Fail to save.');
+                }
+                return $this->redirect(Yii::$app->request->referrer);
+            } else { 
+                return $this->renderAjax('status_form', [
+                    'model' => $model
+                ]);
             }
-            
-            if($model->save()){
-                Yii::$app->session->setFlash('success', 'Successfully save.');
-            }else{
-                Yii::$app->session->setFlash('error', 'Fail to save.');
-            }
-            return $this->redirect(Yii::$app->request->referrer);
-        } else { 
-            return $this->renderAjax('status_form', [
-                'model' => $model
-            ]);
-        }
+        }    
     }
 
     public function actionRedeemStatus($id)
     {   
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post())) {
-            $model->redeemed_date = date('Y-m-d');
-            if($model->save()){
-                Yii::$app->session->setFlash('success', 'Successfully save.');
-            }else{
-                Yii::$app->session->setFlash('error', 'Fail to save.');
-            }
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
             return $this->redirect(Yii::$app->request->referrer);
-        } else { 
-            return $this->renderAjax('redeem_form', [
-                'model' => $model
-            ]);
-        }
+        } else {
+
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post())) {
+                $model->redeemed_date = date('Y-m-d');
+                if($model->save()){
+                    Yii::$app->session->setFlash('success', 'Successfully save.');
+                }else{
+                    Yii::$app->session->setFlash('error', 'Fail to save.');
+                }
+                return $this->redirect(Yii::$app->request->referrer);
+            } else { 
+                return $this->renderAjax('redeem_form', [
+                    'model' => $model
+                ]);
+            }
+        }    
     }
 }

@@ -68,49 +68,56 @@ class ProjectMistryController extends Controller
      * @return mixed
      */
     public function actionCreate($id)
-    {
-        $model = new ProjectMistry();
-
-        $projectModel = ClientDetailsMistryProject::findOne($id); 
-        $customerModel = Customer::findOne($projectModel->customer_id); 
-
-        // Checking customer phone number exist or not
-        if (!preg_match('/^[6-9]\d{9}$/', $customerModel->customer_phone)) {
-            return '<h4 style="color:red;">Sorry, Customer Phone number not found for OTP verification !!! <h4>';
-        }
-
-         if ($model->load(Yii::$app->request->post())) {
-
-            $model->client_details_project_id = $id;
-
-            if($model->start_date != '')
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-
-            if($model->end_date != '')
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
-
-            // Validate mistry already exist
-            $mistry_exist = ProjectMistry::find()->where(['mistry_id' => $model->mistry_id, 'client_details_project_id' => $projectModel->id, 'status' => 1])->one();
-
-            if(!$mistry_exist){
-                if ($model->save()) {
-                    Yii::$app->session->setFlash('success', ' Successfully Added.');
-                }else{
-                    Yii::$app->session->setFlash('error', ' Fail to Add.');
-                }
-                
-            }else{
-                Yii::$app->session->setFlash('error', 'Mistery already Added.');
-            }
-            return $this->redirect(['index','id' => $id]);    
-
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('_form', [
-                'model' => $model,
-                'projectModel' => $projectModel,
-                'customerModel' => $customerModel,
-            ]);
-        }
+
+            $model = new ProjectMistry();
+
+            $projectModel = ClientDetailsMistryProject::findOne($id); 
+            $customerModel = Customer::findOne($projectModel->customer_id); 
+
+            // Checking customer phone number exist or not
+            if (!preg_match('/^[6-9]\d{9}$/', $customerModel->customer_phone)) {
+                return '<h4 style="color:red;">Sorry, Customer Phone number not found for OTP verification !!! <h4>';
+            }
+
+             if ($model->load(Yii::$app->request->post())) {
+
+                $model->client_details_project_id = $id;
+
+                if($model->start_date != '')
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+
+                if($model->end_date != '')
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
+
+                // Validate mistry already exist
+                $mistry_exist = ProjectMistry::find()->where(['mistry_id' => $model->mistry_id, 'client_details_project_id' => $projectModel->id, 'status' => 1])->one();
+
+                if(!$mistry_exist){
+                    if ($model->save()) {
+                        Yii::$app->session->setFlash('success', ' Successfully Added.');
+                    }else{
+                        Yii::$app->session->setFlash('error', ' Fail to Add.');
+                    }
+                    
+                }else{
+                    Yii::$app->session->setFlash('error', 'Mistery already Added.');
+                }
+                return $this->redirect(['index','id' => $id]);    
+
+            } else {
+                return $this->renderAjax('_form', [
+                    'model' => $model,
+                    'projectModel' => $projectModel,
+                    'customerModel' => $customerModel,
+                ]);
+            }
+        }    
 
     }
 
@@ -121,49 +128,63 @@ class ProjectMistryController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-        $model->start_date = date('d-m-Y', strtotime($model->start_date));
-        if(is_null($model->end_date)){
-            $model->end_date = '';
-        }else{
-            $model->end_date = date('d-m-Y', strtotime($model->end_date));
-        }
-        
-
-
-        if ($model->load(Yii::$app->request->post())) {
-
-            if($model->start_date != '')
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-
-            if($model->end_date != '')
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
-            
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Updated.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Update.');
-            }
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
             return $this->redirect(Yii::$app->request->referrer);
-
         } else {
-            return $this->renderAjax('update', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = $this->findModel($id);
+            $model->start_date = date('d-m-Y', strtotime($model->start_date));
+            if(is_null($model->end_date)){
+                $model->end_date = '';
+            }else{
+                $model->end_date = date('d-m-Y', strtotime($model->end_date));
+            }
+            
+
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                if($model->start_date != '')
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+
+                if($model->end_date != '')
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
+                
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Updated.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Update.');
+                }
+                return $this->redirect(Yii::$app->request->referrer);
+
+            } else {
+                return $this->renderAjax('update', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     public function actionRemove($id)
-    {
-        $model = $this->findModel($id);
-        $model->status = 0;
-        if ($model->save(false)) {
-            Yii::$app->session->setFlash('success', ' Successfully Deleted.');
-        }else{
-            Yii::$app->session->setFlash('error', ' Fail to Delete.');
-        }
-        return $this->redirect(Yii::$app->request->referrer);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
+
+            $model = $this->findModel($id);
+            $model->status = 0;
+            if ($model->save(false)) {
+                Yii::$app->session->setFlash('success', ' Successfully Deleted.');
+            }else{
+                Yii::$app->session->setFlash('error', ' Fail to Delete.');
+            }
+            return $this->redirect(Yii::$app->request->referrer);
+        }    
 
     }
 

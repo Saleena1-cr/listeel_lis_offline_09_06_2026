@@ -61,40 +61,47 @@ class MistryController extends Controller
      * @return mixed
      */
     public function actionCreate()
-    {
-        $model = new Mistry();
-        
-        if(!MistryGrade::findOne(1)){
-            Yii::$app->session->setFlash('error', 'Please create Mistry-Grade first.');
-            return $this->redirect(['index']);
-        }
-        if(!MistryType::findOne(1)){
-            Yii::$app->session->setFlash('error', 'Please create Mistry-Type first.');
-            return $this->redirect(['index']);
-        }
-
-        if ($model->load(Yii::$app->request->post())) { 
-            $model->auth_key = Yii::$app->security->generateRandomString(60);
-
-            if($model->product_type_ids){
-                $model->product_type_ids = json_encode($model->product_type_ids);
-            }else{
-                $model->product_type_ids = null;
-            }
-
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Added.');
-            }else{  
-                Yii::$app->session->setFlash('error', ' Fail to Add.');
-            }
-
-            return $this->redirect(['index']);
-
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('create', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = new Mistry();
+            
+            if(!MistryGrade::findOne(1)){
+                Yii::$app->session->setFlash('error', 'Please create Mistry-Grade first.');
+                return $this->redirect(['index']);
+            }
+            if(!MistryType::findOne(1)){
+                Yii::$app->session->setFlash('error', 'Please create Mistry-Type first.');
+                return $this->redirect(['index']);
+            }
+
+            if ($model->load(Yii::$app->request->post())) { 
+                $model->auth_key = Yii::$app->security->generateRandomString(60);
+
+                if($model->product_type_ids){
+                    $model->product_type_ids = json_encode($model->product_type_ids);
+                }else{
+                    $model->product_type_ids = null;
+                }
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{  
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
+                }
+
+                return $this->redirect(['index']);
+
+            } else {
+                return $this->renderAjax('create', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**
@@ -104,29 +111,36 @@ class MistryController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post())) {
-
-            if($model->product_type_ids){
-                $model->product_type_ids = json_encode($model->product_type_ids);
-            }else{
-                $model->product_type_ids = null;
-            }
-            
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Updated.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Update.');
-            }
-            return $this->redirect(['index']);
-
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('create', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                if($model->product_type_ids){
+                    $model->product_type_ids = json_encode($model->product_type_ids);
+                }else{
+                    $model->product_type_ids = null;
+                }
+                
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Updated.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Update.');
+                }
+                return $this->redirect(['index']);
+
+            } else {
+                return $this->renderAjax('create', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**

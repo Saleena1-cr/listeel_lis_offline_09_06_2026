@@ -65,118 +65,125 @@ class MistrySchemeController extends Controller
      */
     public function actionCreate()
     {
-        $model = new MistryScheme();
-        $modelSchemePrizes = [new MistrySchemeReward];
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
-        if ($model->load(Yii::$app->request->post())) {
+            $model = new MistryScheme();
+            $modelSchemePrizes = [new MistrySchemeReward];
 
-            $modelSchemePrizes = Model::createMultiple(MistrySchemeReward::classname());
-            Model::loadMultiple($modelSchemePrizes, Yii::$app->request->post());
+            if ($model->load(Yii::$app->request->post())) {
 
-            $transaction = \Yii::$app->db->beginTransaction();
+                $modelSchemePrizes = Model::createMultiple(MistrySchemeReward::classname());
+                Model::loadMultiple($modelSchemePrizes, Yii::$app->request->post());
 
-            $flag = true;
+                $transaction = \Yii::$app->db->beginTransaction();
 
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
+                $flag = true;
+
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
 
 
-            if ($flag = $model->save()) {
+                if ($flag = $model->save()) {
 
-                foreach ($modelSchemePrizes as $index => $modelSchemePrize) {
-                    $modelSchemePrize->mistry_scheme_id  = $model->id;
-                    
-                    if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
-                    {
+                    foreach ($modelSchemePrizes as $index => $modelSchemePrize) {
+                        $modelSchemePrize->mistry_scheme_id  = $model->id;
                         
-                        $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
-
-                        // photo saving to online server start here
-
-                        if (isset($modelSchemePrize->photo))
+                        if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
                         {
-                            $url = Yii::$app->params['online_url']."/api/web/v1/mistryschemes/uploadfile";
-                            $filename = $modelSchemePrize->photo->name;
-                            $filedata = $modelSchemePrize->photo->tempName;
-                            $filesize = $modelSchemePrize->photo->size;
-                            if ($filedata != '')
-                            {
-                                $headers = array();
-                                $headers[] = 'Content-Type: multipart/form-data';
-                                // $headers[] = 'Accept: application/json';
-                                $headers[] = 'token: 1234567890987654321 ';
+                            
+                            $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
 
-                                $postfields = array("photo" => curl_file_create($filedata), "filename" => $filename);
-                                $ch = curl_init();
-                                $options = array(
-                                    CURLOPT_URL => $url,
-                                    CURLOPT_HEADER => false,
-                                    CURLOPT_POST => 1,
-                                    CURLOPT_HTTPHEADER => $headers,
-                                    CURLOPT_POSTFIELDS => $postfields,
-                                    CURLOPT_INFILESIZE => $filesize,
-                                    CURLOPT_RETURNTRANSFER => true
-                                ); // cURL options
-                                curl_setopt_array($ch, $options);
-                                $response = curl_exec($ch);
-                                if(!curl_errno($ch))
+                            // photo saving to online server start here
+
+                            if (isset($modelSchemePrize->photo))
+                            {
+                                $url = Yii::$app->params['online_url']."/api/web/v1/mistryschemes/uploadfile";
+                                $filename = $modelSchemePrize->photo->name;
+                                $filedata = $modelSchemePrize->photo->tempName;
+                                $filesize = $modelSchemePrize->photo->size;
+                                if ($filedata != '')
                                 {
-                                    $info = curl_getinfo($ch);
-                                    if ($info['http_code'] == 200){
-                                        $response_arr = json_decode($response,true);
-                                        $modelSchemePrize->photo = $response_arr['file_url'];
-                                    }else{
+                                    $headers = array();
+                                    $headers[] = 'Content-Type: multipart/form-data';
+                                    // $headers[] = 'Accept: application/json';
+                                    $headers[] = 'token: 1234567890987654321 ';
+
+                                    $postfields = array("photo" => curl_file_create($filedata), "filename" => $filename);
+                                    $ch = curl_init();
+                                    $options = array(
+                                        CURLOPT_URL => $url,
+                                        CURLOPT_HEADER => false,
+                                        CURLOPT_POST => 1,
+                                        CURLOPT_HTTPHEADER => $headers,
+                                        CURLOPT_POSTFIELDS => $postfields,
+                                        CURLOPT_INFILESIZE => $filesize,
+                                        CURLOPT_RETURNTRANSFER => true
+                                    ); // cURL options
+                                    curl_setopt_array($ch, $options);
+                                    $response = curl_exec($ch);
+                                    if(!curl_errno($ch))
+                                    {
+                                        $info = curl_getinfo($ch);
+                                        if ($info['http_code'] == 200){
+                                            $response_arr = json_decode($response,true);
+                                            $modelSchemePrize->photo = $response_arr['file_url'];
+                                        }else{
+                                            Yii::$app->session->setFlash('error', 'Fail to Photo.');
+                                            $flag = false;
+                                            break;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        // $errmsg = curl_error($ch);
                                         Yii::$app->session->setFlash('error', 'Fail to Photo.');
                                         $flag = false;
                                         break;
                                     }
+                                    curl_close($ch);
                                 }
-                                else
-                                {
-                                    // $errmsg = curl_error($ch);
-                                    Yii::$app->session->setFlash('error', 'Fail to Photo.');
-                                    $flag = false;
-                                    break;
-                                }
-                                curl_close($ch);
                             }
+
+                            // for saving in local
+                            //photo upload
+                            // $path = 'uploads/scheme/';
+                            // FileHelper::createDirectory($path);
+                            // $rnd_string = Yii::$app->security->generateRandomString(6);
+                            // $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
+
+                            // $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
+                        }else {
+                          $modelSchemePrize->photo = null;
                         }
 
-                        // for saving in local
-                        //photo upload
-                        // $path = 'uploads/scheme/';
-                        // FileHelper::createDirectory($path);
-                        // $rnd_string = Yii::$app->security->generateRandomString(6);
-                        // $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
-
-                        // $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
-                    }else {
-                      $modelSchemePrize->photo = null;
+                        if(!$flag = $modelSchemePrize->save()) {
+                            $transaction->rollBack();
+                            break;
+                        }
                     }
 
-                    if(!$flag = $modelSchemePrize->save()) {
+                    if ($flag) {
+                        $transaction->commit();
+                        Yii::$app->session->setFlash('success', 'Successfully Added.');
+                    }else{
                         $transaction->rollBack();
-                        break;
+                        Yii::$app->session->setFlash('error', 'Fail to save 1.');
                     }
-                }
-
-                if ($flag) {
-                    $transaction->commit();
-                    Yii::$app->session->setFlash('success', 'Successfully Added.');
+                    
                 }else{
-                    $transaction->rollBack();
-                    Yii::$app->session->setFlash('error', 'Fail to save 1.');
+                    Yii::$app->session->setFlash('error', 'Fail to save 2.');
                 }
-                
-            }else{
-                Yii::$app->session->setFlash('error', 'Fail to save 2.');
-            }
-            return $this->redirect(['index']);
-        } 
-        return $this->renderAjax('create', [
-            'model' => $model,
-            'modelSchemePrizes' => (empty($modelSchemePrizes)) ? [new MistrySchemeReward] : $modelSchemePrizes
-        ]);
+                return $this->redirect(['index']);
+            } 
+            return $this->renderAjax('create', [
+                'model' => $model,
+                'modelSchemePrizes' => (empty($modelSchemePrizes)) ? [new MistrySchemeReward] : $modelSchemePrizes
+            ]);
+        }    
 
     }
 
@@ -187,125 +194,132 @@ class MistrySchemeController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-        $modelSchemePrizes = $model->mistrySchemeRewards;
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
-        if ($model->load(Yii::$app->request->post())) { 
+            $model = $this->findModel($id);
+            $modelSchemePrizes = $model->mistrySchemeRewards;
 
-            $oldIDs = ArrayHelper::map($modelSchemePrizes, 'id', 'id');
+            if ($model->load(Yii::$app->request->post())) { 
 
-            $modelSchemePrizes = Model::createMultiple(MistrySchemeReward::classname(), $modelSchemePrizes);
-            Model::loadMultiple($modelSchemePrizes, Yii::$app->request->post());
-            $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelSchemePrizes, 'id', 'id')));
+                $oldIDs = ArrayHelper::map($modelSchemePrizes, 'id', 'id');
 
-            $flag = true;
-            $transaction = \Yii::$app->db->beginTransaction();
+                $modelSchemePrizes = Model::createMultiple(MistrySchemeReward::classname(), $modelSchemePrizes);
+                Model::loadMultiple($modelSchemePrizes, Yii::$app->request->post());
+                $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($modelSchemePrizes, 'id', 'id')));
 
-            $model->start_date = date('Y-m-d', strtotime($model->start_date));
-            $model->end_date = date('Y-m-d', strtotime($model->end_date));
-            if ($flag = $model->save()) {
+                $flag = true;
+                $transaction = \Yii::$app->db->beginTransaction();
 
-                foreach ($modelSchemePrizes as $index => $modelSchemePrize) {
-                    $modelSchemePrize->mistry_scheme_id  = $model->id;
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+                $model->end_date = date('Y-m-d', strtotime($model->end_date));
+                if ($flag = $model->save()) {
 
-                    if($modelSchemePrize->photo == ''){
-                        $modelSchemePrize->photo = $modelSchemePrize->old_photo;
-                    }
-                    
-                    if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
-                    {   
-                        $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
-                        if (isset($modelSchemePrize->photo))
-                        {  
-                            $url = Yii::$app->params['online_url']."/api/web/v1/mistryschemes/uploadfile";
-                            $filename = $modelSchemePrize->photo->name;
-                            $filedata = $modelSchemePrize->photo->tempName;
-                            $filesize = $modelSchemePrize->photo->size;
-                            if ($filedata != '')
-                            {
-                                $headers = array();
-                                $headers[] = 'Content-Type: multipart/form-data';
-                                // $headers[] = 'Accept: application/json';
-                                $headers[] = 'token: 1234567890987654321 ';
+                    foreach ($modelSchemePrizes as $index => $modelSchemePrize) {
+                        $modelSchemePrize->mistry_scheme_id  = $model->id;
 
-                                $postfields = array("photo" => curl_file_create($filedata), "filename" => $filename);
-                                $ch = curl_init();
-                                $options = array(
-                                    CURLOPT_URL => $url,
-                                    CURLOPT_HEADER => false,
-                                    CURLOPT_POST => 1,
-                                    CURLOPT_HTTPHEADER => $headers,
-                                    CURLOPT_POSTFIELDS => $postfields,
-                                    CURLOPT_INFILESIZE => $filesize,
-                                    CURLOPT_RETURNTRANSFER => true
-                                ); // cURL options
-                                curl_setopt_array($ch, $options);
-                                $response = curl_exec($ch);
-                                if(!curl_errno($ch))
+                        if($modelSchemePrize->photo == ''){
+                            $modelSchemePrize->photo = $modelSchemePrize->old_photo;
+                        }
+                        
+                        if(!empty(UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo")))
+                        {   
+                            $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
+                            if (isset($modelSchemePrize->photo))
+                            {  
+                                $url = Yii::$app->params['online_url']."/api/web/v1/mistryschemes/uploadfile";
+                                $filename = $modelSchemePrize->photo->name;
+                                $filedata = $modelSchemePrize->photo->tempName;
+                                $filesize = $modelSchemePrize->photo->size;
+                                if ($filedata != '')
                                 {
-                                    $info = curl_getinfo($ch);
-                                    if ($info['http_code'] == 200){
-                                        $response_arr = json_decode($response,true);
-                                        $modelSchemePrize->photo = $response_arr['file_url'];
-                                    }else{
+                                    $headers = array();
+                                    $headers[] = 'Content-Type: multipart/form-data';
+                                    // $headers[] = 'Accept: application/json';
+                                    $headers[] = 'token: 1234567890987654321 ';
+
+                                    $postfields = array("photo" => curl_file_create($filedata), "filename" => $filename);
+                                    $ch = curl_init();
+                                    $options = array(
+                                        CURLOPT_URL => $url,
+                                        CURLOPT_HEADER => false,
+                                        CURLOPT_POST => 1,
+                                        CURLOPT_HTTPHEADER => $headers,
+                                        CURLOPT_POSTFIELDS => $postfields,
+                                        CURLOPT_INFILESIZE => $filesize,
+                                        CURLOPT_RETURNTRANSFER => true
+                                    ); // cURL options
+                                    curl_setopt_array($ch, $options);
+                                    $response = curl_exec($ch); 
+                                    if(!curl_errno($ch))
+                                    {
+                                        $info = curl_getinfo($ch);
+                                        if ($info['http_code'] == 200){
+                                            $response_arr = json_decode($response,true);
+                                            $modelSchemePrize->photo = $response_arr['file_url'];
+                                        }else{
+                                            Yii::$app->session->setFlash('error', 'Fail to Photo.');
+                                            $flag = false;
+                                            break;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        // $errmsg = curl_error($ch);
                                         Yii::$app->session->setFlash('error', 'Fail to Photo.');
                                         $flag = false;
                                         break;
                                     }
+                                    curl_close($ch);
                                 }
-                                else
-                                {
-                                    // $errmsg = curl_error($ch);
-                                    Yii::$app->session->setFlash('error', 'Fail to Photo.');
-                                    $flag = false;
-                                    break;
-                                }
-                                curl_close($ch);
                             }
+                            //photo upload to local server
+                            // $path = 'uploads/scheme/';
+                            // FileHelper::createDirectory($path);
+                            // $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
+                            // $rnd_string = Yii::$app->security->generateRandomString(6);
+                            // $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
+
+                            // $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
+                        }else {
+                          // $modelSchemePrize->photo = null;
                         }
-                        //photo upload to local server
-                        // $path = 'uploads/scheme/';
-                        // FileHelper::createDirectory($path);
-                        // $modelSchemePrize->photo = UploadedFile::getInstance($modelSchemePrize, "[{$index}]photo");
-                        // $rnd_string = Yii::$app->security->generateRandomString(6);
-                        // $modelSchemePrize->photo->saveAs($path. $rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension);
 
-                        // $modelSchemePrize->photo = $path  .$rnd_string . date('Ymdhis') . '.' . $modelSchemePrize->photo->extension;
-                    }else {
-                      // $modelSchemePrize->photo = null;
+                        if(!$flag = $modelSchemePrize->save()) {
+                            $transaction->rollBack();
+                            break;
+                        }
                     }
 
-                    if(!$flag = $modelSchemePrize->save()) {
+                    if (!empty($deletedIDs)) {
+                        MistrySchemeReward::deleteAll(['id' => $deletedIDs]);
+                    }
+
+                    if ($flag) {
+                        $transaction->commit();
+                        Yii::$app->session->setFlash('success', 'Successfully Added.');
+                    }else{
                         $transaction->rollBack();
-                        break;
+                        Yii::$app->session->setFlash('error', 'Fail to Add 1.');
                     }
-                }
-
-                if (!empty($deletedIDs)) {
-                    MistrySchemeReward::deleteAll(['id' => $deletedIDs]);
-                }
-
-                if ($flag) {
-                    $transaction->commit();
-                    Yii::$app->session->setFlash('success', 'Successfully Added.');
+                    
                 }else{
-                    $transaction->rollBack();
-                    Yii::$app->session->setFlash('error', 'Fail to Add 1.');
+                    Yii::$app->session->setFlash('error', 'Fail to Add 2.');
                 }
-                
-            }else{
-                Yii::$app->session->setFlash('error', 'Fail to Add 2.');
+                return $this->redirect(['index']);
             }
-            return $this->redirect(['index']);
-        }
 
-        $model->start_date = date('d-m-Y', strtotime($model->start_date));
-        $model->end_date = date('d-m-Y', strtotime($model->end_date));
-        return $this->renderAjax('update', [
-            'model' => $model,
-            'modelSchemePrizes' => (empty($modelSchemePrizes)) ? [new MistrySchemeReward] : $modelSchemePrizes
-        ]);
+            $model->start_date = date('d-m-Y', strtotime($model->start_date));
+            $model->end_date = date('d-m-Y', strtotime($model->end_date));
+            return $this->renderAjax('update', [
+                'model' => $model,
+                'modelSchemePrizes' => (empty($modelSchemePrizes)) ? [new MistrySchemeReward] : $modelSchemePrizes
+            ]);
+        }    
     }
 
     /**

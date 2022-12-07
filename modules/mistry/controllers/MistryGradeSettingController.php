@@ -60,49 +60,56 @@ class MistryGradeSettingController extends Controller
      */
     public function actionCreate()
     {
-        $model = new MistryGradeSetting();
-
-        if ($model->load(Yii::$app->request->post())) {
-
-            if(count($model->product_type_id) > 0){
-
-                $counter = 0;
-                $transaction = Yii::$app->db->beginTransaction();
-                foreach ($model->product_type_id as $k => $product_type_id) {
-
-                    // Check for already exist
-                    $model_exist_check = MistryGradeSetting::find()->where(['mistry_grade_id' => $model->mistry_grade_id ])->andWhere(['product_type_id' => $product_type_id])->andwhere(['status' => 1 ])->one();
-                    if($model_exist_check){
-                        $model_grade_setting = $model_exist_check;
-                    }else{
-                        $model_grade_setting = new MistryGradeSetting();
-                    }
-                    
-                    $model_grade_setting->mistry_grade_id = $model->mistry_grade_id;
-                    $model_grade_setting->product_type_id = $product_type_id;
-                    $model_grade_setting->no_of_unit = $model->no_of_unit[$k];
-
-                    if($model_grade_setting->save()){
-                        $counter++;
-                    }
-                }
-
-                if($counter == count($model->product_type_id)){
-                    $transaction->commit();
-                    Yii::$app->session->setFlash('success', ' Successfully Added.');
-                }else{
-                    $transaction->rollBack();
-                    Yii::$app->session->setFlash('error', ' Fail to Add.');
-                }
-            }
-
-            return $this->redirect(['index']);
-
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('_form', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = new MistryGradeSetting();
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                if(count($model->product_type_id) > 0){
+
+                    $counter = 0;
+                    $transaction = Yii::$app->db->beginTransaction();
+                    foreach ($model->product_type_id as $k => $product_type_id) {
+
+                        // Check for already exist
+                        $model_exist_check = MistryGradeSetting::find()->where(['mistry_grade_id' => $model->mistry_grade_id ])->andWhere(['product_type_id' => $product_type_id])->andwhere(['status' => 1 ])->one();
+                        if($model_exist_check){
+                            $model_grade_setting = $model_exist_check;
+                        }else{
+                            $model_grade_setting = new MistryGradeSetting();
+                        }
+                        
+                        $model_grade_setting->mistry_grade_id = $model->mistry_grade_id;
+                        $model_grade_setting->product_type_id = $product_type_id;
+                        $model_grade_setting->no_of_unit = $model->no_of_unit[$k];
+
+                        if($model_grade_setting->save()){
+                            $counter++;
+                        }
+                    }
+
+                    if($counter == count($model->product_type_id)){
+                        $transaction->commit();
+                        Yii::$app->session->setFlash('success', ' Successfully Added.');
+                    }else{
+                        $transaction->rollBack();
+                        Yii::$app->session->setFlash('error', ' Fail to Add.');
+                    }
+                }
+
+                return $this->redirect(['index']);
+
+            } else {
+                return $this->renderAjax('_form', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     public function actionAjaxUpdate(){
@@ -124,24 +131,31 @@ class MistryGradeSettingController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post()) ) {
-
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Updated.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Update.');
-            }
-
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
             return $this->redirect(Yii::$app->request->referrer);
-            
         } else {
-            return $this->renderAjax('_form_update', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post()) ) {
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Updated.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Update.');
+                }
+
+                return $this->redirect(Yii::$app->request->referrer);
+                
+            } else {
+                return $this->renderAjax('_form_update', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**

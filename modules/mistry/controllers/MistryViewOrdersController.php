@@ -64,16 +64,23 @@ class MistryViewOrdersController extends Controller
      * @return mixed
      */
     public function actionCreate()
-    {
-        $model = new MistryViewOrders();
-
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->render('create', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = new MistryViewOrders();
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('create', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**
@@ -84,22 +91,29 @@ class MistryViewOrdersController extends Controller
      */
     public function actionUpdate($id)
     {   
-        $model = $this->findModel($id);
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
 
-        if ($model->load(Yii::$app->request->post())) {
+            $model = $this->findModel($id);
 
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Approved.');
-            }else{  
-                Yii::$app->session->setFlash('error', ' Fail to Approve.');
-            }
+            if ($model->load(Yii::$app->request->post())) {
 
-            return $this->redirect(['index']);
-        } 
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Approved.');
+                }else{  
+                    Yii::$app->session->setFlash('error', ' Fail to Approve.');
+                }
 
-        return $this->renderAjax('update', [
-            'model' => $model,
-        ]);
+                return $this->redirect(['index']);
+            } 
+
+            return $this->renderAjax('update', [
+                'model' => $model,
+            ]);
+        }    
         
     }
 

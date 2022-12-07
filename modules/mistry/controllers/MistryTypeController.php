@@ -59,23 +59,30 @@ class MistryTypeController extends Controller
      * @return mixed
      */
     public function actionCreate()
-    {
-        $model = new MistryType();
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
+           $model = new MistryType();
 
-        if ($model->load(Yii::$app->request->post())) {
-            
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Added.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Add.');
+            if ($model->load(Yii::$app->request->post())) {
+                
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Added.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Add.');
+                }
+                return $this->redirect(['index']);
+
+            } else { 
+                return $this->renderAjax('create', [
+                    'model' => $model,
+                ]);
             }
-            return $this->redirect(['index']);
-
-        } else { 
-            return $this->renderAjax('create', [
-                'model' => $model,
-            ]);
         }
+        
     }
 
     /**
@@ -85,23 +92,29 @@ class MistryTypeController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post()) ) {
-
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', ' Successfully Updated.');
-            }else{
-                Yii::$app->session->setFlash('error', ' Fail to Update.');
-            }
-
-            return $this->redirect(['index']);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->renderAjax('update', [
-                'model' => $model,
-            ]);
-        }
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post()) ) {
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', ' Successfully Updated.');
+                }else{
+                    Yii::$app->session->setFlash('error', ' Fail to Update.');
+                }
+
+                return $this->redirect(['index']);
+            } else {
+                return $this->renderAjax('update', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**

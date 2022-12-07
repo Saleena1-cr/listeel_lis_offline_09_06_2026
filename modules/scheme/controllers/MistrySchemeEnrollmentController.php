@@ -77,71 +77,78 @@ class MistrySchemeEnrollmentController extends Controller
     // }
 
     public function actionCreate($id)
-    {
-        $model = new MistrySchemeEnrollment();
-
-        $model_mistry_scheme = MistryScheme::findOne($id);
-
-        //Calculate mistry point
-        // $mistry_eligible_arr = Mistry::find()->select('mistry.id')->leftJoin('mistry_type', 'mistry_type.id = mistry.mistry_type_id')->where(['mistry.status' => 1])->andWhere(['mistry_type.can_enroll_scheme' => 1]);
-
-        $mistry_points = MistryPoint::find()->asArray()->select('mistry_point.mistry_id, mistry.name as name, SUM(mistry_point.point) as point')->leftJoin('mistry', 'mistry.id = mistry_point.mistry_id')->where(['mistry_point.approval' => 'Pending'])->andWhere(['mistry_point.redeemed' => 0])->groupBy(['mistry_point.mistry_id'])->all(); 
-
-        $mistry_point_arr = '';
-        foreach ($mistry_points as $mistry_val) {
-            
-            // change point from mistry_scheme to mistry_scheme_reward cost_cp in API.
-            if($model_mistry_scheme->point <= $mistry_val['point']){
-                $mistry_point_arr[] = $mistry_val;
-            }
-        }
-
-         if ($model->load(Yii::$app->request->post())) {
-
-            if(count($model->mistry_id) > 0){
-                $flag = 0;
-                $transaction = Yii::$app->db->beginTransaction();
-
-                foreach ($model->mistry_id as $k => $val) {
-
-                    //Check mistry already added. then skip
-                    $mistry_aready_check = MistrySchemeEnrollment::find()->where(['mistry_scheme_id' => $model->mistry_scheme_id,'mistry_id' => $val, 'status' => 1])->one();
-                    if($mistry_aready_check){
-                        $flag++;
-                        continue;
-                    }
-
-                    $model_mistry_scheme_insert = new MistrySchemeEnrollment();
-                    $model_mistry_scheme_insert->mistry_scheme_id = $model->mistry_scheme_id;
-                    $model_mistry_scheme_insert->mistry_id = $val;
-                    if($model_mistry_scheme_insert->save(false)) {
-                        $flag++;
-                    }
-                }
-
-                if($flag == count($model->mistry_id)) {
-                     $transaction->commit();
-                    Yii::$app->session->setFlash('success', ' Successfully Added.');
-                }else{
-                    $transaction->rollBack();
-                    Yii::$app->session->setFlash('error', ' Fail to Add.');
-                }
-
-            }else {
-                Yii::$app->session->setFlash('error', 'Please select mistry to add. Fail to Add.');
-            }
-                
-            return $this->redirect(['index','id' => $id]);    
-
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
 
-            $model->mistry_scheme_id = $id;
-            return $this->renderAjax('_form', [
-                'model' => $model,
-                'model_mistry_scheme' => $model_mistry_scheme,
-                'mistry_point_arr' => $mistry_point_arr,
-            ]);
-        }
+            $model = new MistrySchemeEnrollment();
+
+            $model_mistry_scheme = MistryScheme::findOne($id);
+
+            //Calculate mistry point
+            // $mistry_eligible_arr = Mistry::find()->select('mistry.id')->leftJoin('mistry_type', 'mistry_type.id = mistry.mistry_type_id')->where(['mistry.status' => 1])->andWhere(['mistry_type.can_enroll_scheme' => 1]);
+
+            $mistry_points = MistryPoint::find()->asArray()->select('mistry_point.mistry_id, mistry.name as name, SUM(mistry_point.point) as point')->leftJoin('mistry', 'mistry.id = mistry_point.mistry_id')->where(['mistry_point.approval' => 'Pending'])->andWhere(['mistry_point.redeemed' => 0])->groupBy(['mistry_point.mistry_id'])->all(); 
+
+            $mistry_point_arr = '';
+            foreach ($mistry_points as $mistry_val) {
+                
+                // change point from mistry_scheme to mistry_scheme_reward cost_cp in API.
+                if($model_mistry_scheme->point <= $mistry_val['point']){
+                    $mistry_point_arr[] = $mistry_val;
+                }
+            }
+
+             if ($model->load(Yii::$app->request->post())) {
+
+                if(count($model->mistry_id) > 0){
+                    $flag = 0;
+                    $transaction = Yii::$app->db->beginTransaction();
+
+                    foreach ($model->mistry_id as $k => $val) {
+
+                        //Check mistry already added. then skip
+                        $mistry_aready_check = MistrySchemeEnrollment::find()->where(['mistry_scheme_id' => $model->mistry_scheme_id,'mistry_id' => $val, 'status' => 1])->one();
+                        if($mistry_aready_check){
+                            $flag++;
+                            continue;
+                        }
+
+                        $model_mistry_scheme_insert = new MistrySchemeEnrollment();
+                        $model_mistry_scheme_insert->mistry_scheme_id = $model->mistry_scheme_id;
+                        $model_mistry_scheme_insert->mistry_id = $val;
+                        if($model_mistry_scheme_insert->save(false)) {
+                            $flag++;
+                        }
+                    }
+
+                    if($flag == count($model->mistry_id)) {
+                         $transaction->commit();
+                        Yii::$app->session->setFlash('success', ' Successfully Added.');
+                    }else{
+                        $transaction->rollBack();
+                        Yii::$app->session->setFlash('error', ' Fail to Add.');
+                    }
+
+                }else {
+                    Yii::$app->session->setFlash('error', 'Please select mistry to add. Fail to Add.');
+                }
+                    
+                return $this->redirect(['index','id' => $id]);    
+
+            } else {
+
+                $model->mistry_scheme_id = $id;
+                return $this->renderAjax('_form', [
+                    'model' => $model,
+                    'model_mistry_scheme' => $model_mistry_scheme,
+                    'mistry_point_arr' => $mistry_point_arr,
+                ]);
+            }
+        }    
 
     }
 
@@ -152,16 +159,23 @@ class MistrySchemeEnrollmentController extends Controller
      * @return mixed
      */
     public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
         } else {
-            return $this->render('update', [
-                'model' => $model,
-            ]);
-        }
+
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('update', [
+                    'model' => $model,
+                ]);
+            }
+        }    
     }
 
     /**
@@ -194,26 +208,40 @@ class MistrySchemeEnrollmentController extends Controller
     }
 
     public function actionRemove($id)
-    {
-        $model = $this->findModel($id);
-        $model->status = 0;
-        if ($model->save(false)) {
-            Yii::$app->session->setFlash('success', ' Successfully Deleted.');
-        }else{
-            Yii::$app->session->setFlash('error', ' Fail to Delete.');
-        }
-        return $this->redirect(Yii::$app->request->referrer);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
+
+            $model = $this->findModel($id);
+            $model->status = 0;
+            if ($model->save(false)) {
+                Yii::$app->session->setFlash('success', ' Successfully Deleted.');
+            }else{
+                Yii::$app->session->setFlash('error', ' Fail to Delete.');
+            }
+            return $this->redirect(Yii::$app->request->referrer);
+        }    
     }
 
     public function actionCollect($id)
-    {
-        $model = $this->findModel($id);
-        $model->collected = 1;
-        if ($model->save(false)) {
-            Yii::$app->session->setFlash('success', ' Successfully Collected.');
-        }else{
-            Yii::$app->session->setFlash('error', ' Fail to Collect.');
-        }
-        return $this->redirect(Yii::$app->request->referrer);
+    {   
+        $connected = @fsockopen("liandsons.com", 80); 
+        if (!$connected){
+            Yii::$app->getSession()->setFlash('error',"No Internet Connection");
+            return $this->redirect(Yii::$app->request->referrer);
+        } else {
+
+            $model = $this->findModel($id);
+            $model->collected = 1;
+            if ($model->save(false)) {
+                Yii::$app->session->setFlash('success', ' Successfully Collected.');
+            }else{
+                Yii::$app->session->setFlash('error', ' Fail to Collect.');
+            }
+            return $this->redirect(Yii::$app->request->referrer);
+        }    
     }
 }
