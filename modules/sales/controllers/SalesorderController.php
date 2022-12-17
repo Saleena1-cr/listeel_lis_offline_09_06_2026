@@ -2428,7 +2428,7 @@ class SalesorderController extends Controller
                 
                 // Insert data into sales order
                 
-                $salesOrder = Yii::$app->db2->createCommand('INSERT INTO sales_order(id, client_id, date, status, payment_mode,reffer_by,total_amount) VALUES("'.$so_id.'",  "'.$client_id.'", "'.date('Y-m-d H:i:s').'", "Loading", "'.$salesPayment->sales_payment_mode.'","'.$modelSalesOrder->refer_by.'","'.$salesOrderInvoice->sales_order_invoice_amount.'")');
+                $salesOrder = Yii::$app->db2->createCommand('INSERT INTO sales_order(id, client_id, date, status, payment_mode,reffer_by,total_amount,offline_sales_order_id,offline_sales_order_no) VALUES("'.$so_id.'",  "'.$client_id.'", "'.date('Y-m-d H:i:s').'", "Loading", "'.$salesPayment->sales_payment_mode.'","'.$modelSalesOrder->refer_by.'","'.$salesOrderInvoice->sales_order_invoice_amount.'","'.$modelSalesOrder->id.'","'.$modelSalesOrder->sales_order_no.'")');
                 //$so_id
                 if ( $salesOrder->execute() ) {
                     $items = SalesItem::findAll(['sales_order_id' => $modelSalesOrder->id]);
