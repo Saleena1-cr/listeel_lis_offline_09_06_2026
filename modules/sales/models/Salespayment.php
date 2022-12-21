@@ -80,23 +80,17 @@ class Salespayment extends \yii\db\ActiveRecord
         return $this->hasOne(SalesOrderInvoice::className(), ['id' => 'sales_order_invoice_id']);
     }
 	
-	public function sendSms($mobile,$text)
+	public function sendSms($mobile,$text,$template_id=null)
     {
+        if (!$template_id) return;
 
-            $url = 'http://sms.bulksmsserviceproviders.com/api/send_http.php';
-            $myvars = 'authkey=396db3bf62b49896deab60a4eab59ee7&mobiles='.$mobile.'&message='.$text.'&sender=LISONS&route=B';
-
-            $ch = curl_init( $url );
-            curl_setopt( $ch, CURLOPT_POST, 1);
-            curl_setopt( $ch, CURLOPT_POSTFIELDS, $myvars);
-            curl_setopt( $ch, CURLOPT_FOLLOWLOCATION, 1);
-            curl_setopt( $ch, CURLOPT_HEADER, 0);
-            curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1);
-
-            $response = curl_exec( $ch );
-
-            /*$curl_connection = curl_init('http://sms.bulksmsserviceproviders.com/api/send_http.php?authkey=4225ded355d45706b251efce9c603d86&mobiles='.$mobile.'&message='.urlencode($text).'&sender=LISONS&route=B');
-            
-            $result = curl_exec($curl_connection);*/
+        $url = 'http://sms.bulksmsserviceproviders.com/api/send_http.php?authkey=396db3bf62b49896deab60a4eab59ee7&mobiles='.$mobile.'&message='.$text.'&sender=LISONS&route=B&Template_ID='.$template_id;
+        $ch =curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true
+        ]);
+        $result = curl_exec($ch);
+        curl_close($ch);
     }
 }

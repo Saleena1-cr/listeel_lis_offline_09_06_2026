@@ -320,7 +320,6 @@ class SalesOrderOnlineController extends Controller
 						
 						$salesModel->item_id = $item->item_id;
 						$salesModel->sales_item_uom = $item->sales_item_uom;
-						// $sales_item_qty_requested = $item->sales_item_qty;
 						$salesModel->sales_item_qty_requested = $item->sales_item_qty;
 						$salesModel->sales_item_qty = $item->sales_item_qty;
 						

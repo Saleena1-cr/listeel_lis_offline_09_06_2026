@@ -81,8 +81,8 @@ class Recovery extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Branch::className(), ['id' => 'branch_id']);
     }
-	
-	public function sendSms($mobile,$text,$template_id=null)
+    
+    public function sendSms($mobile,$text,$template_id=null)
      {
         if (!$template_id) return;
 

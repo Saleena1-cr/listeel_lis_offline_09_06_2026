@@ -273,10 +273,9 @@ class RecoveryController extends Controller
                                 //$model->save(false) again to update the selected_sales_order
                                 if($modelsEntries->save(false) && $model->save(false)){
                                         $transaction->commit();
-										$customer = Customer::findOne(['id' => $model->cr_id]); 
+                                        $customer = Customer::findOne(['id' => $model->cr_id]); 
     
-                                        // $text = "Receipt No.: ".$model->receipt_no."%0D%0AReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.%0D%0ATeam%0D%0ALIANDSONS ENTERPRISES";
-                                        // $model->sendSms($customer->customer_phone,$text);
+                                        //$text="Reciept No. : ".$model->receipt_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->amount." through ".$model->payment_mode." payment on account of due clearance.\nTeam\n LI AND SONS\nENTEPRISES";
                                         $text = "Receipt No. ".$model->receipt_no." Receive with thanks from ".$customer->customer_name." a sum of Rs. ".$model->amount." through ".$model->payment_mode." payment on account of due clearance. Thank You. - M/S L.I. & SONS ENTERPRISES";
                                         $template_id = '1507166807308569374';
                                         $model->sendSms($customer->customer_phone,urlencode($text), $template_id);

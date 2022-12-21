@@ -87,7 +87,7 @@ class ExpenditureController extends Controller
             }
             $fc_expense_request = Yii::$app->db2->createCommand("SELECT * FROM fuel_request WHERE id=".$id)->queryOne();
             $model->branch_id = 1; // assign to default brach khurai
-            $model->d_ledger_id = '4184';
+            $model->d_ledger_id = '4275';
             $model->amount = $fc_expense_request['cash_grant'];
             $model->fuel_charge_expense_request_id = $id;
             $model->remark = "Vehicle fuel charge request";
@@ -109,52 +109,51 @@ class ExpenditureController extends Controller
             $model->amount = $lc_expense_request['total_amount'];
             $model->labour_charge_expense_request_id = $id;
         }
-
         if ($model->load(Yii::$app->request->post()))
         {
             //-------acounting start here-------------------------
             $transaction = Yii::$app->db->beginTransaction();
-			echo "model load success"; echo "<br/>";
+            echo "model load success"; echo "<br/>";
             try
                {
-				   //echo "try success"; echo "<br/>";
-				   //echo "expenditure_no=".$model->expenditure_no; echo "<br/>";
-				   //echo "branch_id=".$model->branch_id; echo "<br/>";
+                   //echo "try success"; echo "<br/>";
+                   //echo "expenditure_no=".$model->expenditure_no; echo "<br/>";
+                   //echo "branch_id=".$model->branch_id; echo "<br/>";
                     if($model->validate())
                     {
-						echo "validate success"; echo "<br/>";
-						
+                        echo "validate success"; echo "<br/>";
+                        
                         //------assingning value to the expenditure number if blank-----
                         if($model->expenditure_no == null || $model->expenditure_no == "")
-							{
-								echo "expenditure_no = null success"; echo "<br/>";
+                            {
+                                echo "expenditure_no = null success"; echo "<br/>";
                                 $today=date('Y-m-d');
                                 $counter_order_no=Counterdailly::findOne("expenditure_no");
                                 if($counter_order_no == null){
-									//echo "counter number =null success"; echo "<br/>";
+                                    //echo "counter number =null success"; echo "<br/>";
                                     $counter_order_no = new Counterdailly();
                                     $counter_order_no->field_name = 'expenditure_no';
                                     $counter_order_no->day = date('Y-m-d');
                                 }
                                 if($counter_order_no->day==$today)
                                     {
-										//echo "counter_order_no= today success"; echo "<br/>";
+                                        //echo "counter_order_no= today success"; echo "<br/>";
                                     $counter_order_no->value = $counter_order_no->value+1;
                                     }
                                 else
                                     {
-										//echo "else counter_order_no == today"; echo "<br/>";
+                                        //echo "else counter_order_no == today"; echo "<br/>";
                                     $counter_order_no->value = 1;
                                     $counter_order_no->day = $today;
                                     }
                                 $model->expenditure_no="EXP".date('dmy').$counter_order_no->value;
                                 $counter_order_no->save(false);
-								//echo "model save success"; echo "<br/>";
+                                //echo "model save success"; echo "<br/>";
                             }
                         //----------end of assigning the value--------------------------
                         if($flag = $model->save(false))
                         {
-							//echo "model save success"; echo "<br/>";
+                            //echo "model save success"; echo "<br/>";
                             $name =  "Payment";
                             $entryType = Entrytypes::findOne(['label' => $name]);
                             $modelEntries->entrytype_id     = $entryType->id;
@@ -166,10 +165,10 @@ class ExpenditureController extends Controller
                                     ->where(['number' => Entries::find()->where(['entrytype_id'=>$entryType->id])->max('number')])
                                     ->one();
                             if($max != null) {
-								//echo "if max !=null success"; echo "<br/>";
+                                //echo "if max !=null success"; echo "<br/>";
                                 $modelEntries->number = $max->number + 1;
                             }else{
-								//echo "else max == null"; echo "<br/>";
+                                //echo "else max == null"; echo "<br/>";
                                 $modelEntries->number = 1;
                             }
 
@@ -236,41 +235,41 @@ class ExpenditureController extends Controller
                                 )->execute();
                             }
                             Yii::$app->session->setFlash('success', 'Expenditure successfully created!');
-							//echo "transaction commit success"; echo "<br/>";
+                            //echo "transaction commit success"; echo "<br/>";
                             $transaction->commit();
                             return $this->redirect(['view', 'id' => $model->id]);
                         }
                     }else{
-						/* code for testing
-						echo "validation fail "; echo "<br/>";
-						echo "expenditure_no=".$model->expenditure_no; echo "<br/>";
-						echo "status=".$model->status; echo "<br/>";
-						echo "branch_id=".$model->branch_id; echo "<br/>";
-						echo "c_ledger_id=".$model->c_ledger_id; echo "<br/>";
-						echo "d_ledger_id=".$model->d_ledger_id; echo "<br/>";
-						echo "amount=".$model->amount; echo "<br/>";
-						echo "updated_by=".$model->updated_by; echo "<br/>";
-						echo "status=".$model->status; echo "<br/>";
-						echo "updated_on=".$model->updated_on; echo "<br/>";
-						
-						*/
-						
-						
-						
+                        /* code for testing
+                        echo "validation fail "; echo "<br/>";
+                        echo "expenditure_no=".$model->expenditure_no; echo "<br/>";
+                        echo "status=".$model->status; echo "<br/>";
+                        echo "branch_id=".$model->branch_id; echo "<br/>";
+                        echo "c_ledger_id=".$model->c_ledger_id; echo "<br/>";
+                        echo "d_ledger_id=".$model->d_ledger_id; echo "<br/>";
+                        echo "amount=".$model->amount; echo "<br/>";
+                        echo "updated_by=".$model->updated_by; echo "<br/>";
+                        echo "status=".$model->status; echo "<br/>";
+                        echo "updated_on=".$model->updated_on; echo "<br/>";
+                        
+                        */
+                        
+                        
+                        
                         $transaction->rollBack();
-						return $this->render('create', [
-							'model' => $model,
-							]);
+                        return $this->render('create', [
+                            'model' => $model,
+                            ]);
                         Yii::$app->getSession()->setFlash("error","Failed in validation.");
                     }
                 }catch(Exception $e){
-					echo "catch "; echo "<br/>";
+                    echo "catch "; echo "<br/>";
                     $transaction->rollBack();
                 }
         } 
         else 
         {
-			echo "model load fail"; echo "<br/>";
+            echo "model load fail"; echo "<br/>";
             return $this->render('create', [
                 'model' => $model,
                 'id' => $id,

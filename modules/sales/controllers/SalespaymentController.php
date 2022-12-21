@@ -109,17 +109,18 @@ class SalespaymentController extends Controller
 		                	$cash_ledger = Ledgers::FindOne(['code' => 'Bank']);
 		                	}
 		                $entry_type = Entrytypes::FindOne(['label' => 'receipt']);
-		                $remark = $model->sales_payment_remarks;
-		                $customer = Customer::findOne($salesorder->customer_id);
-		                $customer_ledger = Ledgers::findOne(['name'=>$customer->customer_name]);
-						$payment_entries = new Entries();
-						$payment_entries->getCreateEntries($entry_type->id,$model->sales_payment_amt,$remark,$salesorder->sales_order_no,$customer_ledger->id,$cash_ledger->id);
-						
+                        $remark = $model->sales_payment_remarks;
+                        $customer = Customer::findOne($salesorder->customer_id);
+                        $customer_ledger = Ledgers::findOne(['name'=>$customer->customer_name]);
+                        $payment_entries = new Entries();
+                        $payment_entries->getCreateEntries($entry_type->id,$model->sales_payment_amt,$remark,$salesorder->sales_order_no,$customer_ledger->id,$cash_ledger->id);
+                        
     
-						//$text="Salesorder No.: ".$salesorder->sales_order_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->sales_payment_amt." through ".$model->sales_payment_mode." payment.\nTeam\n LI AND SONS\nENTEPRISES";
+                        //$text="Salesorder No.: ".$salesorder->sales_order_no."\nReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->sales_payment_amt." through ".$model->sales_payment_mode." payment.\nTeam\n LI AND SONS\nENTEPRISES";
 
-						$text = "Salesorder No.: ".$salesorder->sales_order_no."%0D%0AReceive with thanks from ".$customer->customer_name." a sum of Rs ".$model->sales_payment_amt." through ".$model->sales_payment_mode." payment.%0D%0ATeam%0D%0ALIANDSONS ENTERPRISES";
-						$model->sendSms($customer->customer_phone,$text);
+                        $text = "Dear ".$customer->customer_name.", we have received a sum of Rs. ".$model->sales_payment_amt." via ".$model->sales_payment_mode." payment for sales order no. ".$salesorder->sales_order_no.". Thank You. - L. I. AND SONS ENTERPRISES";
+                        $template_id = '1507165995538472533';
+                        $model->sendSms($customer->customer_phone,urlencode($text),$template_id);
 					
 					return $this->redirect(['salesorder/view', 'id' => $salesorderinvoice->sales_order_id]);
 				}
