@@ -10,6 +10,8 @@ use app\modules\mistry\models\MistryType;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use app\modules\setup\models\ItemSearch;
+use app\modules\setup\models\CustomerSearch;
 
 /**
  * MistryController implements the CRUD actions for Mistry model.
@@ -143,17 +145,26 @@ class MistryController extends Controller
         }    
     }
 
-    /**
-     * Deletes an existing Mistry model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionDelete($id)
-    {
-        $this->findModel($id)->delete();
+    public function actionItemPoints() {
+        $searchModel = new ItemSearch();
+        $searchModel->item_active_status = 'y';
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
-        return $this->redirect(['index']);
+        return $this->render('item-points', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    public function actionProjects() {
+        $searchModel = new CustomerSearch();
+        $searchModel->customer_active_status = 'y';
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        return $this->render('projects', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
     }
 
     /**

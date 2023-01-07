@@ -258,7 +258,7 @@ class DefaultController extends Controller
         // Query for getting Item list
 		$query_item = new \yii\db\Query();		
 		$item_list=$query_item->select("id,item_code")
-		->FROM('`item`')
+		->FROM('`item`')->where(['item_active_status' => 'y'])
 		->orderby('id asc')
 		->all();
 		// Query for getting Branch code
@@ -475,7 +475,7 @@ class DefaultController extends Controller
         // Query for getting Item list
 		$query_item = new \yii\db\Query();		
 		$item_list=$query_item->select("id,item_code")
-		->FROM('`item`')
+		->FROM('`item`')->where(['item_active_status' => 'y'])
 		->orderby('id asc')
 		->all();
 		// Query for getting Branch code
@@ -698,7 +698,7 @@ class DefaultController extends Controller
 		// Query for getting Item list
 		$query_item = new \yii\db\Query();		
 		$item_list=$query_item->select("id,item_code")
-		->FROM('`item`')
+		->FROM('`item`')->where(['item_active_status' => 'y'])
 		->orderby('id asc')
 		->all();
 		
@@ -1398,7 +1398,7 @@ class DefaultController extends Controller
         $query4 = new \yii\db\Query();
 		
 		$item_list=$query4->select("id,item_code")
-		->FROM('`item`')
+		->FROM('`item`')->where(['item_active_status' => 'y'])
 		->orderby('item_desc asc')
 		->all();	
 		
@@ -1964,7 +1964,7 @@ class DefaultController extends Controller
         $query4 = new \yii\db\Query();
 		
 		$item_list=$query4->select("id,item_code")
-		->FROM('`item`')
+		->FROM('`item`')->where(['item_active_status' => 'y'])
 		->orderby('item_desc asc')
 		->all();
 
@@ -2720,7 +2720,7 @@ class DefaultController extends Controller
         $query4 = new \yii\db\Query();
 		
 		$item_list=$query4->select("id,item_code")
-		->FROM('`item`')
+		->FROM('`item`')->where(['item_active_status' => 'y'])
 		->orderby('item_desc asc')
 		->all();	
 		
@@ -3754,7 +3754,7 @@ si.`sales_item_cost_price`,si.`sales_item_price_with_tax`')
 		// Query for getting Item list
 		$query_item = new \yii\db\Query();		
 		$item_list=$query_item->select("id,item_code")
-		->FROM('`item`')
+		->FROM('`item`')->where(['item_active_status' => 'y'])
 		->orderby('id asc')
 		->all();
 		// Query for getting Branch code

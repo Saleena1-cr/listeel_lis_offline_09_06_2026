@@ -42,7 +42,9 @@ $this->registerJs($js);
 <?php $initial_key = 0; $new_check = true;  $key_index = 0; $first = true; ?>   
 
 <div class="item-form">
-    <p class="text-danger">Point per Unit (<?= $modelProduct->uom != '' ? $uom_arr[$modelProduct->uom] : '-' ?>)</p>
+    <p class="text-danger">Point per Unit
+        <!-- (<?= $modelProduct->uom != '' ? $uom_arr[$modelProduct->uom] : '-' ?>) -->
+    </p>
     <div class="customer-form">
         <?php $form = ActiveForm::begin(['id' => 'dynamic-form']); ?>
 
@@ -111,30 +113,30 @@ $this->registerJs($js);
                      <div class="col-md-3">
                          <div class="row">
                              <div class="col-md-6">
-                                 Point
+                                 Commission Point
                              </div>
                              <div class="col-md-6">
-                                 Ticker Point
+                                 Ticket Point
                              </div>
                          </div>
                      </div>
                      <div class="col-md-3">
                         <div class="row">
                              <div class="col-md-6">
-                                 Point
+                                 Commission Point
                              </div>
                              <div class="col-md-6">
-                                 Ticker Point
+                                 Ticket Point
                              </div>
                          </div>
                      </div>
                      <div class="col-md-3">
                          <div class="row">
                              <div class="col-md-6">
-                                 Point
+                                 Commission Point
                              </div>
                              <div class="col-md-6">
-                                 Ticker Point
+                                 Ticket Point
                              </div>
                          </div>
                      </div>

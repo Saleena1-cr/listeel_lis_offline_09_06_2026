@@ -130,10 +130,26 @@ else
                 							  '<li class="divider"></li>'],
                 							 //['label' => 'Audit Module', 'url' => 'index.php?r=audit'],
                                ];
-                               $menuItems [] = ['label' => 'Data BackUp', 'url' => ['/purchase/purchase-order/backup']];
+                               $menuItems [] = ['label' => 'DB BKP', 'url' => ['/purchase/purchase-order/backup']];
                     }else{
 					$menuItems []= ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'];
                     }
+
+                if(Yii::$app->user->can('admin') || Yii::$app->user->can('Mistry Module')){
+				    $menuItems []= [
+					    'label' => 'Mistry', 'items' => [
+					    	['label' => 'Scheme', 'url' => 'index.php?r=scheme/mistry-scheme/index'],
+					    	['label' => 'Lottery', 'url' => 'index.php?r=lottery/mistry-lottery/index'],
+					    	['label' => 'Mistry List', 'url' => 'index.php?r=mistry/mistry/index'],
+					    	['label' => 'Customer Projects', 'url' => 'index.php?r=mistry/mistry/projects'],
+					    	['label' => 'Item Point Settings', 'url' => 'index.php?r=mistry/mistry/item-points'],
+					    	['label' => 'Grade Point Settings', 'url' => 'index.php?r=mistry/mistry-grade-setting/index'],
+					    	['label' => 'Mistry Grades', 'url' => 'index.php?r=mistry/mistry-grade/index'],
+					    	['label' => 'Mistry Types', 'url' => 'index.php?r=mistry/mistry-type/index'],
+					    	['label' => 'View Order Requests', 'url' => 'index.php?r=mistry/mistry-view-orders/index'],
+					    ]
+					];
+				}
 
 			    $menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
                      

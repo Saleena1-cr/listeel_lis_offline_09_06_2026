@@ -45,7 +45,7 @@ $mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->all(), 'i
             ]);?>
         </div>
         <div class="col-md-12">
-       description     <?= $form->field($model, 'end_date')->widget(
+            <?= $form->field($model, 'end_date')->widget(
                 DatePicker::className(), [
                     'template' => '{addon}{input}',
                     'clientOptions' => [
@@ -55,7 +55,7 @@ $mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->all(), 'i
             ]);?>
         </div>
         <div class="col-md-12">
-            <?= Html::Button('Sent OTP to Customer ' , ['id' => 'otp_sent_btn', 'class' => 'btn btn-danger btn-block', 'data-cust' => $customerModel->id ]) ?>
+            <?= Html::Button('Send OTP to Customer ' , ['id' => 'otp_sent_btn', 'class' => 'btn btn-danger btn-block', 'data-cust' => $customerModel->id ]) ?>
             <div class="text-center d-none" id="otp_message" style="margin-top: 8px;"></div>
         </div>
         <div class="d-none" id="otp_verify">
