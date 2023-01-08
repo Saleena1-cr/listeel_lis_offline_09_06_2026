@@ -46,7 +46,7 @@ $button_color_arr = [ 'In progress' => 'warning', 'Completed' => 'success', 'Can
             [
                 'attribute' =>  'start_date',
                 'value' => function($model){
-                    return date('d-M-Y', strtotime($model->start_date));
+                    return $model->start_date ? date('d-M-Y', strtotime($model->start_date)) : null;
                 },
                 'format' => 'raw',
                 'filter' =>  DatePicker::widget([
@@ -62,7 +62,7 @@ $button_color_arr = [ 'In progress' => 'warning', 'Completed' => 'success', 'Can
             [
                 'attribute' =>  'end_date',
                 'value' => function($model){
-                    return date('d-M-Y', strtotime($model->end_date));
+                    return $model->end_date ? date('d-M-Y', strtotime($model->end_date)) : null;
                 },
                 'format' => 'raw',
                 'filter' =>  DatePicker::widget([
