@@ -230,8 +230,8 @@ class StockDeliveryController extends Controller
     public function actionCalculateMistryPoint($sale_order_id,$sale_customer_id,$sale_date){
 
     	$order_exist = MistryPoint::find()->where(['sales_order_id' => $sale_order_id])->exists();
-    	// if(!$order_exist){
-    	if($order_exist){	
+    	if(!$order_exist){
+    	// if($order_exist){	
 
     		$customer_project_model = ClientDetailsMistryProject::find()->asArray()->where(['customer_id' => $sale_customer_id, 'status' => 1])->andFilterWhere(['<=','date(start_date)',$sale_date])->all(); 
 
@@ -281,7 +281,7 @@ class StockDeliveryController extends Controller
 									$mistryPointModel->ticket_point = $particular_mistry_ticket_point;
 									$mistryPointModel->original_ticket_point = $particular_mistry_ticket_point;
 									
-									// $mistryPointModel->save(false);
+									$mistryPointModel->save(false);
 								}
 							}
 
