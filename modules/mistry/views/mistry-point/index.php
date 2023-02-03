@@ -11,6 +11,7 @@ use app\modules\lottery\models\MistryLotteryEnrollment;
 use app\modules\project\models\ClientDetailsMistryProject;
 use app\modules\project\models\ProjectMistry;
 use app\modules\sales\models\Salesorder;
+use app\modules\setup\models\Itemtype;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\mistry\models\MistryPointSearch */
@@ -18,6 +19,8 @@ use app\modules\sales\models\Salesorder;
 
 $this->title = 'Mistry Points';
 $this->params['breadcrumbs'][] = $this->title;
+
+$product_types = ArrayHelper::map(Itemtype::find()->select('id, item_type')->all(), 'id', 'item_type');
 
 $mistry_enroll_scheme = Mistry::find()->select('mistry_type.can_enroll_scheme')->asArray()->leftJoin('mistry_type','mistry_type.id = mistry.mistry_type_id')->where(['mistry.id' => $mistry_id])->one();
 
@@ -27,7 +30,7 @@ $subquery_project = ProjectMistry::find()->asArray()->select('client_details_pro
 
 $client_project_arr = ArrayHelper::map(ClientDetailsMistryProject::find()->asArray()->where(['status' => 1])->andWhere(['in', 'id', $subquery_project])->all(), 'id', 'name');
 
-$status = ['Pending' => 'Pending', 'Approved' => 'Approved', 'Cancelled' => 'Cancelled'];
+$status = ['Pending' => 'Approval pending', 'Approved' => 'Approved', 'Cancelled' => 'Cancelled'];
 $status_color = ['Pending' => 'warning', 'Approved' => 'primary', 'Cancelled' => 'danger'];
 
 $redeem = ['0' => 'No', '1' => 'Yes'];
@@ -67,14 +70,14 @@ $model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_en
             ['class' => 'yii\grid\SerialColumn'],
 
             // 'id',
-            [
-                'attribute' => 'mistry_id',
-                'label' => 'Name',
-                'value' => function($model)use($mistry_arr){
-                    return $mistry_arr[$model->mistry_id];
-                },
-                'filter' => false,
-            ],
+            // [
+            //     'attribute' => 'mistry_id',
+            //     'label' => 'Name',
+            //     'value' => function($model)use($mistry_arr){
+            //         return $mistry_arr[$model->mistry_id];
+            //     },
+            //     'filter' => false,
+            // ],
             [
                 'attribute' => 'client_details_project_id',
                 'label' => 'Project',
@@ -87,8 +90,9 @@ $model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_en
                 'attribute' => 'sales_order_id',
                 'label' => 'Sales Order no (Offline)',
                 'value' => function($model){
-                    return Salesorder::findOne(['id' => $model->sales_order_id])->sales_order_no;
+                    return Html::a(Salesorder::findOne(['id' => $model->sales_order_id])->sales_order_no, ['/sales/salesorder/view', 'id' => $model->sales_order_id], ['target' => '_blank']);
                 },
+                'format' => 'raw',
                 'filter' => false,
             ],
             [
@@ -98,6 +102,12 @@ $model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_en
                     return date('d-M-Y',strtotime(Salesorder::findOne(['id' => $model->sales_order_id])->created_date));
                 },
                 'filter' => false,
+            ],
+            [
+                'attribute' => 'product_type_id',
+                'value' => function($model) use($product_types) {
+                    return isset($product_types[$model->product_type_id]) ? $product_types[$model->product_type_id] : $model->product_type_id;
+                }
             ],
             [
                 'attribute' => 'point',
@@ -118,35 +128,35 @@ $model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_en
                 'footer' => '<p class="text-danger" style="font-weight:bold;">Total = '. MistryPoint::getTotal($dataProvider->models, 'ticket_point') . '</p>',
             ],
 
-            // [
-            //     'attribute' => 'approval',
-            //     'label' => 'Status',
-            //     'headerOptions' => ['style' => 'text-align: center !important;'],
-            //     'contentOptions' => ['style' => 'text-align: center !important;'],
-            //     'format' => 'raw',
-            //     'value' => function($model)use($status,$status_color){
-            //         return Html::button($model->approval,['header' => 'Approve Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/approve-status&id='.$model->id), 'class' => 'btn btn-'.$status_color[$model->approval].' btn-xm openModal']);
-            //     },
-            //     'filter' => $status,
-            // ],
+            [
+                'attribute' => 'approval',
+                'label' => 'Status',
+                'headerOptions' => ['style' => 'text-align: center !important;'],
+                'contentOptions' => ['style' => 'text-align: center !important;'],
+                'format' => 'raw',
+                'value' => function($model)use($status,$status_color){
+                    return Html::button($status[$model->approval],['header' => 'Approve Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/approve-status&id='.$model->id), 'class' => 'btn btn-'.$status_color[$model->approval].' btn-xm openModal']);
+                },
+                'filter' => $status,
+            ],
 
-            // [
-            //     'attribute' => 'redeemed',
-            //     'label' => 'Redeem',
-            //     'headerOptions' => ['style' => 'text-align: center !important;'],
-            //     'contentOptions' => ['style' => 'text-align: center !important;'],
-            //     'format' => 'raw',
-            //     'value' => function($model)use($redeem,$redeem_color,$mistry_enroll_scheme){
+            [
+                'attribute' => 'redeemed',
+                'label' => 'Redeem',
+                'headerOptions' => ['style' => 'text-align: center !important;'],
+                'contentOptions' => ['style' => 'text-align: center !important;'],
+                'format' => 'raw',
+                'value' => function($model)use($redeem,$redeem_color,$mistry_enroll_scheme){
 
-            //         if($mistry_enroll_scheme['can_enroll_scheme']){
-            //             return Html::button($redeem[$model->redeemed],['url' => '#', 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm', 'title' => 'Redeem by scheme', 'style' => 'cursor:default;']);
-            //         }else{
-            //             return Html::button($redeem[$model->redeemed],['header' => 'Redeem Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/redeem-status&id='.$model->id), 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm openModal']);
-            //         }
-            //     },
-            //     'filter' => $redeem,
-            //     'visible' => $mistry_enroll_scheme['can_enroll_scheme'] == 1 ? false : true,
-            // ],
+                    if($mistry_enroll_scheme['can_enroll_scheme']){
+                        return Html::button($redeem[$model->redeemed],['url' => '#', 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm', 'title' => 'Redeem by scheme', 'style' => 'cursor:default;']);
+                    }else{
+                        return Html::button($redeem[$model->redeemed],['header' => 'Redeem Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/redeem-status&id='.$model->id), 'class' => 'btn btn-'.$redeem_color[$model->redeemed].' btn-xm openModal']);
+                    }
+                },
+                'filter' => $redeem,
+                'visible' => $mistry_enroll_scheme['can_enroll_scheme'] == 1 ? false : true,
+            ],
             // ['class' => 'yii\grid\ActionColumn'],
         ],
     ]); ?>

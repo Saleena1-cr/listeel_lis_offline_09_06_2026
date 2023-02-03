@@ -9,7 +9,7 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'approval')->dropDownList(['Pending' => 'Pending', 'Approved' => 'Approve', 'Cancelled' => 'Cancel', ], ['class' => 'form-control']) ?>
+    <?= $form->field($model, 'approval')->radioList(['Pending' => 'Pending', 'Approved' => 'Approve', 'Cancelled' => 'Cancel', ]) ?>
 
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
