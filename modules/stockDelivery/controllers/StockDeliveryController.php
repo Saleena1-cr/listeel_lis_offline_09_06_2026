@@ -227,6 +227,21 @@ class StockDeliveryController extends Controller
         ]);
     }
 
+    public function generateMistryPoints() { 
+
+    	$fromDate = "2023-01-01";
+    	$toDate = date('Y-m-d');
+
+    	// delivered order ids in date between from to
+    	$stock_delivery_order_ids = StockDelivery::find()->select('sales_order_id')->where(['stock_delivery_status' => 'FDL'])->andWhere(['between', 'date(stock_delivery_updated_on)', $fromDate, $toDate]);
+
+    	$modelSalesOrders = SalesOrder::find()->where(['in', 'id', $stock_delivery_order_ids])->all();
+
+		foreach ($modelSalesOrders as $modelSalesOrder) {
+			$this->actionCalculateMistryPoint($modelSalesOrder->id, $modelSalesOrder->customer_id, $modelSalesOrder->created_date);
+		}
+    }
+
     public function actionCalculateMistryPoint($sale_order_id,$sale_customer_id,$sale_date){
 
     	$order_exist = MistryPoint::find()->where(['sales_order_id' => $sale_order_id])->exists();
