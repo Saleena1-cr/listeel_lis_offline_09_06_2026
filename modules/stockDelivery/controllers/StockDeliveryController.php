@@ -229,7 +229,7 @@ class StockDeliveryController extends Controller
 
     // this function was written to auto generate mistry points when they were not calculated in the beginning because of a bug
     public function actionGenerateMistryPoints() {
-    	$fromDate = "2022-01-01";
+    	$fromDate = "2023-01-01";
     	$toDate = date('Y-m-d');
 
     	// delivered order ids in date between from to
@@ -267,7 +267,7 @@ class StockDeliveryController extends Controller
 
     	$order_exist = MistryPoint::find()->where(['sales_order_id' => $sale_order_id])->exists();
     	if(!$order_exist){
-    	// if($order_exist){
+    	// if($order_exist){	
     		$customer_project_model = ClientDetailsMistryProject::find()->asArray()->where(['customer_id' => $sale_customer_id, 'status' => 1])->andFilterWhere(['<=','date(start_date)',$sale_date])->all(); 
 
 			// check customer has project 

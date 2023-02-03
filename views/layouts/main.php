@@ -130,7 +130,7 @@ else
                 							  '<li class="divider"></li>'],
                 							 //['label' => 'Audit Module', 'url' => 'index.php?r=audit'],
                                ];
-                               $menuItems [] = ['label' => 'DB BKP', 'url' => ['/purchase/purchase-order/backup']];
+                               $menuItems [] = ['label' => 'DBBKP', 'url' => ['/purchase/purchase-order/backup']];
                     }else{
 					$menuItems []= ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'];
                     }
@@ -362,7 +362,7 @@ else
 				}
 				
 			    $menuItems[] = [
-                    'label' => 'Logout <small><small>(' . Yii::$app->user->identity->username . ')</small></small>',
+                    'label' => 'Logout<div><small><small>(' . Yii::$app->user->identity->username . ')</small></small></div>',
                     'url' => ['/site/logout'],
                     'linkOptions' => ['data-method' => 'post']
                ];

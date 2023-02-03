@@ -58,7 +58,7 @@ $mistry_arr = ArrayHelper::map(Mistry::find()->where(['status' => 1])->all(), 'i
             <?= Html::Button('Send OTP to Customer ' , ['id' => 'otp_sent_btn', 'class' => 'btn btn-danger btn-block', 'data-cust' => $customerModel->id ]) ?>
             <div class="text-center d-none" id="otp_message" style="margin-top: 8px;"></div>
         </div>
-        <div class="d-none" id="otp_verify">
+        <div id="otp_verify">
             <div class="col-md-12">
                 <?= $form->field($model, 'otp')->textInput(['class' => 'form-control', 'placeholder' => 'Enter OTP'])->label('') ?>
             </div>
