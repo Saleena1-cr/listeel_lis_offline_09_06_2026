@@ -149,7 +149,8 @@ class MistryPointController extends Controller
                     $model->approval_taken_by = Yii::$app->user->identity->username;
                     $model->approval_taken_date = date('Y-m-d');
                 }
-                
+                $model->ticket_point = (int)$model->ticket_point;
+                $model->original_ticket_point = (int)$model->original_ticket_point;
                 if($model->save()){
                     Yii::$app->session->setFlash('success', 'Successfully save.');
                 }else{

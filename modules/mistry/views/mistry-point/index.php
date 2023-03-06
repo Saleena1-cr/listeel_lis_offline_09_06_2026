@@ -118,17 +118,17 @@ $model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_en
                 'footer' => '<p class="text-danger" style="font-weight:bold;">Total = '. MistryPoint::getTotal($dataProvider->models, 'ticket_point') . '</p>',
             ],
 
-            // [
-            //     'attribute' => 'approval',
-            //     'label' => 'Status',
-            //     'headerOptions' => ['style' => 'text-align: center !important;'],
-            //     'contentOptions' => ['style' => 'text-align: center !important;'],
-            //     'format' => 'raw',
-            //     'value' => function($model)use($status,$status_color){
-            //         return Html::button($model->approval,['header' => 'Approve Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/approve-status&id='.$model->id), 'class' => 'btn btn-'.$status_color[$model->approval].' btn-xm openModal']);
-            //     },
-            //     'filter' => $status,
-            // ],
+            [
+                'attribute' => 'approval',
+                'label' => 'Status',
+                'headerOptions' => ['style' => 'text-align: center !important;'],
+                'contentOptions' => ['style' => 'text-align: center !important;'],
+                'format' => 'raw',
+                'value' => function($model)use($status,$status_color){
+                    return Html::button($model->approval,['header' => 'Approve Point', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=mistry/mistry-point/approve-status&id='.$model->id), 'class' => 'btn btn-'.$status_color[$model->approval].' btn-xm openModal']);
+                },
+                'filter' => $status,
+            ],
 
             // [
             //     'attribute' => 'redeemed',

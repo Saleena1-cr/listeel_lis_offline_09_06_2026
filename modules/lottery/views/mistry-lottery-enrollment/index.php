@@ -27,7 +27,7 @@ $win_arr = ['0' => 'NO', '1' => 'YES'];
 .card-design{
     margin-bottom: 20px;
     border: 1px #e1dede solid;
-    padding:liandsons.com/task_test/api/web/v1/mistrylotteries/purchase?token=9u38qwP2pgV7AOKmqHPYYrWWGs1SgfqnHvreTK3_MyqweJpazN4d2VMKgg-8 12px;
+    padding: 12px;
     width: 250px;
     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
     text-align: center;
