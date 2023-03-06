@@ -57,38 +57,38 @@ date_default_timezone_set('Asia/Kolkata');
  */
 class StockDeliveryController extends Controller
 {
-  public function behaviors()
-    {
-           $behaviors['access'] = [
-           'class' => AccessControl::className(),
-           'rules' => [
-                 [
-                       'allow' => true,
-                       'roles' => ['@'],
-                       'matchCallback' => function ($rule, $action) {
+//   public function behaviors()
+//     {
+//            $behaviors['access'] = [
+//            'class' => AccessControl::className(),
+//            'rules' => [
+//                  [
+//                        'allow' => true,
+//                        'roles' => ['@'],
+//                        'matchCallback' => function ($rule, $action) {
 
-                       $module      = Yii::$app->controller->module->id;
-                       $action      = Yii::$app->controller->action->id;
-                       $controller  = Yii::$app->controller->id;
-                       $route       = "$module/$controller/$action";
+//                        $module      = Yii::$app->controller->module->id;
+//                        $action      = Yii::$app->controller->action->id;
+//                        $controller  = Yii::$app->controller->id;
+//                        $route       = "$module/$controller/$action";
 
-                       $post = Yii::$app->request->post();
-                       if (\Yii::$app->user->can($route)) {
-                             return true;
-                        }
-                        }
-                 ],
-             ],
-           ];
-            return $behaviors;
+//                        $post = Yii::$app->request->post();
+//                        if (\Yii::$app->user->can($route)) {
+//                              return true;
+//                         }
+//                         }
+//                  ],
+//              ],
+//            ];
+//             return $behaviors;
 
-    }
+//     }
 
     /**
      * Lists all StockDelivery models.
      * @return mixed
      */
-    public function actionIndex()
+    public function actionIndex($order_id, $customer_id)
     {	
         $searchModel = new StockDeliverySearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
@@ -227,8 +227,8 @@ class StockDeliveryController extends Controller
         ]);
     }
 
-    public function generateMistryPoints() { 
-
+    // this function was written to auto generate mistry points when they were not calculated in the beginning because of a bug
+    public function actionGenerateMistryPoints() {
     	$fromDate = "2023-01-01";
     	$toDate = date('Y-m-d');
 
@@ -243,11 +243,31 @@ class StockDeliveryController extends Controller
     }
 
     public function actionCalculateMistryPoint($sale_order_id,$sale_customer_id,$sale_date){
+		$sales_order = SalesOrder::find()->asArray()->select('sales_order_no')->where(['id' => $sale_order_id])->one();
+		if (strpos($sales_order['sales_order_no'], 'WEB') !== false) {
+			// This order is online. Now check if source is web or mobile app
+			$sales_order_online = SalesOrderOnline::find()->asArray()->select('id')->where(['sales_order_no' => $sales_order['sales_order_no']])->one();
+			if (!$sales_order_online) {
+				// this should not happen. Sales order no. is copied to sales_order_online data as soon as the order is created in sales_order table
+				return;
+			}
+			$online_order = Yii::$app->db2->createCommand("SELECT order_source FROM sales_order WHERE id = " . $sales_order_online['id'])->queryOne();
+			if (!$online_order) {
+				// this also should not happen
+				return;
+			}
+			if ($online_order == 'Mobile App') {
+				$order_source = 'Mobile App';
+			} else {
+				$order_source = 'Web';
+			}
+		} else {
+			$order_source = 'Offline';
+		}
 
     	$order_exist = MistryPoint::find()->where(['sales_order_id' => $sale_order_id])->exists();
     	if(!$order_exist){
     	// if($order_exist){	
-
     		$customer_project_model = ClientDetailsMistryProject::find()->asArray()->where(['customer_id' => $sale_customer_id, 'status' => 1])->andFilterWhere(['<=','date(start_date)',$sale_date])->all(); 
 
 			// check customer has project 
@@ -255,7 +275,6 @@ class StockDeliveryController extends Controller
 
 				// Getting sale items id
 				$sales_items = SalesItem::find()->asArray()->where(['sales_order_id'=> $sale_order_id])->all();
-				$order_source = 'Offline';
 
 				// $mistry_arr = []; //For mistry array and Mistrygrade.
 	    		$item_arr = [];	  // For item and item quantity.	
@@ -341,7 +360,7 @@ class StockDeliveryController extends Controller
 					}	
 				}		
 			}
-    	}
+		}
     }
 
 	public function actionViewsalesorder($id)
