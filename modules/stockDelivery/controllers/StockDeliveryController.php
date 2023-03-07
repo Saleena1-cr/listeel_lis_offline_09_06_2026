@@ -88,7 +88,7 @@ class StockDeliveryController extends Controller
      * Lists all StockDelivery models.
      * @return mixed
      */
-    public function actionIndex($order_id, $customer_id)
+    public function actionIndex()
     {	
         $searchModel = new StockDeliverySearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
