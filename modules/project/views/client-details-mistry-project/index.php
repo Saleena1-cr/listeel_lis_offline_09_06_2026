@@ -77,6 +77,14 @@ $button_color_arr = [ 'In progress' => 'warning', 'Completed' => 'success', 'Can
             ],
             [   
                 'attribute' => 'project_status',
+                'format' => 'raw',
+                'value' => function($model) use($button_color_arr){
+                    return Html::button('Update',['header' => 'Update Project', 'size' => 'modal-sm', 'url' => Url::to('index.php?r=project/client-details-mistry-project/update&id='.$model->id), 'class' => 'btn btn-'.$button_color_arr[$model->project_status].' btn-block btn-xs openModal ']); 
+                },
+                'filter' => [ 'In progress' => 'In progress', 'Completed' => 'Completed', 'Cancel' => 'Cancel'],
+            ],
+            [   
+                'attribute' => 'project_status',
                 'header'=>'Status',
                 'format' => 'raw',
                 'value' => function($model) use($button_color_arr){

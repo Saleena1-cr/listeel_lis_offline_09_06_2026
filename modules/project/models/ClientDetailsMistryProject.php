@@ -47,7 +47,7 @@ class ClientDetailsMistryProject extends \yii\db\ActiveRecord
     {
         return [
             [['client_details_id', 'customer_id'], 'integer'],
-            [['customer_id', 'name'], 'required'],
+            [['customer_id', 'name', 'start_date'], 'required'],
             [['start_date', 'end_date', 'created_at', 'updated_at'], 'safe'],
             [['project_status'], 'string'],
             [['name'], 'string', 'max' => 255],
