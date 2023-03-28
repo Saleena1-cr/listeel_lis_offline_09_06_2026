@@ -10,7 +10,7 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\web\ForbiddenHttpException;
-
+use app\models\UserLoginLock;
 use app\models\UserBranch;
 use app\modules\distribution\models\Branch;
 /**
@@ -233,4 +233,46 @@ class UserController extends Controller
             ]);
         }
     }
+
+    public function actionLoginAs($id)
+    {   
+        $user = $this->findModel($id);
+        if($user) {
+
+            $alreadyLogin = UserLoginLock::find()->where(['user_id' => $id])->andWhere(['=','date(login_time)',date('Y-m-d')])->exists();
+
+            if($alreadyLogin == false){ 
+               $loginlock_model = new UserLoginLock();
+                $loginlock_model->user_id = $id;
+                $loginlock_model->login_time = date('Y-m-d H:i:s');
+                if($loginlock_model->save()){
+                    Yii::$app->user->login($user, false);
+                    return $this->redirect(['site/index']);
+                }else{
+                    Yii::$app->session->setFlash('danger','Fail to Login');
+                    return $this->redirect(['index']);
+                }
+            }else{
+                Yii::$app->user->login($user, false);
+                return $this->redirect(['site/index']);
+            }
+            
+        }else{
+            Yii::$app->session->setFlash('danger','Fail to Login');
+            return $this->redirect(['index']);
+        }    
+        
+    }
+
+    // public function actionLoginAs($id)
+    // {   
+    //     $user = $this->findModel($id);
+    //     if($user) {
+    //         Yii::$app->user->login($user, false);
+    //         return $this->redirect(['site/index']);
+    //     }else{
+    //         Yii::$app->session->setFlash('danger','Fail to Login');
+    //         return $this->redirect(['index']);
+    //     }    
+    // }
 }

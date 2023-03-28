@@ -34,8 +34,16 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'status',
             // 'created_at',
             // 'updated_at',
-        
+
 			['class' => 'yii\grid\ActionColumn'],
+            [
+                'header'=>'Action',
+                'headerOptions' => ['width' => '80'],
+
+                'content' => function($model, $key, $index, $column){
+                                    return Html::a('Login As', ['login-as', 'id' => $model->id], ['class' => 'btn btn-primary']);                                    
+                                },
+             ]
             /*[
                 'header'=>'Action',
                 'headerOptions' => ['width' => '80'],
