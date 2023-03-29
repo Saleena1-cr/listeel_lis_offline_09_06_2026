@@ -17,7 +17,7 @@ Modal::end();
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Create Sales Closing Type', ['create'], ['class' => 'btn btn-success openModal']) ?>
+        <?= Html::a('Create Sales Closing Type', ['create'], ['class' => 'btn btn-success openModal1']) ?>
     </p>
 
     <?= GridView::widget([
@@ -40,7 +40,7 @@ Modal::end();
                 'template' => '{update}',
                 'buttons' => [
                     'update' => function($url, $model) {
-                        return Html::a('<i class="glyphicon glyphicon-pencil"></i>', $url, ['class'=>'openModal']);
+                        return Html::a('<i class="glyphicon glyphicon-pencil"></i>', $url, ['class'=>'openModal1']);
                     }
                 ]
             ],
@@ -51,7 +51,7 @@ Modal::end();
 
 <?php
 $this->registerJs(<<<JS
-$('.openModal').click(function() {
+$('.openModal1').click(function() {
     $('#sales-closing-type-modal').modal('show').find('.modal-body')
     .load($(this).attr('href'));
     return false;

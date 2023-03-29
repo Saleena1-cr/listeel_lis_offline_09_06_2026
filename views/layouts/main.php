@@ -8,6 +8,7 @@ use app\widgets\Alert;
 use yii\bootstrap\Modal;
 
 use app\modules\sales\models\SalesClosing;
+use app\modules\sales\models\SalesClosingDenomination;
 use app\modules\stock\models\Salesorder;
 use app\modules\stock\models\StockReceipt;
 use app\modules\stock\models\Stock;
@@ -192,6 +193,7 @@ else
 								'<li class="divider"></li>',
 								['label' => 'Sales Status Report', 'url' => ['/sales/sales-order-stats']],
 								     ],
+
 								
 	               ];
 					}
@@ -340,20 +342,24 @@ else
 					    $isAccounts = Yii::$app->user->can('Accounts');
 						if($isAccounts) {
 							$sales_closing_escalated = SalesClosing::find()->where(['status'=>'2', 'record_status'=>'1'])->exists();
+							$sales_closing_escalated_denomination = SalesClosing::find()->where(['status'=>'2', 'record_status'=>'1'])->exists();
 						} else {
 							$sales_closing_escalated = 0;
+							$sales_closing_escalated_denomination = 0;
 						}
 						$sales_closing_prompt = SalesClosing::find()->where(['status'=>'0', 'handover_to'=>$username, 'record_status'=>'1'])->exists();
-						/*$menuItems[] = [
-							'label' => ($sales_closing_prompt||$sales_closing_escalated) ? 'Closing'.Html::tag('span', '!', ['class'=>'badge']) : 'Closing',
+						$cash_closing_prompt_denomination = SalesClosingDenomination::find()->where(['status'=>'0', 'handover_to'=>$username, 'record_status'=>'1'])->exists();
+						$menuItems[] = [
+							'label' => ($sales_closing_prompt || $cash_closing_prompt_denomination ||$sales_closing_escalated || $sales_closing_escalated_denomination) ? 'Closing'.Html::tag('span', '!', ['class'=>'badge']) : 'Closing',
 							'items' => [
 								['label'=>'Accounts Closing', 'url' => ['/sales/account-closing/index'], 'visible'=>$isAccounts],
 								'<li class="divider"></li>',
 								['label'=>$sales_closing_prompt || ($isAccounts && $sales_closing_escalated) ? 'Sales Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Sales Closing', 'url' => ['/sales/sales-closing/index']],
 								'<li class="divider"></li>',
-								['label'=>'Stock Closing', 'url' => ['/stock/stock-closing/index']],
+								// ['label'=>'Stock Closing', 'url' => ['/stock/stock-closing/index']],
+								['label'=>$cash_closing_prompt_denomination || ($isAccounts && $sales_closing_escalated_denomination) ? 'Cash Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Cash Closing', 'url' => ['/sales/sales-closing-denomination/index']],
 							]
-						];*/
+						];
 					}
 
 					$menuItems[]=['label' => $exp_request_count ? 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']) : 'Expenditures', 'items' => [
