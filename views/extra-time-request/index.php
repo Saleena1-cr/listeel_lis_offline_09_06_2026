@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\helpers\ArrayHelper;
+use dosamigos\datepicker\DatePicker;
 
 use yii\bootstrap\Modal;
 use yii\helpers\Url;
@@ -63,11 +64,29 @@ $hours = ['1' => '1 hour','2' => '2 hours','3' => '3 hours','4' => '4 hours','5'
                 'label' => 'Extra Time',
                 'filter' => $hours
             ],
+            // [
+            //     'attribute' => 'created_on',
+            //     'value' => function($model){
+            //         return date('d-M-Y H:i a', strtotime($model->created_on));
+            //     },
+            //     'label' => 'Apply On'
+            // ],
             [
-                'attribute' => 'created_on',
+                'attribute' =>  'created_on',
                 'value' => function($model){
-                    return date('d-M-Y H:i a', strtotime($model->created_on));
+                    return $model->created_on ? date('d-M-Y H:i a', strtotime($model->created_on)) : '';
                 },
+                'format' => 'raw',
+                'filter' =>  DatePicker::widget([
+                            'model' => $searchModel,
+                            'attribute' => 'created_on',
+                            'template' => '{addon}{input}',
+                                'clientOptions' => [
+                                    'autoclose' => true,
+                                    'format' => 'dd-M-yyyy',
+                                    'clearBtn' => true,
+                                ]
+                        ]),
                 'label' => 'Apply On'
             ],
             [
@@ -80,7 +99,7 @@ $hours = ['1' => '1 hour','2' => '2 hours','3' => '3 hours','4' => '4 hours','5'
             ],
             [
                 'header'=>'Action',
-                // 'headerOptions' => ['width' => '80'],
+                'headerOptions' => ['width' => '200'],
                 // 'format' => 'raw',
                 'content' => function($model, $key, $index, $column){
                                 if($model->status == '0'){

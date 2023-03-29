@@ -33,7 +33,8 @@ if(!Yii::$app->user->can('admin')){
 	}
 }
 
-$overtime_count = ExtraTimeRequest::find()->where(['status' => '0'])->andWhere(['=','date(created_on)',date('Y-m-d')])->count();
+$overtime_count = ExtraTimeRequest::find()->where(['status' => '0'])->count();
+// $overtime_count = ExtraTimeRequest::find()->where(['status' => '0'])->andWhere(['=','date(created_on)',date('Y-m-d')])->count();
 
 
 /* @var $this \yii\web\View */
@@ -80,14 +81,11 @@ else
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head() ?>
 	
-	<style type="text/css">
-          
-	      .navbar > .container .navbar-brand, .navbar > .container-fluid .navbar-brand {
-    margin-left: -90px;
-		}
-
-
-        </style>
+	<style type="text/css">      
+	.navbar > .container .navbar-brand, .navbar > .container-fluid .navbar-brand {
+		    margin-left: -90px;
+				}
+    </style>
 	
 </head>
 <body>
@@ -385,7 +383,7 @@ else
 					
 					if(Yii::$app->user->can('admin')){
 						if($overtime_count > 0){
-							$menuItems []= ['label' => 'O '.Html::tag('span', $overtime_count, ['class' => 'badge']) ,'url' => 'index.php?r=extra-time-request'];
+							$menuItems []= ['label' => 'Overtime '.Html::tag('span', $overtime_count, ['class' => 'badge']) ,'url' => 'index.php?r=extra-time-request'];
 						}else{
 							$menuItems []= ['label' => 'Overtime ','url' => 'index.php?r=extra-time-request'];
 						}

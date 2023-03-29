@@ -18,8 +18,8 @@ class ExtraTimeRequestSearch extends ExtraTimeRequest
     public function rules()
     {
         return [
-            [['user_id', 'extra_time'], 'integer'],
-            [['id','remark', 'status', 'created_on'], 'safe'],
+            [['extra_time'], 'integer'],
+            [['id','user_id','remark', 'status', 'created_on'], 'safe'],
         ];
     }
 
@@ -42,9 +42,9 @@ class ExtraTimeRequestSearch extends ExtraTimeRequest
     public function search($params)
     {
         if(Yii::$app->user->can('admin')){
-            $query = ExtraTimeRequest::find();    
+            $query = ExtraTimeRequest::find()->leftjoin('user','extra_time_request.user_id = user.id');    
         }else{
-            $query = ExtraTimeRequest::find()->where(['user_id' => Yii::$app->user->id]);
+            $query = ExtraTimeRequest::find()->leftjoin('user','extra_time_request.user_id = user.id')->where(['user_id' => Yii::$app->user->id]);
         }        
 
         // if(Yii::$app->user->can('admin')){
@@ -73,14 +73,15 @@ class ExtraTimeRequestSearch extends ExtraTimeRequest
 
         $query->andFilterWhere([
             'id' => $this->id,
-            'user_id' => $this->user_id,
+            // 'user_id' => $this->user_id,
             'extra_time' => $this->extra_time,
-            'created_on' => $this->created_on,
-        ]);
 
+        ]);
+        $created_on_date = $this->created_on == '' ? '' : date('Y-m-d',strtotime($this->created_on));
         $query->andFilterWhere(['like', 'remark', $this->remark])
-            // ->andFilterWhere(['like', $user->username, $this->user_id]);
-            ->andFilterWhere(['like', 'status', $this->status]);
+            ->andFilterWhere(['like', 'user.username', $this->user_id])
+            ->andFilterWhere(['like', 'date(extra_time_request.created_on)', $created_on_date])
+            ->andFilterWhere(['like', 'extra_time_request.status', $this->status]);
 
         return $dataProvider;
     }
