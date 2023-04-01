@@ -22,9 +22,11 @@ Modal::end();
 ?>
 <h2><?= Html::encode($this->title) ?></h2>
 
+<?php if(!Yii::$app->user->can('admin')){ ?>
 <p>
-    <?= Html::a('Create Sales Closing', ['create'], ['class' => 'btn btn-success openModal']) ?>
+    <?= Html::a('Create Sales Closing', ['create'], ['class' => 'btn btn-success openModal1']) ?>
 </p>
+<?php } ?>
 
 <?= GridView::widget([
     'dataProvider' => $dataProvider,
@@ -73,11 +75,11 @@ Modal::end();
             'headerOptions' => ['style'=>'width: 5%;'],
             'buttons' => [
                 'view' => function($url, $model) {
-                    return Html::a('<i class="glyphicon glyphicon-eye-open"></i>', $url, ['class'=>'openModal']);
+                    return Html::a('<i class="glyphicon glyphicon-eye-open"></i>', $url, ['class'=>'openModal1']);
                 },
                 'update' => function($url, $model) use($username, $isAdmin, $isAccounts) {
                     if(($model->status == '2' && $isAccounts) || ($model->status == '0' && $model->closed_by==$username) || $isAdmin) {
-                        return Html::a('<i class="glyphicon glyphicon-pencil"></i>', $url, ['class'=>'openModal']);
+                        return Html::a('<i class="glyphicon glyphicon-pencil"></i>', $url, ['class'=>'openModal1']);
                     } else {
                         return '';  // closed
                     }
@@ -103,11 +105,17 @@ Modal::end();
     text-align: center;
     background-color: #f8bbd0;
 }
+.modal-header{
+    padding: 15px 15px !important;
+}
+.modal-header .close {
+  margin-top: -8px;
+}
 </style>
 
 <?php
 $this->registerJs(<<<JS
-$('.openModal').click(function() {
+$('.openModal1').click(function() {
     $('#sales-closing-modal').modal('show').find('.modal-body')
     .load($(this).attr('href'));
     return false;

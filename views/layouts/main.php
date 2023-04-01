@@ -8,12 +8,35 @@ use app\widgets\Alert;
 use yii\bootstrap\Modal;
 
 use app\modules\sales\models\SalesClosing;
+use app\modules\sales\models\SalesClosingDenomination;
 use app\modules\stock\models\Salesorder;
 use app\modules\stock\models\StockReceipt;
 use app\modules\stock\models\Stock;
 use app\modules\distribution\models\StockDistribution;
 use app\modules\deposit\models\Deposit;
 use app\modules\deposit\models\BranchCashTransfer;
+use app\models\UserLoginLock;
+use app\models\ExtraTimeRequest;
+
+$menu_visible = true;
+
+if(!Yii::$app->user->can('admin')){ 
+	$login_time_lock = UserLoginLock::find()->where(['user_id' => Yii::$app->user->id])->andWhere(['=','date(login_time)',date('Y-m-d')])->one();
+	if($login_time_lock){ 
+		$currentDateTime = new DateTime();
+		$loginDateTime = new DateTime($login_time_lock->login_time);
+		$timeDifference = $currentDateTime->diff($loginDateTime);
+		$working_hours = (int)(7 + $login_time_lock->extra_time);
+		if ($timeDifference->h >= $working_hours) {
+		    // echo 'The given datetime is 7 hours ago or more.'; die;
+		    $menu_visible = false;
+		}
+	}
+}
+
+$overtime_count = ExtraTimeRequest::find()->where(['status' => '0'])->count();
+// $overtime_count = ExtraTimeRequest::find()->where(['status' => '0'])->andWhere(['=','date(created_on)',date('Y-m-d')])->count();
+
 
 /* @var $this \yii\web\View */
 /* @var $content string */
@@ -59,331 +82,377 @@ else
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head() ?>
 	
-	<style type="text/css">
-          
-	      .navbar > .container .navbar-brand, .navbar > .container-fluid .navbar-brand {
-    margin-left: -90px;
-		}
-
-
-        </style>
+	<style type="text/css">      
+	.navbar > .container .navbar-brand, .navbar > .container-fluid .navbar-brand {
+		    margin-left: -90px;
+				}
+	.menu-custom-padding > div > div > ul > li > a {
+		padding: 10px 10px !important;
+		font-size: 14px !important;
+	}			
+    </style>
 	
 </head>
 <body>
 	<?php
-            Modal::begin([
-                    'header' => '<h3>Header</h3>',
-                    'id'    => 'modal_custom',
-                    'size'  => '',
-                    'options' => [
-                        //'id' => 'kartik-modal',
-                        'tabindex' => false // important for Select2 to work properly
-                    ],
-                ]);
-
-            echo "<div id ='modalContent'></div>";
-
-            Modal::end();
-    ?>
-    <?php $this->beginBody() ?>
-    <div class="wrap">
-        <?php
-            NavBar::begin([
-                'brandLabel' => 'LI STEEL',
-                'brandUrl' => Yii::$app->homeUrl,
+        Modal::begin([
+                'header' => '<h3>Header</h3>',
+                'id'    => 'modal_custom',
+                'size'  => '',
                 'options' => [
-                    'class' => 'navbar-inverse navbar-fixed-top',
+                    //'id' => 'kartik-modal',
+                    'tabindex' => false // important for Select2 to work properly
                 ],
             ]);
 
-                /*$menuItems = [
-                   ['label' => 'Home', 'url' => ['/site/index']],
+        echo "<div id ='modalContent'></div>";
 
-               ];*/
+        Modal::end();
+    ?>
+    <?php $this->beginBody() ?>
+    <div class="wrap">
+    	<?php if($menu_visible){ ?>
+	        <?php
+	            NavBar::begin([
+	                'brandLabel' => 'LI STEEL',
+	                'brandUrl' => Yii::$app->homeUrl,
+	                'options' => [
+	                    'class' => 'navbar-inverse navbar-fixed-top menu-custom-padding',
+	                ],
+	            ]);
 
-               //to check wheather new fiscal year change or not
-               $stock = Stock::find()->all();
-               $stockReceipt = StockReceipt::find()->all();
-               $sales = Salesorder::find()->all();
+	                /*$menuItems = [
+	                   ['label' => 'Home', 'url' => ['/site/index']],
 
-			   if (Yii::$app->user->isGuest)
-			   {
-			    $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
-                }else if( $stock != null && ($stockReceipt == null || $sales == null)){
-              		$menuItems[] = " ";
-                }
-				else
-				{
-				   if(Yii::$app->user->can('admin')){
-                                   $menuItems []= [
-                				    'label' => 'Admin',
-                					 'items' => [
-											 ['label' => 'Opening Stock', 'url' => 'index.php?r=openingStock/stock-receipt'],
-                							 '<li class="divider"></li>',
-                							 ['label' => 'Sign Up', 'url' => 'index.php?r=site/signup'],
-                							 '<li class="divider"></li>',
-                							  ['label' => 'Users', 'url' => 'index.php?r=user/index'],
-                							// '<li class="divider"></li>',
-                                           //   ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'],
-                                            '<li class="divider"></li>',
-                							 ['label' => 'Admin Module', 'url' => 'index.php?r=admin'],
-                							  '<li class="divider"></li>'],
-                							 //['label' => 'Audit Module', 'url' => 'index.php?r=audit'],
-                               ];
-                               $menuItems [] = ['label' => 'DBBKP', 'url' => ['/purchase/purchase-order/backup']];
-                    }else{
-					$menuItems []= ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'];
-                    }
+	               ];*/
 
-                if(Yii::$app->user->can('admin') || Yii::$app->user->can('Mistry Module')){
-				    $menuItems []= [
-					    'label' => 'Mistry', 'items' => [
-					    	['label' => 'Scheme', 'url' => 'index.php?r=scheme/mistry-scheme/index'],
-					    	['label' => 'Lottery', 'url' => 'index.php?r=lottery/mistry-lottery/index'],
-					    	['label' => 'Mistry List', 'url' => 'index.php?r=mistry/mistry/index'],
-					    	['label' => 'Customer Projects', 'url' => 'index.php?r=mistry/mistry/projects'],
-					    	['label' => 'Item Point Settings', 'url' => 'index.php?r=mistry/mistry/item-points'],
-					    	['label' => 'Grade Point Settings', 'url' => 'index.php?r=mistry/mistry-grade-setting/index'],
-					    	['label' => 'Mistry Grades', 'url' => 'index.php?r=mistry/mistry-grade/index'],
-					    	['label' => 'Mistry Types', 'url' => 'index.php?r=mistry/mistry-type/index'],
-					    	['label' => 'View Order Requests', 'url' => 'index.php?r=mistry/mistry-view-orders/index'],
-					    ]
-					];
-				}
+	               //to check wheather new fiscal year change or not
+	               $stock = Stock::find()->all();
+	               $stockReceipt = StockReceipt::find()->all();
+	               $sales = Salesorder::find()->all();
 
-			    $menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
-                     
-				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Sales')){
-				 $menuItems []= [
-				    'label' => 'Sales '.Html::tag('span', $sales_sub, ['class' => 'badge']),
-					 'items' => [
-							 ['label' => 'Sales Home '.Html::tag('span', $sales_sub, ['class' => 'badge']), 'url' => 'index.php?r=sales/salesorder'],
-							 '<li class="divider"></li>',
-							 ['label' => 'Online Sales Home', 'url' => 'index.php?r=sales/sales-order-online'],
-							 '<li class="divider"></li>',
-							 /* ['label' => 'Sales Delivery', 'url' => 'index.php?r=sales/online-sales-complete'],
-							 '<li class="divider"></li>', */
-							 //'<li class="dropdown-header">Dropdown Header</li>',
-							 ['label' => 'New Sales', 'url' => 'index.php?r=sales/salesorder/create'],
-							 '<li class="divider"></li>',
-							 ['label' => 'Return Sales', 'url' => 'index.php?r=sales/salesreturn/returnid'],
-							 '<li class="divider"></li>',
-							['label' => 'Sales Responsible Report', 'url' => ['/sales/salesorder/salesreport']],
-							'<li class="divider"></li>',
-							['label' => 'Sales Status Report', 'url' => ['/sales/sales-order-stats']],
-							     ],
-							
-               ];
-				}
+				   if (Yii::$app->user->isGuest)
+				   {
+				    $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
+	                }else if( $stock != null && ($stockReceipt == null || $sales == null)){
+	              		$menuItems[] = " ";
+	                }
+					else
+					{
+					   if(Yii::$app->user->can('admin')){
+	                                   $menuItems []= [
+	                				    'label' => 'Admin',
+	                					 'items' => [
+												 ['label' => 'Opening Stock', 'url' => 'index.php?r=openingStock/stock-receipt'],
+	                							 '<li class="divider"></li>',
+	                							 ['label' => 'Sign Up', 'url' => 'index.php?r=site/signup'],
+	                							 '<li class="divider"></li>',
+	                							  ['label' => 'Users', 'url' => 'index.php?r=user/index'],
+	                							// '<li class="divider"></li>',
+	                                           //   ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'],
+	                                            '<li class="divider"></li>',
+	                							 ['label' => 'Admin Module', 'url' => 'index.php?r=admin'],
+	                							  '<li class="divider"></li>'],
+	                							 //['label' => 'Audit Module', 'url' => 'index.php?r=audit'],
+	                               ];
+	                               $menuItems [] = ['label' => 'DBBKP', 'url' => ['/purchase/purchase-order/backup']];
+	                    }else{
+						$menuItems []= ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'];
+	                    }
 
-				 /*$menuItems []= [
-				    'label' => 'Reserve',
-					 'items' => [
-							 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
-							 '<li class="divider"></li>',
-							 //'<li class="dropdown-header">Dropdown Header</li>',
-							 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
-							     ],
-               ];*/
+	                if(Yii::$app->user->can('admin') || Yii::$app->user->can('Mistry Module')){
+					    $menuItems []= [
+						    'label' => 'Mistry', 'items' => [
+						    	['label' => 'Scheme', 'url' => 'index.php?r=scheme/mistry-scheme/index'],
+						    	['label' => 'Lottery', 'url' => 'index.php?r=lottery/mistry-lottery/index'],
+						    	['label' => 'Mistry List', 'url' => 'index.php?r=mistry/mistry/index'],
+						    	['label' => 'Customer Projects', 'url' => 'index.php?r=mistry/mistry/projects'],
+						    	['label' => 'Item Point Settings', 'url' => 'index.php?r=mistry/mistry/item-points'],
+						    	['label' => 'Grade Point Settings', 'url' => 'index.php?r=mistry/mistry-grade-setting/index'],
+						    	['label' => 'Mistry Grades', 'url' => 'index.php?r=mistry/mistry-grade/index'],
+						    	['label' => 'Mistry Types', 'url' => 'index.php?r=mistry/mistry-type/index'],
+						    	['label' => 'View Order Requests', 'url' => 'index.php?r=mistry/mistry-view-orders/index'],
+						    ]
+						];
+					}
 
-               if($count_stock_dis<0)
-               {
-               	$menuItems[] = [
-				//'label' => 'Stock',
-				'label' => 'Stock' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 
-							 	 
+				    $menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
+	                     
+					if(Yii::$app->user->can('admin') || Yii::$app->user->can('Sales')){
+					 $menuItems []= [
+					    'label' => 'Sales '.Html::tag('span', $sales_sub, ['class' => 'badge']),
+						 'items' => [
+								 ['label' => 'Sales Home '.Html::tag('span', $sales_sub, ['class' => 'badge']), 'url' => 'index.php?r=sales/salesorder'],
+								 '<li class="divider"></li>',
+								 ['label' => 'Online Sales Home', 'url' => 'index.php?r=sales/sales-order-online'],
+								 '<li class="divider"></li>',
+								 /* ['label' => 'Sales Delivery', 'url' => 'index.php?r=sales/online-sales-complete'],
+								 '<li class="divider"></li>', */
+								 //'<li class="dropdown-header">Dropdown Header</li>',
+								 ['label' => 'New Sales', 'url' => 'index.php?r=sales/salesorder/create'],
+								 '<li class="divider"></li>',
+								 ['label' => 'Return Sales', 'url' => 'index.php?r=sales/salesreturn/returnid'],
+								 '<li class="divider"></li>',
+								['label' => 'Sales Responsible Report', 'url' => ['/sales/salesorder/salesreport']],
+								'<li class="divider"></li>',
+								['label' => 'Sales Status Report', 'url' => ['/sales/sales-order-stats']],
+								     ],
 
-							 
-					 'items' => [
-					 ['label' => 'Stock view', 'url' => ['/stock/stock']],
-					 '<li class="divider"></li>',
-					 ['label' => 'Stock Receipt', 'url' => ['/stock/stock-receipt']],
-					 '<li class="divider"></li>',
-					 ['label' => 'Manual Receipt', 'url' => ['/stockManual/stock-receipt/create']],
-					 '<li class="divider"></li>',
-					 ['label' => 'Distribution', 'url' => ['/distribution/stock-distribution']],
-					 '<li class="divider"></li>',
-					 ['label' => 'Delivery', 'url' => ['/stockDelivery/stock-delivery']],
-					 '<li class="divider"></li>',
-					 ['label' => 'Stock Adjustment', 'url' => ['/stockadjust/stock-receipt']],
-					 '<li class="divider"></li>',					
-					 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
-					 '<li class="divider"></li>',
-					 //'<li class="dropdown-header">Dropdown Header</li>',
-					 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
-					 
-					 
-							     
+								
+	               ];
+					}
+
+					 /*$menuItems []= [
+					    'label' => 'Reserve',
+						 'items' => [
+								 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
+								 '<li class="divider"></li>',
+								 //'<li class="dropdown-header">Dropdown Header</li>',
+								 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
+								     ],
+	               ];*/
+
+	               if($count_stock_dis<0)
+	               {
+	               	$menuItems[] = [
+					//'label' => 'Stock',
+					'label' => 'Stock' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 
+								 	 
+
+								 
+						 'items' => [
+						 ['label' => 'Stock view', 'url' => ['/stock/stock']],
+						 '<li class="divider"></li>',
+						 ['label' => 'Stock Receipt', 'url' => ['/stock/stock-receipt']],
+						 '<li class="divider"></li>',
+						 ['label' => 'Manual Receipt', 'url' => ['/stockManual/stock-receipt/create']],
+						 '<li class="divider"></li>',
+						 ['label' => 'Distribution', 'url' => ['/distribution/stock-distribution']],
+						 '<li class="divider"></li>',
+						 ['label' => 'Delivery', 'url' => ['/stockDelivery/stock-delivery']],
+						 '<li class="divider"></li>',
+						 ['label' => 'Stock Adjustment', 'url' => ['/stockadjust/stock-receipt']],
+						 '<li class="divider"></li>',					
+						 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
+						 '<li class="divider"></li>',
+						 //'<li class="dropdown-header">Dropdown Header</li>',
+						 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
+						 
+						 
+								     
+						
+
+						 ],
+				   ];
+	               }
+	               else
+	               {
+	               			$menuItems[] = [
+							//'label' => 'Stock',
+							'label' => 'Stock' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 
+								 	 
+
+								 
+								 'items' => [
+								 ['label' => 'Stock view', 'url' => ['/stock/stock']],
+								 '<li class="divider"></li>',
+								 ['label' => 'Stock Receipt', 'url' => ['/stock/stock-receipt']],
+								 '<li class="divider"></li>',
+								 ['label' => 'Manual Receipt', 'url' => ['/stockManual/stock-receipt/create']],
+								 '<li class="divider"></li>',
+								 ['label' => 'Distribution' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 'url' => ['/distribution/stock-distribution'], 
+								 	 
+
+								 ],
+						 				
+								 '<li class="divider"></li>',
+								 ['label' => 'Delivery', 'url' => ['/stockDelivery/stock-delivery']],
+								 '<li class="divider"></li>',
+								 ['label' => 'Stock Adjustment', 'url' => ['/stockadjust/stock-receipt']],
+								 
+								 '<li class="divider"></li>',					
+								 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
+								 '<li class="divider"></li>',
+								 //'<li class="dropdown-header">Dropdown Header</li>',
+								 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
+								
+								
+								'<li class="divider"></li>',
+						 //'<li class="dropdown-header">Dropdown Header</li>',
+								['label' => 'Stock Account', 
+								'url' => ['/stockDelivery/stock-delivery/stockaccount'],
+								'visible'=>Yii::$app->user->can('admin'),],
+								 '<li class="divider"></li>',
+								 ['label' => 'Stock Mismatch', 'url' => 'index.php?r=site/test'],
+								 '<li class="divider"></li>',
+								 ['label' => 'Stock Transactions', 'url' => 'index.php?r=site/check'],
+								 '<li class="divider"></li>',
+								 ['label' => 'Stock Mismatch 2', 'url' => 'index.php?r=site/test2'],
+								 ],
+						   ];
+
+	               }
 					
 
-					 ],
-			   ];
-               }
-               else
-               {
-               			$menuItems[] = [
-						//'label' => 'Stock',
-						'label' => 'Stock' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 
-							 	 
+			        if(Yii::$app->user->can('admin') || Yii::$app->user->can('purchase')){
+					$menuItems[]=['label' => 'Purchase', 'url' => ['/purchase/purchase-order']
+				   ];
+					}
 
-							 
-							 'items' => [
-							 ['label' => 'Stock view', 'url' => ['/stock/stock']],
-							 '<li class="divider"></li>',
-							 ['label' => 'Stock Receipt', 'url' => ['/stock/stock-receipt']],
-							 '<li class="divider"></li>',
-							 ['label' => 'Manual Receipt', 'url' => ['/stockManual/stock-receipt/create']],
-							 '<li class="divider"></li>',
-							 ['label' => 'Distribution' .'  '. Html::tag('span' , $count_stock_dis?$count_stock_dis:'', ['class' => 'badge']), 'url' => ['/distribution/stock-distribution'], 
-							 	 
-
-							 ],
-					 				
-							 '<li class="divider"></li>',
-							 ['label' => 'Delivery', 'url' => ['/stockDelivery/stock-delivery']],
-							 '<li class="divider"></li>',
-							 ['label' => 'Stock Adjustment', 'url' => ['/stockadjust/stock-receipt']],
-							 
-							 '<li class="divider"></li>',					
-							 ['label' => 'Reserve Home', 'url' => 'index.php?r=sales/reserve'],
-							 '<li class="divider"></li>',
-							 //'<li class="dropdown-header">Dropdown Header</li>',
-							 ['label' => 'New Reserve', 'url' => 'index.php?r=sales/reserve/create'],
-							
-							
-							'<li class="divider"></li>',
-					 //'<li class="dropdown-header">Dropdown Header</li>',
-							['label' => 'Stock Account', 
-							'url' => ['/stockDelivery/stock-delivery/stockaccount'],
-							'visible'=>Yii::$app->user->can('admin'),],
-							 '<li class="divider"></li>',
-							 ['label' => 'Stock Mismatch', 'url' => 'index.php?r=site/test'],
-							 '<li class="divider"></li>',
-							 ['label' => 'Stock Transactions', 'url' => 'index.php?r=site/check'],
-							 '<li class="divider"></li>',
-							 ['label' => 'Stock Mismatch 2', 'url' => 'index.php?r=site/test2'],
-							 ],
-					   ];
-
-               }
-				
-
-		        if(Yii::$app->user->can('admin') || Yii::$app->user->can('purchase')){
-				$menuItems[]=['label' => 'Purchase', 'url' => ['/purchase/purchase-order']
-			   ];
-				}
-
-				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Report')){
-									$menuItems[]= [
-									   'label' => 'Reports',
-										 'items' => [
-											 ['label' => 'Item List', 'url' => ['/reporting/default/itemlist']],
-
-											 '<li class="divider"></li>',
-											 ['label' => 'Item Discount', 'url' => ['/reporting/default/itemdiscount']],
-
-											  '<li class="divider"></li>',
-											 ['label' => 'Low Stock', 'url' => ['/reporting/default/lowstock']],
-
-											 '<li class="divider"></li>',
-											 ['label' => 'Purchase Report', 'url' => ['/reporting/default/purchaseitem']],
-
-											  '<li class="divider"></li>',
-											 ['label' => 'Reserved Sales', 'url' => ['/reporting/default/reservedsales']],
-
-											 '<li class="divider"></li>',
-											 ['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder']],
-
-											 '<li class="divider"></li>',
-											 ['label' => 'Sales Report Summary', 'url' => ['/reporting/default/sordersummery']],
-											 
-											 '<li class="divider"></li>',
-											 ['label' => 'Branch Sales Summary', 'url' => ['/reporting/default/branchsummerysales']],
-
-											 '<li class="divider"></li>',
-											 ['label' => 'Stock Delivery', 'url' => ['/reporting/default/stockdelivery']],
+					if(Yii::$app->user->can('admin') || Yii::$app->user->can('Report')){
+										$menuItems[]= [
+										   'label' => 'Reports',
+											 'items' => [
+												 ['label' => 'Item List', 'url' => ['/reporting/default/itemlist']],
 
 												 '<li class="divider"></li>',
-											 ['label' => 'Stock Receipt', 'url' => ['/reporting/default/stockreceipt']],
+												 ['label' => 'Item Discount', 'url' => ['/reporting/default/itemdiscount']],
 
-											  '<li class="divider"></li>',
-											 ['label' => 'Stock Report', 'url' => ['/reporting/default/stockreport']],
+												  '<li class="divider"></li>',
+												 ['label' => 'Low Stock', 'url' => ['/reporting/default/lowstock']],
 
-											 '<li class="divider"></li>',
-											 ['label' => 'Tax Report', 'url' => ['/reporting/default/saletax']],
+												 '<li class="divider"></li>',
+												 ['label' => 'Purchase Report', 'url' => ['/reporting/default/purchaseitem']],
 
-											 '<li class="divider"></li>',
-											 ['label' => 'GST Report', 'url' => ['/reporting/default/gst']],
-										],
-								  ];
-				    $username = Yii::$app->user->identity->username;
-				    $isAccounts = Yii::$app->user->can('Accounts');
-					if($isAccounts) {
-						$sales_closing_escalated = SalesClosing::find()->where(['status'=>'2', 'record_status'=>'1'])->exists();
-					} else {
-						$sales_closing_escalated = 0;
+												  '<li class="divider"></li>',
+												 ['label' => 'Reserved Sales', 'url' => ['/reporting/default/reservedsales']],
+
+												 '<li class="divider"></li>',
+												 ['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder']],
+
+												 '<li class="divider"></li>',
+												 ['label' => 'Sales Report Summary', 'url' => ['/reporting/default/sordersummery']],
+												 
+												 '<li class="divider"></li>',
+												 ['label' => 'Branch Sales Summary', 'url' => ['/reporting/default/branchsummerysales']],
+
+												 '<li class="divider"></li>',
+												 ['label' => 'Stock Delivery', 'url' => ['/reporting/default/stockdelivery']],
+
+													 '<li class="divider"></li>',
+												 ['label' => 'Stock Receipt', 'url' => ['/reporting/default/stockreceipt']],
+
+												  '<li class="divider"></li>',
+												 ['label' => 'Stock Report', 'url' => ['/reporting/default/stockreport']],
+
+												 '<li class="divider"></li>',
+												 ['label' => 'Tax Report', 'url' => ['/reporting/default/saletax']],
+
+												 '<li class="divider"></li>',
+												 ['label' => 'GST Report', 'url' => ['/reporting/default/gst']],
+											],
+									  ];
+					    $username = Yii::$app->user->identity->username;
+					    $isAccounts = Yii::$app->user->can('Accounts');
+						if($isAccounts) {
+							$sales_closing_escalated = SalesClosing::find()->where(['status'=>'2', 'record_status'=>'1'])->exists();
+							$sales_closing_escalated_denomination = SalesClosing::find()->where(['status'=>'2', 'record_status'=>'1'])->exists();
+						} else {
+							$sales_closing_escalated = 0;
+							$sales_closing_escalated_denomination = 0;
+						}
+						$sales_closing_prompt = SalesClosing::find()->where(['status'=>'0', 'handover_to'=>$username, 'record_status'=>'1'])->exists();
+						$cash_closing_prompt_denomination = SalesClosingDenomination::find()->where(['status'=>'0', 'handover_to'=>$username, 'record_status'=>'1'])->exists();
+						$menuItems[] = [
+							'label' => ($sales_closing_prompt || $cash_closing_prompt_denomination ||$sales_closing_escalated || $sales_closing_escalated_denomination) ? 'Closing'.Html::tag('span', '!', ['class'=>'badge']) : 'Closing',
+							'items' => [
+								['label'=>'Accounts Closing', 'url' => ['/sales/account-closing/index'], 'visible'=>$isAccounts],
+								'<li class="divider"></li>',
+								['label'=>$sales_closing_prompt || ($isAccounts && $sales_closing_escalated) ? 'Sales Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Sales Closing', 'url' => ['/sales/sales-closing/index']],
+								'<li class="divider"></li>',
+								// ['label'=>'Stock Closing', 'url' => ['/stock/stock-closing/index']],
+								['label'=>$cash_closing_prompt_denomination || ($isAccounts && $sales_closing_escalated_denomination) ? 'Cash Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Cash Closing', 'url' => ['/sales/sales-closing-denomination/index']],
+							]
+						];
 					}
-					$sales_closing_prompt = SalesClosing::find()->where(['status'=>'0', 'handover_to'=>$username, 'record_status'=>'1'])->exists();
-					/*$menuItems[] = [
-						'label' => ($sales_closing_prompt||$sales_closing_escalated) ? 'Closing'.Html::tag('span', '!', ['class'=>'badge']) : 'Closing',
-						'items' => [
-							['label'=>'Accounts Closing', 'url' => ['/sales/account-closing/index'], 'visible'=>$isAccounts],
+
+					$menuItems[]=['label' => $exp_request_count ? 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']) : 'Expenditures', 'items' => [
+							['label' => 'Expenditures', 'url' => ['/expenditure/expenditure']],
 							'<li class="divider"></li>',
-							['label'=>$sales_closing_prompt || ($isAccounts && $sales_closing_escalated) ? 'Sales Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Sales Closing', 'url' => ['/sales/sales-closing/index']],
+							['label' => 'Pending Expenditure (Labour Charge) '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/labour-charge-requests']],
 							'<li class="divider"></li>',
-							['label'=>'Stock Closing', 'url' => ['/stock/stock-closing/index']],
+							['label' => 'Pending Expenditure (Fuel Charge) '.Html::tag('span', $fuel_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/fuel-charge-requests']]
 						]
-					];*/
-				}
+					];
+					$menuItems[]=['label' => 'Recovery', 'url' => ['/recovery/recovery']];
+					
+					if(Yii::$app->user->can('admin') || Yii::$app->user->can('Deposite')){
+					$menuItems[]=
+					[
+						//'label' => 'Transaction',
+						'label' => 'Transaction' .'  '. Html::tag('span' , $transection?$transection:'', ['class' => 'badge']),
+						'items' => [
+									 ['label' => 'Deposit'.'  '. Html::tag('span' , $count_deposite?$count_deposite:'', ['class' => 'badge']), 'url' => ['/deposit/deposit']],
+									 '<li class="divider"></li>',
+									 ['label' => 'Branch Cash Transfer'.'  '. Html::tag('span' , $count_cash_transfer?$count_cash_transfer:'', ['class' => 'badge']), 'url' => ['/deposit/branch-cash-transfer']],
+									 
+									 //'url' => ['/deposit/deposit']
+									 ],
+				   ];
+					}
+					
+					if(Yii::$app->user->can('admin')){
+						if($overtime_count > 0){
+							$menuItems []= ['label' => 'Overtime '.Html::tag('span', $overtime_count, ['class' => 'badge']) ,'url' => 'index.php?r=extra-time-request'];
+						}else{
+							$menuItems []= ['label' => 'Overtime ','url' => 'index.php?r=extra-time-request'];
+						}
+		            	
+		            }else{
+		            	$menuItems []= ['label' => 'Request Overtime','url' => 'index.php?r=extra-time-request/user-request'];
+		            }
 
-				$menuItems[]=['label' => $exp_request_count ? 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']) : 'Expenditures', 'items' => [
-						['label' => 'Expenditures', 'url' => ['/expenditure/expenditure']],
-						'<li class="divider"></li>',
-						['label' => 'Pending Expenditure (Labour Charge) '.Html::tag('span', $exp_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/labour-charge-requests']],
-						'<li class="divider"></li>',
-						['label' => 'Pending Expenditure (Fuel Charge) '.Html::tag('span', $fuel_request_count, ['class' => 'badge']), 'url' => ['/expenditure/expenditure/fuel-charge-requests']]
-					]
-				];
-				$menuItems[]=['label' => 'Recovery', 'url' => ['/recovery/recovery']];
-				
-				if(Yii::$app->user->can('admin') || Yii::$app->user->can('Deposite')){
-				$menuItems[]=
-				[
-					//'label' => 'Transaction',
-					'label' => 'Transaction' .'  '. Html::tag('span' , $transection?$transection:'', ['class' => 'badge']),
-					'items' => [
-								 ['label' => 'Deposit'.'  '. Html::tag('span' , $count_deposite?$count_deposite:'', ['class' => 'badge']), 'url' => ['/deposit/deposit']],
-								 '<li class="divider"></li>',
-								 ['label' => 'Branch Cash Transfer'.'  '. Html::tag('span' , $count_cash_transfer?$count_cash_transfer:'', ['class' => 'badge']), 'url' => ['/deposit/branch-cash-transfer']],
-								 
-								 //'url' => ['/deposit/deposit']
-								 ],
-			   ];
-				}
-				
-			    $menuItems[] = [
-                    'label' => 'Logout<div><small><small>(' . Yii::$app->user->identity->username . ')</small></small></div>',
-                    'url' => ['/site/logout'],
-                    'linkOptions' => ['data-method' => 'post']
-               ];
+				    $menuItems[] = [
+	                    'label' => 'Logout<div><small><small>(' . Yii::$app->user->identity->username . ')</small></small></div>',
+	                    'url' => ['/site/logout'],
+	                    'linkOptions' => ['data-method' => 'post']
+	               	];
 
-			     }
+				    }
 
-            echo Nav::widget([
-                'options' => ['class' => 'navbar-nav navbar-right'],
-                'items' => $menuItems,
-                'encodeLabels' => false,
-            ]);
-            NavBar::end();
-        ?>
+	            echo Nav::widget([
+	                'options' => ['class' => 'navbar-nav navbar-right'],
+	                'items' => $menuItems,
+	                'encodeLabels' => false,
+	            ]);
+	            NavBar::end();
+	        ?>
+
+        <?php }else{ ?>
+        	<?php
+	            NavBar::begin([
+	                'brandLabel' => 'LI STEEL',
+	                'brandUrl' => Yii::$app->homeUrl,
+	                'options' => [
+	                    'class' => 'navbar-inverse navbar-fixed-top',
+	                ],
+	            ]);
+
+	            	$menuItems []= ['label' => 'Request Overtime','url' => 'index.php?r=extra-time-request/user-request'];
+				    $menuItems[] = [
+	                    'label' => 'Logout<div><small><small>(' . Yii::$app->user->identity->username . ')</small></small></div>',
+	                    'url' => ['/site/logout'],
+	                    'linkOptions' => ['data-method' => 'post']
+	               	];
+
+	            echo Nav::widget([
+	                'options' => ['class' => 'navbar-nav navbar-right'],
+	                'items' => $menuItems,
+	                'encodeLabels' => false,
+	            ]);
+	            NavBar::end();
+	        ?>
+        <?php } ?>	
 
         <div class="container">
-        <?= Breadcrumbs::widget([
-            'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
-        ]) ?>
-        <?= Alert::widget() ?>
-        <?= $content ?>
-        </div>
+	        <?= Breadcrumbs::widget([
+	            'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
+	        ]) ?>
+	        <?= Alert::widget() ?>
+	        <?= $content ?>
+	    </div>
+
+        
     </div>
 
     <footer class="footer">

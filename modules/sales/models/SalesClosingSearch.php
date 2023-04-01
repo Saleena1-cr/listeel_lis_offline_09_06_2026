@@ -33,7 +33,7 @@ class SalesClosingSearch extends SalesClosing
         $this->record_status = '1';
         $this->closing_date = date('d-m-Y');
 
-        if(!Yii::$app->user->can('Accounts')) {
+        if(!Yii::$app->user->can('Accounts') && !Yii::$app->user->can('admin')) {
             $username = Yii::$app->user->identity->username;
             $query->andWhere(['OR', ['closed_by'=>$username], ['handover_to'=>$username]]);
         }
