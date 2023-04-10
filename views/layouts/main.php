@@ -19,27 +19,26 @@ use app\models\UserLoginLock;
 use app\models\ExtraTimeRequest;
 
 $menu_visible = true;
+$now = date('H:i:s');
 
-if(!Yii::$app->user->can('admin')){ 
-	$login_time_lock = UserLoginLock::find()->where(['user_id' => Yii::$app->user->id])->andWhere(['=','date(login_time)',date('Y-m-d')])->one();
-	if($login_time_lock){ 
-		$currentDateTime = new DateTime();
-		$loginDateTime = new DateTime($login_time_lock->login_time);
-		$timeDifference = $currentDateTime->diff($loginDateTime);
-		$working_hours = (int)(7 + $login_time_lock->extra_time);
-		if ($timeDifference->h >= $working_hours) {
-		    // echo 'The given datetime is 7 hours ago or more.'; die;
-		    $menu_visible = false;
+$closing_time = Yii::$app->db->createCommand("SELECT closing_time FROM settings")->queryOne();
+$closing_time = $closing_time['closing_time'];
+
+$is_admin = Yii::$app->user->can('admin');
+if(!$is_admin){
+	$menu_visible = $now < $closing_time;
+	if (!$menu_visible) {
+		$extra_time = Yii::$app->db->createCommand("SELECT extra_time FROM extra_time_request WHERE user_id = " . Yii::$app->user->id . " AND status = '1' AND DATE(created_on) = '" . date('Y-m-d') . "'")->queryOne();
+
+		if ($extra_time) {
+			$closing_time = date('H:i:s', strtotime($closing_time . '+' . $extra_time['extra_time'] . 'hour'));
+			$menu_visible = $now < $closing_time;
 		}
 	}
 }
 
 $overtime_count = ExtraTimeRequest::find()->where(['status' => '0'])->count();
 // $overtime_count = ExtraTimeRequest::find()->where(['status' => '0'])->andWhere(['=','date(created_on)',date('Y-m-d')])->count();
-
-
-/* @var $this \yii\web\View */
-/* @var $content string */
 
 AppAsset::register($this);
 
@@ -106,8 +105,11 @@ else
             Modal::end();
     ?>
     <?php $this->beginBody() ?>
-    <div class="wrap">
-    	<?php if($menu_visible){ ?>
+    <div class="wrap" style="position: relative;">
+
+		<span <?= $is_admin ? 'class="hidden"' : '' ?> id="countdown-timer"></span>
+
+		<?php if($menu_visible){ ?>
 	        <?php
 	            NavBar::begin([
 	                'brandLabel' => 'LI STEEL',
@@ -192,9 +194,11 @@ else
 								['label' => 'Sales Responsible Report', 'url' => ['/sales/salesorder/salesreport']],
 								'<li class="divider"></li>',
 								['label' => 'Sales Status Report', 'url' => ['/sales/sales-order-stats']],
-								     ],
-
-								
+								'<li class="divider"></li>',
+								['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder'], 'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('Report')],
+								'<li class="divider"></li>',
+								['label' => 'Sales Report Summary', 'url' => ['/reporting/default/sordersummery'], 'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('Report')],
+							],
 	               ];
 					}
 
@@ -312,12 +316,6 @@ else
 
 												  '<li class="divider"></li>',
 												 ['label' => 'Reserved Sales', 'url' => ['/reporting/default/reservedsales']],
-
-												 '<li class="divider"></li>',
-												 ['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder']],
-
-												 '<li class="divider"></li>',
-												 ['label' => 'Sales Report Summary', 'url' => ['/reporting/default/sordersummery']],
 												 
 												 '<li class="divider"></li>',
 												 ['label' => 'Branch Sales Summary', 'url' => ['/reporting/default/branchsummerysales']],
@@ -447,8 +445,6 @@ else
 	        <?= Alert::widget() ?>
 	        <?= $content ?>
 	    </div>
-
-        
     </div>
 
     <footer class="footer">
@@ -462,7 +458,49 @@ else
     		font-size: 14px;
     		background-color: #686464;
     	}
+		#countdown-timer {
+			position: absolute;
+			top: 0;
+			right: 0;
+			z-index: 999999;
+			color: #fff;
+			background-color: #3c6cbe;
+			padding: 2px 6px;
+			border-radius: 6px;
+		}
     </style>
+	<script>
+		function countdownTimeStart(){
+			var countDownDate = new Date("<?= date('Y-m-d') . ' ' . $closing_time ?>").getTime();
+
+			// Update the count down every 1 second
+			var x = setInterval(function() {
+				// Get todays date and time
+				var now = new Date().getTime();
+
+				// Find the distance between now an the count down date
+				var distance = countDownDate - now;
+
+				// Time calculations for days, hours, minutes and seconds
+				var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+				var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+				var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+				// Output the result in an element with id="demo"
+				document.getElementById("countdown-timer").innerHTML = String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+
+				// If the count down is over, write some text 
+				if (distance < 0) {
+					clearInterval(x);
+					document.getElementById("countdown-timer").innerHTML = '00:00:00';
+				}
+			}, 1000);
+		}
+
+		window.onload = function () {
+			countdownTimeStart();
+		};
+	</script>
     <?php $this->endBody() ?>
 </body>
 </html>

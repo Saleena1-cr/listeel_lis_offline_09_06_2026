@@ -20,7 +20,7 @@ use yii\filters\AccessControl;
 use yii\web\ForbiddenHttpException;
 use app\modules\sales\models\Salesorder;
 use app\modules\purchase\models\PurchaseOrder;
-use app\models\UserLoginLock;
+// use app\models\UserLoginLock;
 
 class SiteController extends Controller
 {
@@ -298,15 +298,15 @@ class SiteController extends Controller
         if ($model->load(Yii::$app->request->post()) && $model->login()) {
 
             // saving user login time
-            $id = Yii::$app->user->id;
-            $user = User::findOne($id);
-            $alreadyLoginToday = UserLoginLock::find()->where(['user_id' => $id])->andWhere(['=','date(login_time)',date('Y-m-d')])->exists();
-            if($alreadyLoginToday == false){ 
-               $loginlock_model = new UserLoginLock();
-                $loginlock_model->user_id = $id;
-                $loginlock_model->login_time = date('Y-m-d H:i:s');
-                $loginlock_model->save();
-            }
+            // $id = Yii::$app->user->id;
+            // $user = User::findOne($id);
+            // $alreadyLoginToday = UserLoginLock::find()->where(['user_id' => $id])->andWhere(['=','date(login_time)',date('Y-m-d')])->exists();
+            // if($alreadyLoginToday == false){ 
+            //    $loginlock_model = new UserLoginLock();
+            //     $loginlock_model->user_id = $id;
+            //     $loginlock_model->login_time = date('Y-m-d H:i:s');
+            //     $loginlock_model->save();
+            // }
 
             return $this->goBack();
         }
