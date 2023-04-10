@@ -85,24 +85,28 @@ else
 	.navbar > .container .navbar-brand, .navbar > .container-fluid .navbar-brand {
 		    margin-left: -90px;
 				}
+	.menu-custom-padding > div > div > ul > li > a {
+		padding: 10px 10px !important;
+		font-size: 14px !important;
+	}			
     </style>
 	
 </head>
 <body>
 	<?php
-            Modal::begin([
-                    'header' => '<h3>Header</h3>',
-                    'id'    => 'modal_custom',
-                    'size'  => '',
-                    'options' => [
-                        //'id' => 'kartik-modal',
-                        'tabindex' => false // important for Select2 to work properly
-                    ],
-                ]);
+        Modal::begin([
+                'header' => '<h3>Header</h3>',
+                'id'    => 'modal_custom',
+                'size'  => '',
+                'options' => [
+                    //'id' => 'kartik-modal',
+                    'tabindex' => false // important for Select2 to work properly
+                ],
+            ]);
 
-            echo "<div id ='modalContent'></div>";
+        echo "<div id ='modalContent'></div>";
 
-            Modal::end();
+        Modal::end();
     ?>
     <?php $this->beginBody() ?>
     <div class="wrap" style="position: relative;">
@@ -115,7 +119,7 @@ else
 	                'brandLabel' => 'LI STEEL',
 	                'brandUrl' => Yii::$app->homeUrl,
 	                'options' => [
-	                    'class' => 'navbar-inverse navbar-fixed-top',
+	                    'class' => 'navbar-inverse navbar-fixed-top menu-custom-padding',
 	                ],
 	            ]);
 

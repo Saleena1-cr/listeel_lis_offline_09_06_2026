@@ -588,7 +588,7 @@ class SiteController extends Controller
             'i' => $i,
             'd' => $d,
             'warehouses' => \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Warehouse::find()->all(), 'id', 'warehouse_name'),
-            'items' => \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Item::find()->all(), 'id', 'item_desc'),
+            'items' => \yii\helpers\ArrayHelper::map(\app\modules\distribution\models\Item::find()->where(['item_active_status'=>"Y"])->all(), 'id', 'item_desc'),
             'stockDist' => $stockDist,
             'stockRect' => $stockRect,
             'stockDel' => $stockDel,

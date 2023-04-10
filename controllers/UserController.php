@@ -69,7 +69,7 @@ class UserController extends Controller
 		 
 		 $usernme = $user->attributes['username'];
 		 
-		 $c = mysqli_connect('localhost','root','','lis2022');
+		 $c = mysqli_connect('localhost','root','','lis2023');
 		 mysqli_query($c,"UPDATE USER set finger = '$finger' WHERE username = '$usernme'");
 		 $user->save(false);
 		 
@@ -169,7 +169,7 @@ class UserController extends Controller
            
 			if($model->save() && $modelUserBranch->save())
 			{
-				 $c = mysqli_connect('localhost','root','','lis2022');
+				 $c = mysqli_connect('localhost','root','','lis2023');
 				 mysqli_query($c,"UPDATE USER set finger = '$finger' WHERE username = '$usernme'");
 			}
            
