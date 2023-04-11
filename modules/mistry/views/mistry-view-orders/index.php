@@ -38,7 +38,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'attribute' => 'sales_order_id',
                 'value' => function($model)use($sales_order_arr){
                     $url = Url::to('index.php?r=mistry/mistry-view-orders/view-order-details&id='.$model->sales_order_id.'&mistry_id='.$model->mistry_id);
-                    return Html::button($sales_order_arr[$model->sales_order_id],['header' => 'Order Details ', 'size' => 'modal-lg', 'url' => $url, 'class' => 'btn btn-light openModal', 'title' =>'View Order Details']);
+                    return Html::button(isset($sales_order_arr[$model->sales_order_id]) ? $sales_order_arr[$model->sales_order_id] : '',['header' => 'Order Details ', 'size' => 'modal-lg', 'url' => $url, 'class' => 'btn btn-light openModal', 'title' =>'View Order Details']);
                 },
                 'format' => 'raw',
                 'label' => 'Order Number',
