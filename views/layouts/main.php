@@ -26,7 +26,7 @@ $closing_time = Yii::$app->db->createCommand("SELECT closing_time FROM settings"
 $closing_time = $closing_time['closing_time'];
 
 $is_admin = Yii::$app->user->can('admin');
-if(!$is_admin){
+if(!Yii::$app->user->isGuest && !$is_admin){
 	$menu_visible = $now < $closing_time;
 	if (!$menu_visible) {
 		$extra_time = Yii::$app->db->createCommand("SELECT extra_time FROM extra_time_request WHERE user_id = " . Yii::$app->user->id . " AND status = '1' AND DATE(created_on) = '" . date('Y-m-d') . "'")->queryOne();
