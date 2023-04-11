@@ -1,5 +1,6 @@
 <?php
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\bootstrap\Nav;
 use yii\bootstrap\NavBar;
 use yii\widgets\Breadcrumbs;
@@ -111,7 +112,11 @@ else
     <?php $this->beginBody() ?>
     <div class="wrap" style="position: relative;">
 
-		<span <?= $is_admin ? 'class="hidden"' : '' ?> id="countdown-timer"></span>
+		<?php if ($is_admin) {
+			echo Html::a('<span id="countdown-timer">&emsp;&emsp;&emsp;&emsp;</span>', '#!', ['url' => Url::to(['/setup/settings']), 'class' => 'openModal', 'header' => 'Update Closing Time', 'size' => 'modal-sm']);
+		} else {
+			echo '<span id="countdown-timer">&emsp;&emsp;&emsp;&emsp;</span>';
+		} ?>
 
 		<?php if($menu_visible){ ?>
 	        <?php
@@ -162,18 +167,21 @@ else
 						$menuItems []= ['label' => 'Change Password', 'url' => 'index.php?r=user/change_password'];
 	                    }
 
-	                if(Yii::$app->user->can('admin') || Yii::$app->user->can('Mistry Module')){
+	                $can_mistry_settings = Yii::$app->user->can('Mistry Settings');
+	                $can_mistry_module =  Yii::$app->user->can('Mistry Module');
+
+	                if($is_admin ||$can_mistry_module || $can_mistry_settings){
 					    $menuItems []= [
 						    'label' => 'Mistry', 'items' => [
-						    	['label' => 'Scheme', 'url' => 'index.php?r=scheme/mistry-scheme/index'],
-						    	['label' => 'Lottery', 'url' => 'index.php?r=lottery/mistry-lottery/index'],
-						    	['label' => 'Mistry List', 'url' => 'index.php?r=mistry/mistry/index'],
-						    	['label' => 'Customer Projects', 'url' => 'index.php?r=mistry/mistry/projects'],
-						    	['label' => 'Item Point Settings', 'url' => 'index.php?r=mistry/mistry/item-points'],
-						    	['label' => 'Grade Point Settings', 'url' => 'index.php?r=mistry/mistry-grade-setting/index'],
-						    	['label' => 'Mistry Grades', 'url' => 'index.php?r=mistry/mistry-grade/index'],
-						    	['label' => 'Mistry Types', 'url' => 'index.php?r=mistry/mistry-type/index'],
-						    	['label' => 'View Order Requests', 'url' => 'index.php?r=mistry/mistry-view-orders/index'],
+						    	['label' => 'Scheme', 'url' => 'index.php?r=scheme/mistry-scheme/index', 'visible' => $is_admin || $can_mistry_settings],
+						    	['label' => 'Lottery', 'url' => 'index.php?r=lottery/mistry-lottery/index', 'visible' => $is_admin || $can_mistry_settings],
+						    	['label' => 'Mistry List', 'url' => 'index.php?r=mistry/mistry/index', 'visible' => $is_admin || $can_mistry_module],
+						    	['label' => 'Customer Projects', 'url' => 'index.php?r=mistry/mistry/projects', 'visible' => $is_admin || $can_mistry_module],
+						    	['label' => 'Item Point Settings', 'url' => 'index.php?r=mistry/mistry/item-points', 'visible' => $is_admin || $can_mistry_settings],
+						    	['label' => 'Grade Point Settings', 'url' => 'index.php?r=mistry/mistry-grade-setting/index', 'visible' => $is_admin || $can_mistry_settings],
+						    	['label' => 'Mistry Grades', 'url' => 'index.php?r=mistry/mistry-grade/index', 'visible' => $is_admin || $can_mistry_settings],
+						    	['label' => 'Mistry Types', 'url' => 'index.php?r=mistry/mistry-type/index', 'visible' => $is_admin || $can_mistry_settings],
+						    	['label' => 'View Order Requests', 'url' => 'index.php?r=mistry/mistry-view-orders/index', 'visible' => $is_admin || $can_mistry_settings],
 						    ]
 						];
 					}
@@ -197,11 +205,7 @@ else
 								 '<li class="divider"></li>',
 								['label' => 'Sales Responsible Report', 'url' => ['/sales/salesorder/salesreport']],
 								'<li class="divider"></li>',
-								['label' => 'Sales Status Report', 'url' => ['/sales/sales-order-stats']],
-								'<li class="divider"></li>',
 								['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder'], 'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('Report')],
-								'<li class="divider"></li>',
-								['label' => 'Sales Report Summary', 'url' => ['/reporting/default/sordersummery'], 'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('Report')],
 							],
 	               ];
 					}
@@ -323,6 +327,12 @@ else
 												 
 												 '<li class="divider"></li>',
 												 ['label' => 'Branch Sales Summary', 'url' => ['/reporting/default/branchsummerysales']],
+
+												 '<li class="divider"></li>',
+												['label' => 'Sales Status Report', 'url' => ['/sales/sales-order-stats']],
+
+												'<li class="divider"></li>',
+												['label' => 'Sales Report Summary', 'url' => ['/reporting/default/sordersummery'], 'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('Report')],
 
 												 '<li class="divider"></li>',
 												 ['label' => 'Stock Delivery', 'url' => ['/reporting/default/stockdelivery']],

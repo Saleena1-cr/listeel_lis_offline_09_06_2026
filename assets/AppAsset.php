@@ -23,7 +23,7 @@ class AppAsset extends AssetBundle
         'css/select2.min.css'
     ];
     public $js = [
-		'js/main.js',
+		'js/main2.js',
         'js/datatables.min.js',
         'js/select2.min.js',
         'js/jquery.confetti.js',

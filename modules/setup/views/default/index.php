@@ -181,18 +181,6 @@ $this->title = 'Setup';
           </div>
 
      </div>
-     <div class="row ">     
-          <div class="col-sm-3">  
-               <div class="card shadow-sm m-4">
-                    <div class="card-header">
-                      <h3 class="text-dark text-center">Settings</h3>
-                    </div>
-                    <div class="card-body p-2">
-                         <?= Html::a('Company Settings', ['/setup/settings'], ['class' => 'btn btn-success btn-block']) ?>
-                    </div>
-               </div>
-          </div>
-     </div>
 
 
       

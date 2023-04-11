@@ -13,11 +13,13 @@ class SettingsController extends Controller
         $model = Settings::findOne(1);
 
         if ($model->load(Yii::$app->request->post())) {
-            if ($model->save()) Yii::$app->session->setFlash('success', 'Successfully updated!');
-            else Yii::$app->session->setFlash('danger', 'Failed to update: ' . implode(',', $model->errors));
+            if ($model->save()) Yii::$app->session->setFlash('success', 'Successfully updated closing time!');
+            else Yii::$app->session->setFlash('danger', 'Failed to update closing time: ' . implode(',', $model->errors));
+
+            return $this->redirect(Yii::$app->request->referrer);
         }
 
-        return $this->render('index', [
+        return $this->renderAjax('index', [
             'model' => $model
         ]);
     }
