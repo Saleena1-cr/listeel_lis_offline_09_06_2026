@@ -5,7 +5,7 @@ use yii\grid\GridView;
 use yii\bootstrap\Modal;
 use dosamigos\datepicker\DatePicker;
 
-$this->title = 'Sales Closings';
+$this->title = 'Stock Closings';
 $this->params['breadcrumbs'][] = $this->title;
 
 $statusList = ['1'=>'Active', '0'=>'Inactive'];
@@ -24,7 +24,7 @@ Modal::end();
 
 <?php if(!Yii::$app->user->can('admin')){ ?>
 <p>
-    <?= Html::a('Create Sales Closing', ['create'], ['class' => 'btn btn-success openModal1']) ?>
+    <?= Html::a('Create Stock Closing', ['create'], ['class' => 'btn btn-success openModal1']) ?>
 </p>
 <?php } ?>
 

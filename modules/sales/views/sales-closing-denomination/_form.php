@@ -10,7 +10,7 @@ use app\models\User;
 
 $statusList = ['1'=>'Active', '0'=>'Inactive'];
 $sales_closing_types = ArrayHelper::map(SalesClosingTypeDenomination::find()->where(['record_status'=>'1'])->all(), 'id', 'name');
-$userList = ArrayHelper::map(User::find()->where(['!=', 'id', Yii::$app->user->id])->andWhere(['!=', 'id', 1])->all(), 'username', 'username');
+$userList = ArrayHelper::map(User::find()->where(['!=', 'id', Yii::$app->user->id])->andWhere(['!=', 'id', 1])->andWhere(['status' => 10])->orderBy('id DESC')->all(), 'username', 'username');
 
 if($model->isNewRecord) {
     $model->record_status = '1';
@@ -22,9 +22,6 @@ if($model->isNewRecord) {
 
 <div class="sales-closing-form">
 
-    <h4 class="text-center">Sales Closing Form</h4>
-    <br>
-
     <?php $form = ActiveForm::begin(['id'=>'sales-closing-form']); ?>
 
     <div class="row">
@@ -35,17 +32,18 @@ if($model->isNewRecord) {
                         DatePicker::className(), [
                             'clientOptions' => [
                                 'autoclose' => true,
-                                'format' => 'dd-mm-yyyy'
+                                'format' => 'dd-mm-yyyy',
+                                'orientation' => 'top'
                             ]
                     ]) ?>
                 </div>
                 <div class="col-md-6">
-                    <?= $form->field($model, 'handover_to')->dropDownList($userList, ['prompt'=>'-- Handover To --', 'class'=>'select2']) ?>
+                    <?= $form->field($model, 'handover_to')->dropDownList($userList, ['prompt'=>'-- Handover To --']) ?>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-8">
-                    <?= $form->field($model, 'amount')->textInput(['maxlength' => true]) ?>
+                    <?= $form->field($model, 'amount')->textInput(['maxlength' => true, 'readonly' => true]) ?>
                 </div>
             </div>
             <div class="row">
@@ -74,9 +72,14 @@ if($model->isNewRecord) {
                 ],
             ]); ?>
 
-            <p class="text-right">
-                <button type="button" class="add-item btn btn-success btn-sm">Add <i class="glyphicon glyphicon-plus"></i></button>
-            </p>
+            <div class="row">
+                <div class="col-md-9">
+                    <b>Denomination Total: <span class="text-primary">Rs. </span><span class="text-primary" id="total_amount">0</span></b>
+                </div>
+                <div class="col-md-3 text-right">
+                    <button type="button" class="add-item btn btn-success btn-sm">Add <i class="glyphicon glyphicon-plus"></i></button>
+                </div>
+            </div>
             <div class="row">
                 <div class="col-sm-5">
                     <label>Denomination</label>
@@ -97,10 +100,10 @@ if($model->isNewRecord) {
                         ?>
                         <div class="row">
                             <div class="col-sm-5">
-                                <?= $form->field($item, "[{$i}]sales_closing_type_denomination_id")->dropDownList($sales_closing_types, ['prompt'=>'-- Select --'])->label(false) ?>
+                                <?= $form->field($item, "[{$i}]sales_closing_type_denomination_id")->dropDownList($sales_closing_types, ['prompt'=>'-- Select --', 'class' => 'form-control denomination_type'])->label(false) ?>
                             </div>
                             <div class="col-sm-5">
-                                <?= $form->field($item, "[{$i}]amount")->textInput(['placeholder'=>'Qty'])->label(false) ?>
+                                <?= $form->field($item, "[{$i}]amount")->textInput(['placeholder'=>'Qty', 'class' => 'form-control denomination_qty'])->label(false) ?>
                             </div>
                             <div class="col-sm-2">
                                 <button type="button" class="remove-item btn btn-danger btn-xs"><i class="glyphicon glyphicon-minus"></i></button>
@@ -111,6 +114,7 @@ if($model->isNewRecord) {
             </div>
 
             <?php DynamicFormWidget::end(); ?>
+
         </div>
     </div>
 
@@ -123,20 +127,22 @@ if($model->isNewRecord) {
 </div>
 
 <style type="text/css">
-.select2-container .select2-selection--single {
-    height: 34px;
-}
-.select2-container {
-    width: 100% !important;
-}
 .sidecol {
     border-left: 2px solid #a8a8a8;
 }
 </style>
 
 <?php
+$total_js_value = $model->isNewRecord ? 0 : $model->amount;
+
 $this->registerJs(<<<JS
+var total_denomination = $total_js_value;
+
 $("#sales-closing-form").on("beforeSubmit", function() {
+    if (total_denomination != $model->amount) {
+        alert('Denomination Total should be equal to the Amount!');
+        return false;
+    }
     $("#submit-btn").prop("disabled", true);
     $("#submit-btn").text("Saving...");
 });
@@ -149,5 +155,25 @@ $(".dynamicform_wrapper").on("beforeDelete", function(e, item) {
     if(!confirm('Confirm Delete?'))
         return false;
 });
+
+$("body").on("keyup", ".denomination_qty", function() {
+    calc_total();
+});
+$("body").on("change", ".denomination_type", function() {
+    calc_total();
+});
+
+function calc_total() {
+    total_denomination = 0;
+    $(".denomination_qty").each(function() {
+        const rupees = $(this).parent().parent().prev().find(".denomination_type option:selected").text().replace(/\D/g, '');
+        total_denomination += rupees * $(this).val();
+    });
+
+    $("#total_amount").text(total_denomination);
+
+    if (total_denomination == $model->amount) $("#submit-btn").prop("disabled", false);
+    else $("#submit-btn").prop("disabled", true);
+}
 JS
 );

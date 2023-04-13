@@ -22,7 +22,7 @@ if($model->isNewRecord) {
 
 <div class="sales-closing-form">
 
-    <h4 class="text-center">Sales Closing Form</h4>
+    <h4 class="text-center">Stock Closing Form</h4>
     <br>
 
     <?php $form = ActiveForm::begin(['id'=>'sales-closing-form']); ?>

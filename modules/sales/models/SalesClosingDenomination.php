@@ -44,7 +44,9 @@ class SalesClosingDenomination extends \yii\db\ActiveRecord
             [['closing_date', 'accepted_time', 'escalated_to_accounts_time', 'accounts_approved_time', 'created_date'], 'safe'],
             [['created_by'], 'integer'],
             [['closed_by', 'handover_to', 'remark', 'accepted_by', 'accounts_approved_by'], 'string', 'max' => 255],
-            [['status', 'record_status'], 'string', 'max' => 1]
+            [['status', 'record_status'], 'string', 'max' => 1],
+            ['report_url', 'string', 'max' => 255],
+            ['report_total_amount', 'number', 'min' => 0, 'max' => 999999999]
         ];
     }
 

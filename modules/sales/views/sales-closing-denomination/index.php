@@ -22,12 +22,6 @@ Modal::end();
 ?>
 <h2><?= Html::encode($this->title) ?></h2>
 
-<?php if(!Yii::$app->user->can('admin')){ ?>
-<p>
-    <?= Html::a('Create Cash Closing', ['create'], ['class' => 'btn btn-success openModal1']) ?>
-</p>
-<?php } ?>
-
 <?= GridView::widget([
     'dataProvider' => $dataProvider,
     'filterModel' => $searchModel,
@@ -62,6 +56,13 @@ Modal::end();
         ],
         'accepted_by',
         'accounts_approved_by',
+        [
+            'attribute' => 'report_url',
+            'value' => function($model) {
+                return Html::a('Report', $model->report_url, ['target' => '_blank']);
+            },
+            'format' => 'raw'
+        ],
         [
             'attribute' => 'record_status',
             'value' => function($model) use($statusList) {
@@ -113,13 +114,3 @@ Modal::end();
   margin-top: -8px;
 }
 </style>
-
-<?php
-$this->registerJs(<<<JS
-$('.openModal1').click(function() {
-    $('#cash-closing-modal').modal('show').find('.modal-body')
-    .load($(this).attr('href'));
-    return false;
-});
-JS
-);

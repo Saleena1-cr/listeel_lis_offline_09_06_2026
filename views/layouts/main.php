@@ -365,7 +365,7 @@ else
 							'items' => [
 								['label'=>'Accounts Closing', 'url' => ['/sales/account-closing/index'], 'visible'=>$isAccounts],
 								'<li class="divider"></li>',
-								['label'=>$sales_closing_prompt || ($isAccounts && $sales_closing_escalated) ? 'Sales Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Sales Closing', 'url' => ['/sales/sales-closing/index']],
+								['label'=>$sales_closing_prompt || ($isAccounts && $sales_closing_escalated) ? 'Stock Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Stock Closing', 'url' => ['/sales/sales-closing/index']],
 								'<li class="divider"></li>',
 								// ['label'=>'Stock Closing', 'url' => ['/stock/stock-closing/index']],
 								['label'=>$cash_closing_prompt_denomination || ($isAccounts && $sales_closing_escalated_denomination) ? 'Cash Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Cash Closing', 'url' => ['/sales/sales-closing-denomination/index']],

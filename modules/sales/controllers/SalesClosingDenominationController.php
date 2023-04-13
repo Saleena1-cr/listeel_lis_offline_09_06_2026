@@ -47,15 +47,25 @@ class SalesClosingDenominationController extends Controller
         ]);
     }
 
-    public function actionCreate()
+    public function actionCreate($cash_balance, $url)
     {
         $model = new SalesClosingDenomination();
         $modelitems = [new SalesClosingItemsDenomination];
 
+        $cash_balance = str_replace(',', '', $cash_balance);
+
         if ($model->load(Yii::$app->request->post())) {
+            if ((int)$cash_balance != (int)$model->amount) {
+                Yii::$app->session->SetFlash('warning', 'Failed to save. Total cash balance mismatch!');
+                echo (int)$cash_balance . ' : ' . (int)$model->amount;die;
+                return $this->redirect(Yii::$app->request->referrer);
+            }
+
             $modelitems = Model::createMultiple(SalesClosingItemsDenomination::classname());
             Model::loadMultiple($modelitems, Yii::$app->request->post());
 
+            $model->report_url = $url;
+            $model->report_total_amount = $cash_balance;
             $model->closing_date = date('Y-m-d', strtotime($model->closing_date));
             $model->created_by = Yii::$app->user->id;
             $model->closed_by = Yii::$app->user->identity->username;
@@ -83,11 +93,13 @@ class SalesClosingDenominationController extends Controller
                 Yii::$app->session->setFlash('danger', 'An exception has occured!');
             }
 
-            return $this->redirect(Yii::$app->request->referrer);
+            return $this->redirect(['index']);
         } else {
+            $model->amount = $cash_balance;
             return $this->renderAjax('_form', [
                 'model' => $model,
-                'modelitems' => (empty($modelitems)) ? [new SalesClosingItemsDenomination] : $modelitems
+                'modelitems' => (empty($modelitems)) ? [new SalesClosingItemsDenomination] : $modelitems,
+                'url' => $url
             ]);
         }
     }

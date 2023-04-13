@@ -1,6 +1,7 @@
 <?php
 error_reporting(0);
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\grid\GridView;
 use yii\widgets\LinkPager;
 use yii\helpers\ArrayHelper;
@@ -19,6 +20,7 @@ $cust_name = isset($_GET['cust_name']) ? $_GET['cust_name'] : null;
 
 $user_list = ArrayHelper::map(Yii::$app->db->createCommand("SELECT username FROM user")->queryAll(), 'username', 'username');
 $updated_by = isset($_GET['updated_by']) ? $_GET['updated_by'] : null;
+
 ?>
 <script type="text/javascript">
 
@@ -284,10 +286,7 @@ $curYear=isset($_GET['enddate']) ? date('Y', strtotime($_GET['enddate'])) : date
 					$old_so = $data['sales_order_no']; 
 					$old_date = $odate; 
 	    } 
-	}else{ 
-	 ?>
-	  <tr data-key="1"><td colspan="12" align="center">
-	 <?php echo "No Record available";}  ?>
+	} ?>
 	 </td></tr>  
   </tbody></table>
 </div>
@@ -343,11 +342,15 @@ $curYear=isset($_GET['enddate']) ? date('Y', strtotime($_GET['enddate'])) : date
 
 	?>	
 	
-<table class="table table-striped table-bordered">
+	<p class="text-right">
+		<?= Html::button('Create Cash Closing', ['url' => Url::to(['/sales/sales-closing-denomination/create']), 'class' => 'btn btn-success customOpenModal', 'size' => 'modal-lg', 'header' => 'Cash Closing']) ?>
+	</p>
+
+<table id="cash_table" class="table table-striped table-bordered">
     <tr>
   		<td rowspan="2"><b>TOTAL SALES AMOUNT</b></td><td rowspan="2"><?php echo number_format($total_sale+$total_transport,2); ?></td>
   		<td><b><a href="<?php echo $host.$root."?r=reporting/default/cashsales/".$params; ?>" target="_blank" title="Click here for detail"><i class="fa fa-bars" aria-hidden="true"></i>
-	 CASH SALES</a></b></td><td><?php echo number_format($total_cashpayment,2); ?>	 	
+	 CASH SALES</a></b></td><td><?php echo number_format($total_cashpayment,2); ?>
 		</td>
 	</tr>
 	<tr>
@@ -400,7 +403,7 @@ $curYear=isset($_GET['enddate']) ? date('Y', strtotime($_GET['enddate'])) : date
     <tr>
 
    		<td><b>TOTAL BANK BALANCE</b></td><td><?php echo number_format(($total_b=($total_bank_recovery+$total_bankpayment-$total_bank_deposite)),2); ?></td>
-     	<td ><b>TOTAL CASH BALANCE</b></td><td><?php echo number_format(($total_c=($total_cash_recovery+$total_cashpayment-$total_cash_deposite-$total_expenditure+$total_receive-$total_transfer)),2); ?></td>
+     	<td ><b>TOTAL CASH BALANCE</b></td><td id="cash_balance"><?php echo number_format(($total_c=($total_cash_recovery+$total_cashpayment-$total_cash_deposite-$total_expenditure+$total_receive-$total_transfer)),2); ?></td>
      	
     </tr>
     
@@ -409,10 +412,20 @@ $curYear=isset($_GET['enddate']) ? date('Y', strtotime($_GET['enddate'])) : date
 </div>
 
 <?php
+$url = urlencode(Yii::$app->request->url . '#cash_table');
 $this->registerJs(<<<JS
 $("#report-table").DataTable({
 	"paging": false,
 	"order": []
+});
+
+$('.customOpenModal').click(function(){
+	const cash_balance = $("#cash_balance").text();
+	const url = '$url';
+	$('#modal_custom').modal('show').find('#modalContent').load($(this).attr('url') + '&cash_balance=' + cash_balance + '&url=' + url);
+	$('#modal_custom').find('.modal-header > h3').text($(this).attr('header')).end();
+	$('#modal_custom').children('div').addClass($(this).attr('size'));
+	return false;
 });
 JS
 );
