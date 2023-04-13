@@ -33,7 +33,7 @@ class ExtraTimeRequest extends \yii\db\ActiveRecord
     {
         return [
             [['user_id', 'extra_time'], 'required'],
-            [['user_id', 'extra_time'], 'integer'],
+            [['user_id', 'extra_time'], 'number'],
             [['created_on'], 'safe'],
             [['remark'], 'string', 'max' => 255],
             [['status'], 'string', 'max' => 1]

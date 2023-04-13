@@ -22,6 +22,8 @@ Modal::end();
 ?>
 <h2><?= Html::encode($this->title) ?></h2>
 
+<h5 class="text-warning">To create denomination closing, <?= Html::a('click here', ['/reporting/default/salesorder']) ?>, select the desired date range, scroll down to cash reports table and click the "Create Cash Closing" button.</h5>
+
 <?= GridView::widget([
     'dataProvider' => $dataProvider,
     'filterModel' => $searchModel,

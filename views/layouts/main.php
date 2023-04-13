@@ -123,7 +123,7 @@ else
 	                'brandLabel' => 'LI STEEL',
 	                'brandUrl' => Yii::$app->homeUrl,
 	                'options' => [
-	                    'class' => 'navbar-inverse navbar-fixed-top menu-custom-padding',
+	                    'class' => 'navbar-inverse navbar-fixd-top menu-custom-padding',
 	                ],
 	            ]);
 
