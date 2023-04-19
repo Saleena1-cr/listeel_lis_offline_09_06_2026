@@ -123,7 +123,7 @@ else
 	                'brandLabel' => 'LI STEEL',
 	                'brandUrl' => Yii::$app->homeUrl,
 	                'options' => [
-	                    'class' => 'navbar-inverse navbar-fixed-top menu-custom-padding',
+	                    'class' => 'navbar-inverse navbar-fixd-top menu-custom-padding',
 	                ],
 	            ]);
 
@@ -185,7 +185,8 @@ else
 						];
 					}
 
-				    $menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
+					if (Yii::$app->user->can('setup'))
+						$menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
 	                     
 					if(Yii::$app->user->can('admin') || Yii::$app->user->can('Sales')){
 					 $menuItems []= [
