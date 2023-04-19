@@ -182,6 +182,22 @@ class UserController extends Controller
         }
     }
 
+    public function actionUpdatestatus($id)
+    {
+        $model = $this->findModel($id);
+
+        if ($model->load(Yii::$app->request->post())) {
+			if($model->save()) Yii::$app->session->setFlash('success', 'Successfully updated!');
+            else Yii::$app->session->setFlash('danger', 'Failed to update!');
+           
+			return $this->redirect(Yii::$app->request->referrer);
+        } else {
+            return $this->renderAjax('update_status', [
+                'model' => $model,
+            ]);
+        }
+    }
+
     /**
      * Deletes an existing User model.
      * If deletion is successful, the browser will be redirected to the 'index' page.

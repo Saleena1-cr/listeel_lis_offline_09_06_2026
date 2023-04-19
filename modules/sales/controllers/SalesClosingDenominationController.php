@@ -56,8 +56,23 @@ class SalesClosingDenominationController extends Controller
 
         $is_admin = Yii::$app->user->can('admin');
 
+        if (!$is_admin) {
+            $branch = Yii::$app->db->createCommand("SELECT branch_id FROM user_branch WHERE user_id=" . Yii::$app->user->id)->queryOne();
+            if (!$branch) return '<h4>User branch not set</h4>';
+            $model->branch_id = $branch['branch_id'];
+        }
+
         if ($model->load(Yii::$app->request->post())) {
-            $model->closing_date = $is_admin ? $model->closing_date : date('d-m-Y');
+            if (!$is_admin) $model->branch_id = $branch['branch_id'];
+
+            $model->closing_date = $is_admin ? $model->closing_date : date('Y-m-d');
+            $model->closing_date = date('Y-m-d', strtotime($model->closing_date));
+
+            if (SalesClosingDenomination::find()->where(['branch_id' => $model->branch_id, 'closing_date' => $model->closing_date])->exists()) {
+                $branch_model = Yii::$app->db->createCommand("SELECT branch_name FROM branch WHERE id=" . $model->branch_id)->queryOne();
+                Yii::$app->session->SetFlash('danger', 'Cash Closing for ' . date('d-m-Y', strtotime($model->closing_date)) . ' and branch ' . $branch_model['branch_name'] . ' already exists!');
+                return $this->redirect(Yii::$app->request->referrer);
+            }
 
             if ((int)$cash_balance != (int)$model->amount) {
                 Yii::$app->session->SetFlash('warning', 'Failed to save. Total cash balance mismatch!');
@@ -70,7 +85,6 @@ class SalesClosingDenominationController extends Controller
 
             $model->report_url = $url;
             $model->report_total_amount = $cash_balance;
-            $model->closing_date = date('Y-m-d', strtotime($model->closing_date));
             $model->created_by = Yii::$app->user->id;
             $model->closed_by = Yii::$app->user->identity->username;
 
@@ -116,10 +130,18 @@ class SalesClosingDenominationController extends Controller
 
         $is_admin = Yii::$app->user->can('admin');
 
-        if ($model->closing_date != date('d-m-Y') && !$is_admin) return '<h4>Only admin can edit previous date closings</h4>';
+        if ($model->closing_date != date('Y-m-d') && !$is_admin) return '<h4>Only admin can edit previous date closings</h4>';
+
+        if (!$is_admin) {
+            $branch = Yii::$app->db->createCommand("SELECT branch_id FROM user_branch WHERE user_id=" . Yii::$app->user->id)->queryOne();
+            if (!$branch) return '<h4>User branch not set</h4>';
+            $model->branch_id = $branch['branch_id'];
+        }
 
         if ($model->load(Yii::$app->request->post())) {
-            $model->closing_date = $is_admin ? $model->closing_date : date('d-m-Y');
+            if (!$is_admin) $model->branch_id = $branch['branch_id'];
+
+            $model->closing_date = $is_admin ? $model->closing_date : date('Y-m-d');
 
             $oldIDs = ArrayHelper::map($modelitems, 'id', 'id');
             $modelitems = Model::createMultiple(SalesClosingItemsDenomination::classname(), $modelitems);

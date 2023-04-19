@@ -6,6 +6,7 @@ use yii\grid\GridView;
 use yii\widgets\LinkPager;
 use yii\helpers\ArrayHelper;
 use kartik\select2\Select2;
+use app\modules\sales\models\SalesClosingDenomination;
 
 $this->title = 'Sales Order Detailed Reports';
 $this->params['breadcrumbs'][] = $this->title;
@@ -20,6 +21,10 @@ $cust_name = isset($_GET['cust_name']) ? $_GET['cust_name'] : null;
 
 $user_list = ArrayHelper::map(Yii::$app->db->createCommand("SELECT username FROM user")->queryAll(), 'username', 'username');
 $updated_by = isset($_GET['updated_by']) ? $_GET['updated_by'] : null;
+
+$user_branch = Yii::$app->db->createCommand("SELECT branch_id FROM user_branch WHERE user_id=" . Yii::$app->user->id)->queryOne();
+if ($user_branch) $cash_closed = SalesClosingDenomination::find()->where(['closing_date' => date('Y-m-d'), 'branch_id' => $user_branch['branch_id']])->exists();
+else $cash_closed = false;
 
 ?>
 <script type="text/javascript">
@@ -239,12 +244,16 @@ $curYear=isset($_GET['enddate']) ? date('Y', strtotime($_GET['enddate'])) : date
 	<div class="container" style="float:right;width: 126px">  
   <!--<a href="<?php echo $host.$root.'?r=reporting/default/sordersummery'.$params?>" class="btn btn-primary" role="button" target="_blank">Summery Report</a>-->
 </div>
-	<div style="float:right">
-	<a href="<?php echo '?r=reporting/default/salesorderpdf'.$params;?>"><img src="../images/pdf.png
-" width="25px;"/> PDF</a></div><div style="float:right;padding-right:10px;"><a href="<?php echo '?r=reporting/default/salesorderexcel'.$params;?>"><img src="../images/excel.png
-" width="25px;"/> Excel</a></div>
-	</div> 
-	
+<div style="float:right">
+	<?php if ($cash_closed || Yii::$app->user->can('admin')) { ?>
+			<a href="<?php echo '?r=reporting/default/salesorderpdf'.$params;?>"><img src="../images/pdf.png
+		" width="25px;"/> PDF</a></div><div style="float:right;padding-right:10px;"><a href="<?php echo '?r=reporting/default/salesorderexcel'.$params;?>"><img src="../images/excel.png
+		" width="25px;"/> Excel</a></div>
+	<?php } else {
+		echo '<b class="text-danger">Create <a href="#cash_table">"Cash Closing"</a> for today to export to excel/pdf</b>';
+	} ?>
+</div>
+
 <table id="report-table" class="table table-striped table-bordered"><thead>
 <tr>
 <th><a data-sort="stock_receipt_id" href="#">CHALLAN</a></th>

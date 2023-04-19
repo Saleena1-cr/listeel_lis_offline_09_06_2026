@@ -47,6 +47,8 @@ class UserSearch extends User
             'query' => $query,
         ]);
 
+        $this->status = 10;
+
         $this->load($params);
 
         if (!$this->validate()) {

@@ -91,12 +91,12 @@ Modal::end();
             'headerOptions' => ['style'=>'width: 5%;'],
             'buttons' => [
                 'view' => function($url, $model) {
-                    return Html::a('<i class="glyphicon glyphicon-eye-open"></i>', $url, ['class'=>'openModal1']);
+                    return Html::a('<i class="glyphicon glyphicon-eye-open"></i>', $url, ['class'=>'openModal', 'url' => $url, 'header' => 'View Cash Closing', 'size' => 'modal-md']);
                 },
                 'update' => function($url, $model) use($username, $isAdmin, $isAccounts) {
-
-                    if(($model->status == '2' && $isAccounts) || ($model->status == '0' && $model->closed_by==$username) || $isAdmin || (!$isAdmin && $today == $model->closing_date)) {
-                        return Html::a('<i class="glyphicon glyphicon-pencil"></i>', $url, ['class'=>'openModal1']);
+                    $today = date('Y-m-d');
+                    if(($model->status == '2' && $isAccounts) || ($model->status == '0' && $model->closed_by==$username) || $isAdmin || (!$isAdmin && $today == $model->closing_date && $model->closed_by == $username)) {
+                        return Html::a('<i class="glyphicon glyphicon-pencil"></i>', $url, ['class'=>'openModal', 'url' => $url, 'header' => 'Update Cash Closing', 'size' => 'modal-lg']);
                     } else {
                         return '';  // closed
                     }

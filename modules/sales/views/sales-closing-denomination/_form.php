@@ -12,7 +12,11 @@ use app\modules\sales\models\Branch;
 $statusList = ['1'=>'Active', '0'=>'Inactive'];
 $sales_closing_types = ArrayHelper::map(SalesClosingTypeDenomination::find()->where(['record_status'=>'1'])->all(), 'id', 'name');
 $userList = ArrayHelper::map(User::find()->where(['!=', 'id', Yii::$app->user->id])->andWhere(['!=', 'id', 1])->andWhere(['status' => 10])->orderBy('id DESC')->all(), 'username', 'username');
-$branches = ArrayHelper::map(Branch::find()->all(), 'id', 'branch_name');
+if ($is_admin) {
+    $branches = ArrayHelper::map(Branch::find()->all(), 'id', 'branch_name');
+} else {
+    $branches = ArrayHelper::map(Branch::find()->where(['id' => $model->branch_id])->all(), 'id', 'branch_name');
+}
 
 if($model->isNewRecord) {
     $model->record_status = '1';
@@ -50,7 +54,7 @@ $model->amount = floor($model->amount);
             </div>
             <div class="row">
                 <div class="col-md-6">
-                    <?= $form->field($model, 'branch_id')->dropDownList($branches, ['prompt' => '- Select branch -']) ?>
+                    <?= $form->field($model, 'branch_id')->dropDownList($branches) ?>
                 </div>
                 <div class="col-md-6">
                     <?= $form->field($model, 'handover_to')->dropDownList($userList, ['prompt'=>'-- Handover To --']) ?>

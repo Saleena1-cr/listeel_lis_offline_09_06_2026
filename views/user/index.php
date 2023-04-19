@@ -1,11 +1,8 @@
 <?php
 
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\grid\GridView;
-
-/* @var $this yii\web\View */
-/* @var $searchModel app\models\search\UserSearch */
-/* @var $dataProvider yii\data\ActiveDataProvider */
 
 $this->title = 'Users';
 $this->params['breadcrumbs'][] = $this->title;
@@ -34,8 +31,20 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'status',
             // 'created_at',
             // 'updated_at',
+            [
+                'attribute' => 'status',
+                'value' => function($model) {
+                    $status = [10 => 'Active', 0 => 'Inactive'];
+                    return Html::a($status[$model->status], '#!', ['url' => Url::to(['updatestatus', 'id' => $model->id]), 'class' => 'openModal block', 'size' => 'modal-sm', 'header' => 'Update status']);
+                },
+                'filter' => [10 => 'Active', 0 => 'Inactive'],
+                'format' => 'raw'
+            ],
 
-			['class' => 'yii\grid\ActionColumn'],
+			[
+                'class' => 'yii\grid\ActionColumn',
+                'template' => '{update}',
+            ],
             [
                 'header'=>'Action',
                 'headerOptions' => ['width' => '80'],
@@ -58,3 +67,9 @@ $this->params['breadcrumbs'][] = $this->title;
     ]); ?>
 
 </div>
+
+<style type="text/css">
+.block {
+    display: block;
+}
+</style>

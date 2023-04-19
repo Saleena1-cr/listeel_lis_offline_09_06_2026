@@ -62,11 +62,7 @@ $connected = @fsockopen("liandsons.com", 80);
 if ($connected){
 	$fuel_request_count = Yii::$app->db2->createCommand("SELECT COUNT(id) AS c FROM fuel_request WHERE status='Pending (Cash Request)'")->queryOne();
 	$fuel_request_count = $fuel_request_count['c'];
-}
-else
-{
-	$fuel_request_count = 0;
-}
+} else $fuel_request_count = 0;
 
 ?>
 <?php $this->beginPage() ?>
@@ -372,6 +368,14 @@ else
 								['label'=>$cash_closing_prompt_denomination || ($isAccounts && $sales_closing_escalated_denomination) ? 'Cash Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Cash Closing', 'url' => ['/sales/sales-closing-denomination/index']],
 							]
 						];
+
+						if ($cash_closing_prompt_denomination) {
+							if (Yii::$app->controller->id != 'sales-closing-denomination') {
+								Yii::$app->session->setFlash('warning', 'Please Accept/Escalate below Cash Closing statement to continue');
+								header('Location: index.php?r=sales/sales-closing-denomination/index');
+								die;
+							}
+						}
 					}
 
 					$menuItems[]=['label' => $exp_request_count ? 'Expenditures '.Html::tag('span', $exp_request_count, ['class' => 'badge']) : 'Expenditures', 'items' => [
