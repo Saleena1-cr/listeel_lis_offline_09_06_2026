@@ -185,7 +185,8 @@ else
 						];
 					}
 
-				    $menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
+					if (Yii::$app->user->can('setup'))
+						$menuItems []= ['label' => 'SetUp', 'url' => 'index.php?r=setup'];
 	                     
 					if(Yii::$app->user->can('admin') || Yii::$app->user->can('Sales')){
 					 $menuItems []= [

@@ -41,7 +41,9 @@ $model = MistryPoint::find()->asArray()->select('sum(point) as commision, sum(ti
 
 $model_commission_point = MistrySchemeEnrollment::find()->where(['mistry_scheme_enrollment.mistry_id' => $mistry_id, 'mistry_scheme_enrollment.status' => 1])->leftjoin('mistry_scheme_reward', 'mistry_scheme_reward.id = mistry_scheme_enrollment.mistry_scheme_reward_id')->sum('mistry_scheme_reward.cost_cp') ;
 
-$model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_enrollment.mistry_id' => $mistry_id, 'mistry_lottery_enrollment.status' => 1])->leftjoin('mistry_lottery', 'mistry_lottery.id = mistry_lottery_enrollment.mistry_lottery_id')->sum('mistry_lottery.ticket_cost_point') ;
+$model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_enrollment.mistry_id' => $mistry_id, 'mistry_lottery_enrollment.status' => 1])->leftjoin('mistry_lottery', 'mistry_lottery.id = mistry_lottery_enrollment.mistry_lottery_id')->sum('mistry_lottery.ticket_cost_point');
+
+$year = date('Y');
 ?>
 <div class="mistry-point-index">
     <div class="row mb-0">
@@ -90,7 +92,9 @@ $model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_en
                 'attribute' => 'sales_order_id',
                 'label' => 'Sales Order no (Offline)',
                 'value' => function($model){
-                    return Html::a(Salesorder::findOne(['id' => $model->sales_order_id])->sales_order_no, ['/sales/salesorder/view', 'id' => $model->sales_order_id], ['target' => '_blank']);
+                    $year = date('m', strtotime($model->created_at)) >= 4 ? date('Y', strtotime($model->created_at)) : date('Y', strtotime($model->created_at))-1;
+                    $sales_order = Yii::$app->db->createCommand("SELECT sales_order_no FROM lis".$year.".sales_order WHERE id=".$model->sales_order_id)->queryOne();
+                    return Html::a($sales_order ? $sales_order['sales_order_no'] : '', ['/sales/salesorder/view', 'id' => $model->sales_order_id], ['target' => '_blank']);
                 },
                 'format' => 'raw',
                 'filter' => false,
@@ -99,7 +103,9 @@ $model_ticket_point = MistryLotteryEnrollment::find()->where(['mistry_lottery_en
                 'attribute' => 'sales_order_id',
                 'label' => 'Sale Date',
                 'value' => function($model){
-                    return date('d-M-Y',strtotime(Salesorder::findOne(['id' => $model->sales_order_id])->created_date));
+                    $year = date('m', strtotime($model->created_at)) >= 4 ? date('Y', strtotime($model->created_at)) : date('Y', strtotime($model->created_at))-1;
+                    $sales_order = Yii::$app->db->createCommand("SELECT created_date FROM lis".$year.".sales_order WHERE id=".$model->sales_order_id)->queryOne();
+                    return $sales_order ? date('d-M-Y',strtotime($sales_order['created_date'])) : '';
                 },
                 'filter' => false,
             ],
