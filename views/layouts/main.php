@@ -201,7 +201,7 @@ if ($connected){
 								 '<li class="divider"></li>',
 								['label' => 'Sales Responsible Report', 'url' => ['/sales/salesorder/salesreport']],
 								'<li class="divider"></li>',
-								['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder'], 'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('Report')],
+								['label' => 'Sales Report Detail', 'url' => ['/reporting/default/salesorder']],
 							],
 	               ];
 					}
