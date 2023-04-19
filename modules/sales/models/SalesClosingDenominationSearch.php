@@ -15,7 +15,7 @@ class SalesClosingDenominationSearch extends SalesClosingDenomination
     public function rules()
     {
         return [
-            [['id', 'created_by'], 'integer'],
+            [['id', 'created_by', 'branch_id'], 'integer'],
             [['amount'], 'number'],
             [['closed_by', 'closing_date', 'handover_to', 'remark', 'status', 'accepted_by', 'accepted_time', 'escalated_to_accounts_time', 'accounts_approved_by', 'accounts_approved_time', 'created_date', 'record_status'], 'safe'],
         ];
@@ -64,6 +64,7 @@ class SalesClosingDenominationSearch extends SalesClosingDenomination
         }
 
         $query->andFilterWhere([
+            'branch_id' => $this->branch_id,
             'status' => $this->status,
             'record_status' => $this->record_status,
             'closing_date' => $this->closing_date,

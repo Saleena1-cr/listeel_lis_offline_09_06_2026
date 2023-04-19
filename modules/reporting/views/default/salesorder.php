@@ -341,74 +341,67 @@ $curYear=isset($_GET['enddate']) ? date('Y', strtotime($_GET['enddate'])) : date
 	die();*/
 
 	?>	
-	
-	<p class="text-right">
-		<?= Html::button('Create Cash Closing', ['url' => Url::to(['/sales/sales-closing-denomination/create']), 'class' => 'btn btn-success customOpenModal', 'size' => 'modal-lg', 'header' => 'Cash Closing']) ?>
-	</p>
+	<?php if ($_REQUEST['action']=="custom") { ?>
+		<p class="text-right">
+			<?= Html::button('Create Cash Closing', ['url' => Url::to(['/sales/sales-closing-denomination/create']), 'class' => 'btn btn-success customOpenModal', 'size' => 'modal-lg', 'header' => 'Cash Closing']) ?>
+		</p>
+	<?php } else { ?>
+		<div class="text-right"><b class="text-danger">Filter by custom date to create Cash Closing</b></div>
+		<div class="text-right"><?= Html::button('Create Cash Closing', ['class' => 'btn btn-success disabled']) ?></div>
+		<br>
+	<?php } ?>
 
-<table id="cash_table" class="table table-striped table-bordered">
-    <tr>
-  		<td rowspan="2"><b>TOTAL SALES AMOUNT</b></td><td rowspan="2"><?php echo number_format($total_sale+$total_transport,2); ?></td>
-  		<td><b><a href="<?php echo $host.$root."?r=reporting/default/cashsales/".$params; ?>" target="_blank" title="Click here for detail"><i class="fa fa-bars" aria-hidden="true"></i>
-	 CASH SALES</a></b></td><td><?php echo number_format($total_cashpayment,2); ?>
-		</td>
-	</tr>
-	<tr>
-  		
-  		<td ><b><a href="<?php echo $host.$root."?r=reporting/default/banksales/".$params; ?>" target="_blank" title="Click here for detail">BANK SALES</a></b></td><td><?php echo number_format($total_bankpayment,2); ?>    		
-    	</td>
-	</tr>
-	<tr>
-		<td><b><a href="<?php echo $host.$root."?r=reporting/default/discount/".$params; ?>" target="_blank" title="Click here for detail">DISCOUNT AMOUNT</a></b></td><td><?php echo number_format($total_discount,2); ?>  	 	
-  		</td>
-  		<td><b><a href="<?php echo $host.$root."?r=reporting/default/duedetails/".$params; ?>" target="_blank" title="Click here for detail">DUE AMOUNT</a></b></td><td><?php echo number_format($due,2); //=$total_sale-$total_payment; ?></td>
-  	</tr>
-  	<tr>
-  		
-  		<td><b>TOTAL ADVANCE AMOUNT</b></td><td><?php echo number_format(($advance),2); ?></td>
-  		<!--td><b>CASH ADVANCE AMOUNT</b></td><td><?php echo number_format(($advance),2); ?></td-->
- 	</tr>
- 	<!--tr>
- 		<td><b>BANK ADVANCE AMOUNT</b></td><td><?php echo number_format(($advance),2); ?></td>
- 	</tr-->
-    <tr> 
-   		<td rowspan="2"><b><a href="<?php echo $host.$root."?r=reporting/default/recovery&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']."&cust_name=".$_GET['cust_name']."&updated_by=".$_GET['updated_by']; ?>" target="_blank" title="Click here for detail">TOTAL RECOVERY AMOUNT</a></b></td><td rowspan="2"><?php echo number_format($total_recovery,2); ?></td>
-   		<td><b>CASH RECOVERY AMOUNT</b></td><td><?php echo number_format($total_cash_recovery,2); ?></td>
-    </tr>
-
-	<tr> 
-		
-		<td><b>BANK RECOVERY AMOUNT</b></td><td><?php echo number_format($total_bank_recovery,2); ?></td>
-	   
-	</tr>
-
-    <tr>
-   		<td ><b><a href="<?php echo $host.$root."?r=reporting/default/expenditure&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']."&cust_name=".$_GET['cust_name']."&updated_by=".$_GET['updated_by']; ?>" target="_blank" title="Click here for detail">EXPENDITURE AMOUNT</a></b></td><td><?php echo number_format($total_expenditure,2); ?></td>
-         
-    </tr>
-    <tr>
-   		<td rowspan="2"><b>TOTAL DEPOSITE AMOUNT</b></td><td rowspan="2"><?php  echo number_format($total_cash_deposite+$total_bank_deposite,2); ?></td>
-     	<td><b>CASH DEPOSITE AMOUNT</b></td><td><?php  echo number_format($total_cash_deposite,2); ?></td>
-     	
-    </tr>
-    <tr>
-    	<td><b>BANK DEPOSITE AMOUNT</b></td><td><?php  echo number_format($total_bank_deposite,2); ?></td>
-   		
-    </tr>
-    <tr>
-   		<td><b>BRANCH CASH TRANSFER</b></td><td><?php  echo number_format($total_transfer,2); ?></td>
-     	<td><b>BRANCH CASH RECEIVED</b></td><td><?php  echo number_format($total_receive,2); ?></td>
-     	
-    </tr>
-    <tr>
-
-   		<td><b>TOTAL BANK BALANCE</b></td><td><?php echo number_format(($total_b=($total_bank_recovery+$total_bankpayment-$total_bank_deposite)),2); ?></td>
-     	<td ><b>TOTAL CASH BALANCE</b></td><td id="cash_balance"><?php echo number_format(($total_c=($total_cash_recovery+$total_cashpayment-$total_cash_deposite-$total_expenditure+$total_receive-$total_transfer)),2); ?></td>
-     	
-    </tr>
-    
-   
-</table>
+	<table id="cash_table" class="table table-striped table-bordered">
+		<tr>
+			<td rowspan="2"><b>TOTAL SALES AMOUNT</b></td><td rowspan="2"><?php echo number_format($total_sale+$total_transport,2); ?></td>
+			<td><b><a href="<?php echo $host.$root."?r=reporting/default/cashsales/".$params; ?>" target="_blank" title="Click here for detail"><i class="fa fa-bars" aria-hidden="true"></i>
+		CASH SALES</a></b></td><td><?php echo number_format($total_cashpayment,2); ?>
+			</td>
+		</tr>
+		<tr>
+			
+			<td ><b><a href="<?php echo $host.$root."?r=reporting/default/banksales/".$params; ?>" target="_blank" title="Click here for detail">BANK SALES</a></b></td><td><?php echo number_format($total_bankpayment,2); ?>    		
+			</td>
+		</tr>
+		<tr>
+			<td><b><a href="<?php echo $host.$root."?r=reporting/default/discount/".$params; ?>" target="_blank" title="Click here for detail">DISCOUNT AMOUNT</a></b></td><td><?php echo number_format($total_discount,2); ?>  	 	
+			</td>
+			<td><b><a href="<?php echo $host.$root."?r=reporting/default/duedetails/".$params; ?>" target="_blank" title="Click here for detail">DUE AMOUNT</a></b></td><td><?php echo number_format($due,2); //=$total_sale-$total_payment; ?></td>
+		</tr>
+		<tr>
+			<td><b>TOTAL ADVANCE AMOUNT</b></td><td><?php echo number_format(($advance),2); ?></td>
+			<!--td><b>CASH ADVANCE AMOUNT</b></td><td><?php echo number_format(($advance),2); ?></td-->
+		</tr>
+		<!--tr>
+			<td><b>BANK ADVANCE AMOUNT</b></td><td><?php echo number_format(($advance),2); ?></td>
+		</tr-->
+		<tr> 
+			<td rowspan="2"><b><a href="<?php echo $host.$root."?r=reporting/default/recovery&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']."&cust_name=".$_GET['cust_name']."&updated_by=".$_GET['updated_by']; ?>" target="_blank" title="Click here for detail">TOTAL RECOVERY AMOUNT</a></b></td><td rowspan="2"><?php echo number_format($total_recovery,2); ?></td>
+			<td><b>CASH RECOVERY AMOUNT</b></td><td><?php echo number_format($total_cash_recovery,2); ?></td>
+		</tr>
+		<tr> 
+			<td><b>BANK RECOVERY AMOUNT</b></td><td><?php echo number_format($total_bank_recovery,2); ?></td>
+		</tr>
+		<tr>
+			<td ><b><a href="<?php echo $host.$root."?r=reporting/default/expenditure&startdate=".$_GET['startdate']."&enddate=".$_GET['enddate']."&branch=".$_GET['branch']."&cust_name=".$_GET['cust_name']."&updated_by=".$_GET['updated_by']; ?>" target="_blank" title="Click here for detail">EXPENDITURE AMOUNT</a></b></td><td><?php echo number_format($total_expenditure,2); ?></td>
+		</tr>
+		<tr>
+			<td rowspan="2"><b>TOTAL DEPOSITE AMOUNT</b></td><td rowspan="2"><?php  echo number_format($total_cash_deposite+$total_bank_deposite,2); ?></td>
+			<td><b>CASH DEPOSITE AMOUNT</b></td><td><?php  echo number_format($total_cash_deposite,2); ?></td>
+		</tr>
+		<tr>
+			<td><b>BANK DEPOSITE AMOUNT</b></td><td><?php  echo number_format($total_bank_deposite,2); ?></td>
+		</tr>
+		<tr>
+			<td><b>BRANCH CASH TRANSFER</b></td><td><?php  echo number_format($total_transfer,2); ?></td>
+			<td><b>BRANCH CASH RECEIVED</b></td><td><?php  echo number_format($total_receive,2); ?></td>
+			
+		</tr>
+		<tr>
+			<td><b>TOTAL BANK BALANCE</b></td><td><?php echo number_format(($total_b=($total_bank_recovery+$total_bankpayment-$total_bank_deposite)),2); ?></td>
+			<td ><b>TOTAL CASH BALANCE</b></td><td id="cash_balance"><?php echo number_format(($total_c=($total_cash_recovery+$total_cashpayment-$total_cash_deposite-$total_expenditure+$total_receive-$total_transfer)),2); ?></td>
+		</tr>
+	</table>
 </div>
 
 <?php

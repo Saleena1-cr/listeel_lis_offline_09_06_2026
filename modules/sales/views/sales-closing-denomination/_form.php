@@ -7,10 +7,12 @@ use yii\helpers\ArrayHelper;
 use app\modules\sales\models\SalesClosingTypeDenomination;
 use dosamigos\datepicker\DatePicker;
 use app\models\User;
+use app\modules\sales\models\Branch;
 
 $statusList = ['1'=>'Active', '0'=>'Inactive'];
 $sales_closing_types = ArrayHelper::map(SalesClosingTypeDenomination::find()->where(['record_status'=>'1'])->all(), 'id', 'name');
 $userList = ArrayHelper::map(User::find()->where(['!=', 'id', Yii::$app->user->id])->andWhere(['!=', 'id', 1])->andWhere(['status' => 10])->orderBy('id DESC')->all(), 'username', 'username');
+$branches = ArrayHelper::map(Branch::find()->all(), 'id', 'branch_name');
 
 if($model->isNewRecord) {
     $model->record_status = '1';
@@ -18,6 +20,7 @@ if($model->isNewRecord) {
 } else {
     $model->closing_date = date('d-m-Y', strtotime($model->closing_date));
 }
+$model->amount = floor($model->amount);
 ?>
 
 <div class="sales-closing-form">
@@ -28,22 +31,29 @@ if($model->isNewRecord) {
         <div class="col-md-6">
             <div class="row">
                 <div class="col-md-6">
-                    <?= $form->field($model, 'closing_date')->widget(
-                        DatePicker::className(), [
-                            'clientOptions' => [
-                                'autoclose' => true,
-                                'format' => 'dd-mm-yyyy',
-                                'orientation' => 'top'
-                            ]
-                    ]) ?>
+                    <?php if ($is_admin) { ?>
+                        <?= $form->field($model, 'closing_date')->widget(
+                            DatePicker::className(), [
+                                'clientOptions' => [
+                                    'autoclose' => true,
+                                    'format' => 'dd-mm-yyyy',
+                                    'orientation' => 'top'
+                                ]
+                        ]) ?>
+                    <?php } else { ?>
+                        <?= $form->field($model, 'closing_date')->textInput(['readonly' => true]) ?>
+                    <?php } ?>
                 </div>
                 <div class="col-md-6">
-                    <?= $form->field($model, 'handover_to')->dropDownList($userList, ['prompt'=>'-- Handover To --']) ?>
+                    <?= $form->field($model, 'amount')->textInput(['maxlength' => true, 'readonly' => true]) ?>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-8">
-                    <?= $form->field($model, 'amount')->textInput(['maxlength' => true, 'readonly' => true]) ?>
+                <div class="col-md-6">
+                    <?= $form->field($model, 'branch_id')->dropDownList($branches, ['prompt' => '- Select branch -']) ?>
+                </div>
+                <div class="col-md-6">
+                    <?= $form->field($model, 'handover_to')->dropDownList($userList, ['prompt'=>'-- Handover To --']) ?>
                 </div>
             </div>
             <div class="row">

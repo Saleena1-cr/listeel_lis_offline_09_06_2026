@@ -4,6 +4,8 @@ use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\bootstrap\Modal;
 use dosamigos\datepicker\DatePicker;
+use app\modules\sales\models\Branch;
+use yii\helpers\ArrayHelper;
 
 $this->title = 'Cash Closings';
 $this->params['breadcrumbs'][] = $this->title;
@@ -16,6 +18,8 @@ $username = Yii::$app->user->identity->username;
 $isAdmin = 0;//Yii::$app->user->can('admin');
 $isAccounts = Yii::$app->user->can('Accounts');
 
+$branches = ArrayHelper::map(Branch::find()->all(), 'id', 'branch_name');
+
 Modal::begin(['id'=>'cash-closing-modal', 'size'=>'modal-lg', 'clientOptions'=>['backdrop'=>'static']]);
 Modal::end();
 
@@ -27,6 +31,14 @@ Modal::end();
     'filterModel' => $searchModel,
     'columns' => [
         ['class' => 'yii\grid\SerialColumn'],
+
+        [
+            'attribute' => 'branch_id',
+            'value' => function($model) use($branches) {
+                return isset($branches[$model->branch_id]) ? $branches[$model->branch_id] : '';
+            },
+            'filter' => $branches
+        ],
 
         'closed_by',
         'handover_to',
@@ -80,7 +92,8 @@ Modal::end();
                     return Html::a('<i class="glyphicon glyphicon-eye-open"></i>', $url, ['class'=>'openModal1']);
                 },
                 'update' => function($url, $model) use($username, $isAdmin, $isAccounts) {
-                    if(($model->status == '2' && $isAccounts) || ($model->status == '0' && $model->closed_by==$username) || $isAdmin) {
+
+                    if(($model->status == '2' && $isAccounts) || ($model->status == '0' && $model->closed_by==$username) || $isAdmin || (!$isAdmin && $today == $model->closing_date)) {
                         return Html::a('<i class="glyphicon glyphicon-pencil"></i>', $url, ['class'=>'openModal1']);
                     } else {
                         return '';  // closed

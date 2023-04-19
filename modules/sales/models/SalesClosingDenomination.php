@@ -39,7 +39,7 @@ class SalesClosingDenomination extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['amount', 'closed_by', 'closing_date', 'created_by'], 'required'],
+            [['amount', 'closed_by', 'closing_date', 'created_by', 'branch_id'], 'required'],
             [['amount'], 'number'],
             [['closing_date', 'accepted_time', 'escalated_to_accounts_time', 'accounts_approved_time', 'created_date'], 'safe'],
             [['created_by'], 'integer'],
@@ -57,6 +57,7 @@ class SalesClosingDenomination extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
+            'branch_id' => 'Branch',
             'amount' => 'Amount',
             'closed_by' => 'Closed By',
             'closing_date' => 'Closing Date',

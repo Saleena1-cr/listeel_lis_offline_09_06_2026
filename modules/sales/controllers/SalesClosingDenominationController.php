@@ -54,7 +54,11 @@ class SalesClosingDenominationController extends Controller
 
         $cash_balance = str_replace(',', '', $cash_balance);
 
+        $is_admin = Yii::$app->user->can('admin');
+
         if ($model->load(Yii::$app->request->post())) {
+            $model->closing_date = $is_admin ? $model->closing_date : date('d-m-Y');
+
             if ((int)$cash_balance != (int)$model->amount) {
                 Yii::$app->session->SetFlash('warning', 'Failed to save. Total cash balance mismatch!');
                 echo (int)$cash_balance . ' : ' . (int)$model->amount;die;
@@ -99,7 +103,8 @@ class SalesClosingDenominationController extends Controller
             return $this->renderAjax('_form', [
                 'model' => $model,
                 'modelitems' => (empty($modelitems)) ? [new SalesClosingItemsDenomination] : $modelitems,
-                'url' => $url
+                'url' => $url,
+                'is_admin' => $is_admin
             ]);
         }
     }
@@ -109,7 +114,13 @@ class SalesClosingDenominationController extends Controller
         $model = $this->findModel($id);
         $modelitems = $model->salesClosingItemsDenomination;
 
+        $is_admin = Yii::$app->user->can('admin');
+
+        if ($model->closing_date != date('d-m-Y') && !$is_admin) return '<h4>Only admin can edit previous date closings</h4>';
+
         if ($model->load(Yii::$app->request->post())) {
+            $model->closing_date = $is_admin ? $model->closing_date : date('d-m-Y');
+
             $oldIDs = ArrayHelper::map($modelitems, 'id', 'id');
             $modelitems = Model::createMultiple(SalesClosingItemsDenomination::classname(), $modelitems);
             Model::loadMultiple($modelitems, Yii::$app->request->post());
@@ -148,7 +159,8 @@ class SalesClosingDenominationController extends Controller
         } else {
             return $this->renderAjax('_form', [
                 'model' => $model,
-                'modelitems' => $modelitems
+                'modelitems' => $modelitems,
+                'is_admin' => $is_admin
             ]);
         }
     }
