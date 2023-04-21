@@ -68,7 +68,7 @@ class SalesClosingDenominationController extends Controller
             $model->closing_date = $is_admin ? $model->closing_date : date('Y-m-d');
             $model->closing_date = date('Y-m-d', strtotime($model->closing_date));
 
-            if (SalesClosingDenomination::find()->where(['branch_id' => $model->branch_id, 'closing_date' => $model->closing_date])->exists()) {
+            if (!$is_admin && SalesClosingDenomination::find()->where(['branch_id' => $model->branch_id, 'closing_date' => $model->closing_date])->exists()) {
                 $branch_model = Yii::$app->db->createCommand("SELECT branch_name FROM branch WHERE id=" . $model->branch_id)->queryOne();
                 Yii::$app->session->SetFlash('danger', 'Cash Closing for ' . date('d-m-Y', strtotime($model->closing_date)) . ' and branch ' . $branch_model['branch_name'] . ' already exists!');
                 return $this->redirect(Yii::$app->request->referrer);
