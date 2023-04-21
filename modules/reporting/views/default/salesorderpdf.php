@@ -173,7 +173,7 @@
  <?php if ($cash_closing && $cash_closing_denominations) { ?>
 	<br><br>
 	<table style="width:100%;text-align:center"><tr><td style="border-bottom:0px solid #000;
-	border-right:0px solid #000;"><h3>CASH CLOSING DENOMINATIONS FOR <?= date('d/m/Y', strtotime($stdate)) ?></h3></td></tr></table>
+	border-right:0px solid #000;"><h3>CASH CLOSING DENOMINATIONS FOR <?= $cash_closing['branch_name'] ?> - <?= date('d/m/Y', strtotime($stdate)) ?></h3></td></tr></table>
 
 	<table  style="border-left:1px solid #000; border-top:1px solid #000; width:100%;text-align:center" cellspacing="0px;" cellpadding="0px;">
 		<tr>
