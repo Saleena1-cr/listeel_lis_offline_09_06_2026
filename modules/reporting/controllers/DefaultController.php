@@ -15,6 +15,8 @@ use app\modules\setup\models\Tax;
 use yii\helpers\ArrayHelper;
 use yii\data\Pagination;
 use kartik\mpdf\Pdf;
+use app\modules\sales\models\SalesClosingDenomination;
+use app\modules\sales\models\SalesClosingItemsDenomination;
 
 error_reporting(0);
 
@@ -2172,8 +2174,46 @@ class DefaultController extends Controller
 			  $objPHPExcel->getActiveSheet()->setCellValue('F'.$summery,'');		  	  
 			  $objPHPExcel->getActiveSheet()->setCellValue('G'.$summery, '');			
 			  $objPHPExcel->getActiveSheet()->setCellValue('H'.$summery,'');			  
-				
-              				
+
+		// cash closing denominations report only when report is generated for one day
+		if ($stdate == $endate && $branchid) {
+			$cash_closing = SalesClosingDenomination::find()->asArray()->select('sales_closing_denomination.id as sales_closing_denomination_id, branch_name, amount, closed_by, remark, accepted_by')->leftJoin('branch', 'branch.id=branch_id')->where(['branch_id' => $branchid, 'record_status' => '1', 'closing_date' => $stdate, 'status' => '1'])->one();
+			if ($cash_closing) {
+				$cash_closing_denominations = SalesClosingItemsDenomination::find()->asArray()->select('sales_closing_type_denomination.name as denomination, amount as qty')->leftJoin('sales_closing_type_denomination', 'sales_closing_type_denomination.id=sales_closing_type_denomination_id')->where(['sales_closing_denomination_id' => $cash_closing['sales_closing_denomination_id']])->all();
+				if ($cash_closing_denominations) {
+					$summery+=2;
+					$objPHPExcel->getActiveSheet()->setCellValue('A'.$summery, 'Cash Closing for ' . date('d/m/Y', strtotime($stdate)));
+					$summery+=1;
+					$objPHPExcel->getActiveSheet()->setCellValue('A'.$summery, 'Branch');
+					$objPHPExcel->getActiveSheet()->setCellValue('B'.$summery, 'Closed by');
+					$objPHPExcel->getActiveSheet()->setCellValue('C'.$summery, 'Accepted by');
+					$summery+=1;
+					$objPHPExcel->getActiveSheet()->setCellValue('A'.$summery, $cash_closing['branch_name']);
+					$objPHPExcel->getActiveSheet()->setCellValue('B'.$summery, $cash_closing['closed_by']);
+					$objPHPExcel->getActiveSheet()->setCellValue('C'.$summery, $cash_closing['accepted_by']);
+					$summery+=2;
+					$objPHPExcel->getActiveSheet()->setCellValue('A'.$summery, 'Denomination');
+					$objPHPExcel->getActiveSheet()->setCellValue('B'.$summery, 'Qty');
+					$objPHPExcel->getActiveSheet()->setCellValue('C'.$summery, 'Total');
+					foreach ($cash_closing_denominations as $denomination) {
+						$summery+=1;
+						$objPHPExcel->getActiveSheet()->setCellValue('A'.$summery, $denomination['denomination']);
+						$objPHPExcel->getActiveSheet()->setCellValue('B'.$summery, $denomination['qty']);
+						$denomination_number = (int) filter_var($denomination['denomination'], FILTER_SANITIZE_NUMBER_INT);	// extract number from alphanumeric
+						$objPHPExcel->getActiveSheet()->setCellValue('C'.$summery, $denomination_number * $denomination['qty']);
+					}
+					$summery+=1;
+					$objPHPExcel->getActiveSheet()->setCellValue('B'.$summery, 'Grand total');
+					$objPHPExcel->getActiveSheet()->setCellValue('C'.$summery, (int)$cash_closing['amount']);
+					if ($cash_closing['remark']) {
+						$summery+=2;
+						$objPHPExcel->getActiveSheet()->setCellValue('A'.$summery, 'Remark: ' . $cash_closing['remark']);
+					}
+				}
+			}
+		}
+
+
         header('Content-Type: application/vnd.ms-excel');
         $filename = "ExcelSalesOrder_".date("d-m-Y-His").".xls";
         header('Content-Disposition: attachment;filename='.$filename .' ');
@@ -2724,6 +2764,14 @@ class DefaultController extends Controller
 		->orderby('item_desc asc')
 		->all();	
 		
+		// cash closing denominations report only when report is generated for one day
+		$cash_closing = $cash_closing_denominations = null;
+		if ($stdate == $endate && $branchid) {
+			$cash_closing = SalesClosingDenomination::find()->asArray()->select('sales_closing_denomination.id as sales_closing_denomination_id, branch_name, amount, closed_by, remark, accepted_by')->leftJoin('branch', 'branch.id=branch_id')->where(['branch_id' => $branchid, 'record_status' => '1', 'closing_date' => $stdate, 'status' => '1'])->one();
+			if ($cash_closing) {
+				$cash_closing_denominations = SalesClosingItemsDenomination::find()->asArray()->select('sales_closing_type_denomination.name as denomination, amount as qty')->leftJoin('sales_closing_type_denomination', 'sales_closing_type_denomination.id=sales_closing_type_denomination_id')->where(['sales_closing_denomination_id' => $cash_closing['sales_closing_denomination_id']])->all();
+			}
+		}
 		    
 						
 		$mpdf=new mPDF();
@@ -2749,6 +2797,9 @@ class DefaultController extends Controller
 			'total_transport' => $total_transport,
 			'branch_cash_transfer' => $branch_cash_transfer,
 			'branch_cash_receive' => $branch_cash_receive,		   
+			'cash_closing' => $cash_closing,
+			'cash_closing_denominations' => $cash_closing_denominations,
+			'stdate' => $stdate
         ]));
 		
         $mpdf->Output('PDFsalesorder.pdf','D');

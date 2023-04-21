@@ -1,13 +1,13 @@
 <?php
 
 use yii\helpers\Html;
-use yii\grid\GridView;
+use kartik\grid\GridView;
 use yii\helpers\ArrayHelper;
 use dosamigos\datepicker\DatePicker;
-
 use yii\bootstrap\Modal;
 use yii\helpers\Url;
 use app\models\User;
+use app\models\LogoutLogs;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\models\ExtraTimeRequestSearch */
@@ -42,10 +42,17 @@ $hours = ['1' => '1 hour','2' => '2 hours','3' => '3 hours','4' => '4 hours','5'
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
+		'pager' => [
+            'prevPageLabel' => 'Previous',
+            'nextPageLabel' => 'Next', 
+            'firstPageLabel' => 'First',
+            'lastPageLabel' => 'Last',
+        ],
+        'condensed' => true,
+        'pjax'=>true,
+        'panel'=>['type'=>'default'],
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-
-            // 'id',
 
             [
                 'attribute' => 'user_id',
@@ -64,13 +71,6 @@ $hours = ['1' => '1 hour','2' => '2 hours','3' => '3 hours','4' => '4 hours','5'
                 'label' => 'Extra Time',
                 'filter' => $hours
             ],
-            // [
-            //     'attribute' => 'created_on',
-            //     'value' => function($model){
-            //         return date('d-M-Y H:i a', strtotime($model->created_on));
-            //     },
-            //     'label' => 'Apply On'
-            // ],
             [
                 'attribute' =>  'created_on',
                 'value' => function($model){
@@ -98,24 +98,25 @@ $hours = ['1' => '1 hour','2' => '2 hours','3' => '3 hours','4' => '4 hours','5'
                 'filter' => $status_arr
             ],
             [
+                'value' => function($model) use($searchModel) {
+                    if ($searchModel->created_on) {
+                        $logout_log = LogoutLogs::find()->asArray()->select('created_at')->where(['DATE(created_at)' => date('Y-m-d', strtotime($searchModel->created_on)), 'user_id' => $model->user_id])->orderBy('id DESC')->one();
+                        return $logout_log ? date('h:i a', strtotime($logout_log['created_at'])) : '';
+                    } else return '';
+                },
+                'label' => 'Logout time'
+            ],
+            [
                 'header'=>'Action',
                 'headerOptions' => ['width' => '200'],
-                // 'format' => 'raw',
-                'content' => function($model, $key, $index, $column){
-                                if($model->status == '0'){
-                                    return Html::a('Approve', ['approve', 'id' => $model->id], ['class' => 'btn btn-success','data' => ['confirm' => 'Are you sure you want to Approve?',],]). '&nbsp'.
-                                
-                                        Html::a('Reject', ['reject', 'id' => $model->id], ['class' => 'btn btn-danger','data' => ['confirm' => 'Are you sure you want to Reject?',]]);
-                                }else{
-                                    return ;
-                                }
-                                                                    
-                            },
+                'content' => function($model, $key, $index, $column) {
+                    if($model->status == '0') {
+                        return Html::a('Approve', ['approve', 'id' => $model->id], ['class' => 'btn btn-success','data' => ['confirm' => 'Are you sure you want to Approve?',],]). '&nbsp'.
+                    
+                            Html::a('Reject', ['reject', 'id' => $model->id], ['class' => 'btn btn-danger','data' => ['confirm' => 'Are you sure you want to Reject?',]]);
+                    } else return ;
+                },
              ]
-            
-            
-
-            // ['class' => 'yii\grid\ActionColumn'],
         ],
     ]); ?>
 

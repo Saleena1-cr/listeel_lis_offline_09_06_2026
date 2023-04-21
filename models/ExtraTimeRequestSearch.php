@@ -63,6 +63,8 @@ class ExtraTimeRequestSearch extends ExtraTimeRequest
 
         ]);
 
+        $this->created_on = date('Y-m-d');
+
         $this->load($params);
 
         if (!$this->validate()) {
@@ -82,6 +84,8 @@ class ExtraTimeRequestSearch extends ExtraTimeRequest
             ->andFilterWhere(['like', 'user.username', $this->user_id])
             ->andFilterWhere(['like', 'date(extra_time_request.created_on)', $created_on_date])
             ->andFilterWhere(['like', 'extra_time_request.status', $this->status]);
+
+        $this->created_on = date('d-M-Y', strtotime($this->created_on));
 
         return $dataProvider;
     }

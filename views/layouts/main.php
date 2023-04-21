@@ -28,7 +28,7 @@ $is_admin = Yii::$app->user->can('admin');
 if(!Yii::$app->user->isGuest && !$is_admin){
 	$menu_visible = $now < $closing_time;
 	if (!$menu_visible) {
-		$extra_time = Yii::$app->db->createCommand("SELECT extra_time FROM extra_time_request WHERE user_id = " . Yii::$app->user->id . " AND status = '1' AND DATE(created_on) = '" . date('Y-m-d') . "'")->queryOne();
+		$extra_time = Yii::$app->db->createCommand("SELECT SUM(extra_time) AS extra_time FROM extra_time_request WHERE user_id = " . Yii::$app->user->id . " AND status = '1' AND DATE(created_on) = '" . date('Y-m-d') . "'")->queryOne();
 
 		if ($extra_time) {
 			$closing_time = date('H:i:s', strtotime($closing_time . '+' . $extra_time['extra_time'] . 'hour'));

@@ -169,3 +169,43 @@
  
  
  </table>
+
+ <?php if ($cash_closing && $cash_closing_denominations) { ?>
+	<br><br>
+	<table style="width:100%;text-align:center"><tr><td style="border-bottom:0px solid #000;
+	border-right:0px solid #000;"><h3>CASH CLOSING DENOMINATIONS FOR <?= date('d/m/Y', strtotime($stdate)) ?></h3></td></tr></table>
+
+	<table  style="border-left:1px solid #000; border-top:1px solid #000; width:100%;text-align:center" cellspacing="0px;" cellpadding="0px;">
+		<tr>
+			<th style="padding: 4px;" width="10%">Sl.</th>
+			<th style="padding: 4px;" width="50%">Denomination</th>
+			<th style="padding: 4px;" width="20%">Qty</th>
+			<th style="padding: 4px;" width="20%">Total</th>
+		</tr>
+		<?php foreach($cash_closing_denominations as $sl => $denomination) { ?>
+			<tr>
+				<td style="padding: 4px;"><?= $sl+1 ?></td>
+				<td style="padding: 4px;"><?= $denomination['denomination'] ?></td>
+				<td style="padding: 4px;"><?= $denomination['qty'] ?></td>
+				<?php $denomination_number = (int) filter_var($denomination['denomination'], FILTER_SANITIZE_NUMBER_INT);	// extract number from alphanumeric ?>
+				<td style="text-align: right; padding: 4px;"><?= $denomination_number * $denomination['qty'] ?></td>
+			</tr>
+		<?php } ?>
+		<tr>
+			<td colspan="3" style="text-align: right; padding: 4px;">Grand total</td>
+			<td style="text-align: right; padding: 4px;"><?= (int)$cash_closing['amount'] ?></td>
+		</tr>
+	</table>
+	<br>
+	<table style="width: 100%;">
+		<tr>
+			<td style="border: none; padding: 4px;">Cash closed by: <?= $cash_closing['closed_by'] ?></td>
+			<td style="border: none; padding: 4px;">Accepted by: <?= $cash_closing['accepted_by'] ?></td>
+		</tr>
+		<?php if ($cash_closing['remark']) { ?>
+			<tr>
+				<td style="border: none; padding: 4px;" colspan="2">Remark: <?= $cash_closing['remark'] ?></td>
+			</tr>
+		<?php } ?>
+	</table>
+<?php } ?>

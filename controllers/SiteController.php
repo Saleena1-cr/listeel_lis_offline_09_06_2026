@@ -355,6 +355,9 @@ class SiteController extends Controller
 
     public function actionLogout()
     {
+        $user_id = Yii::$app->user->id;
+        if ($user_id != 1) Yii::$app->db->createCommand("INSERT INTO logout_logs (user_id) VALUES (".$user_id.")")->execute();
+
         Yii::$app->user->logout();
 
         return $this->goHome();
