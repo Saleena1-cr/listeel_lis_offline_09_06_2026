@@ -55,6 +55,8 @@ class User extends ActiveRecord implements IdentityInterface
     public function rules()
     {
         return [
+            [['biometric_id'], 'required'],
+            [['biometric_id'], 'integer'],
             ['status', 'default', 'value' => self::STATUS_ACTIVE],
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_DELETED]],
             [['first_name','last_name','username','address','email','branch_name','finger' ], 'safe']

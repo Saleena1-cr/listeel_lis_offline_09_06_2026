@@ -48,8 +48,9 @@ class SalesClosingDenominationSearch extends SalesClosingDenomination
         $this->record_status = '1';
         $this->closing_date = date('d-m-Y');
 
+        $username = Yii::$app->user->identity->username;
+
         if(!Yii::$app->user->can('Accounts') && !Yii::$app->user->can('admin')) {
-            $username = Yii::$app->user->identity->username;
             $query->andWhere(['OR', ['closed_by'=>$username], ['handover_to'=>$username]]);
         }
 
@@ -75,6 +76,9 @@ class SalesClosingDenominationSearch extends SalesClosingDenomination
         ]);
 
         $query->andFilterWhere(['like', 'remark', $this->remark]);
+
+        // so as to always show closing that are handed over to current user but not accepted
+        $query->orWhere(['status' => '0', 'handover_to' => $username]);
         
         // $query->andFilterWhere([
         //     'id' => $this->id,

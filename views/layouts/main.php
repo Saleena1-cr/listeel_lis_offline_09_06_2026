@@ -366,6 +366,8 @@ if ($connected){
 								'<li class="divider"></li>',
 								// ['label'=>'Stock Closing', 'url' => ['/stock/stock-closing/index']],
 								['label'=>$cash_closing_prompt_denomination || ($isAccounts && $sales_closing_escalated_denomination) ? 'Cash Closing '.Html::tag('span', '!', ['class'=>'badge']) : 'Cash Closing', 'url' => ['/sales/sales-closing-denomination/index']],
+								'<li class="divider"></li>',
+								['label'=>'Cash Closing Penalties', 'url' => ['/sales/sales-closing-denomination/penalties']],
 							]
 						];
 

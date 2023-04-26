@@ -10,6 +10,7 @@ use Yii;
  */
 class SignupForm extends Model
 {
+    public $biometric_id;
     public $first_name;
     public $last_name;
     public $address;
@@ -24,6 +25,8 @@ class SignupForm extends Model
     public function rules()
     {
         return [
+            [['biometric_id'], 'required'],
+            [['biometric_id'], 'integer'],
             ['username', 'filter', 'filter' => 'trim'],
             ['first_name','required'],
             ['finger', 'required'],
@@ -52,6 +55,7 @@ class SignupForm extends Model
     {
        if ($this->validate()) {
             $user = new User();
+            $user->biometric_id = $this->biometric_id;
             $user->first_name = $this->first_name;
             $user->last_name = $this->last_name;
             $user->username = $this->username;

@@ -32,6 +32,13 @@ $this->params['breadcrumbs'][] = $this->title;
             // 'created_at',
             // 'updated_at',
             [
+                'attribute' => 'biometric_id',
+                'value' => function($model) {
+                    return Html::a($model->biometric_id ? $model->biometric_id : '<span class="text-danger">Set ID</span>', '#!', ['url' => Url::to(['updatebiometricid', 'id' => $model->id]), 'class' => 'openModal block', 'size' => 'modal-sm', 'header' => 'Update Biometric ID']);
+                },
+                'format' => 'raw'
+            ],
+            [
                 'attribute' => 'status',
                 'value' => function($model) {
                     $status = [10 => 'Active', 0 => 'Inactive'];

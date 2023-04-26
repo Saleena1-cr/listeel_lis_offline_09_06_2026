@@ -21,6 +21,8 @@ use yii\web\ForbiddenHttpException;
 use app\modules\sales\models\Salesorder;
 use app\modules\purchase\models\PurchaseOrder;
 use app\models\UserLoginLock;
+use app\modules\setup\models\Settings;
+use yii\helpers\ArrayHelper;
 
 class SiteController extends Controller
 {
@@ -88,6 +90,8 @@ class SiteController extends Controller
 
     public function actionIndex()
     {
+
+        $this->loginLockProcess();
        /* if (Yii::$app()->user->isGuest)
         {
         $this->redirect(Yii::$app()->createUrl('site/login'));
@@ -296,17 +300,7 @@ class SiteController extends Controller
         }
         $model = new LoginForm();
         if ($model->load(Yii::$app->request->post()) && $model->login()) {
-
-            // saving user login time
-            $id = Yii::$app->user->id;
-            $user = User::findOne($id);
-            $alreadyLoginToday = UserLoginLock::find()->where(['user_id' => $id])->andWhere(['=','date(login_time)',date('Y-m-d')])->exists();
-            if($alreadyLoginToday == false){ 
-                $loginlock_model = new UserLoginLock();
-                $loginlock_model->user_id = $id;
-                $loginlock_model->login_time = date('Y-m-d H:i:s');
-                $loginlock_model->save();
-            }
+            $this->loginLockProcess();
 
             return $this->goBack();
         }
@@ -336,15 +330,7 @@ class SiteController extends Controller
     {
         $model = new AdminLogin();
         if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            // $id = Yii::$app->user->id;
-            // $user = User::findOne($id);
-            // $alreadyLoginToday = UserLoginLock::find()->where(['user_id' => $id])->andWhere(['=','date(login_time)',date('Y-m-d')])->exists();
-            // if($alreadyLoginToday == false){ 
-            //    $loginlock_model = new UserLoginLock();
-            //     $loginlock_model->user_id = $id;
-            //     $loginlock_model->login_time = date('Y-m-d H:i:s');
-            //     $loginlock_model->save();
-            // }
+            $this->loginLockProcess();
 
             return $this->goBack();
         }
@@ -356,7 +342,16 @@ class SiteController extends Controller
     public function actionLogout()
     {
         $user_id = Yii::$app->user->id;
-        if ($user_id != 1) Yii::$app->db->createCommand("INSERT INTO logout_logs (user_id) VALUES (".$user_id.")")->execute();
+
+        if ($user_id != 1) {
+            $cash_unclosed_exists = UserLoginLock::find()->where(['user_id' => $user_id, 'cash_closing_status' => '0'])->andWhere(['date(login_time)' => date('Y-m-d')])->exists();
+            if ($cash_unclosed_exists) {
+                Yii::$app->session->setFlash('danger', 'You have not entered cash closing yet! Please create cash closing before logging out!');
+                return $this->redirect(['/reporting/default/salesorder']);
+            }
+
+            Yii::$app->db->createCommand("INSERT INTO logout_logs (user_id) VALUES (".$user_id.")")->execute();
+        }
 
         Yii::$app->user->logout();
 
@@ -640,6 +635,78 @@ class SiteController extends Controller
                         die;
                         continue;
                     }
+                }
+            }
+        }
+    }
+
+    protected function loginLockProcess() {
+        // saving user login time
+        $id = Yii::$app->user->id;
+        if ($id != 1) {
+            $user = User::findOne($id);
+            $alreadyLoginToday = UserLoginLock::find()->where(['user_id' => $id])->andWhere(['=','date(login_time)',date('Y-m-d')])->exists();
+            if($alreadyLoginToday == false){
+                $loginlock_model = new UserLoginLock();
+                $loginlock_model->user_id = $id;
+                $loginlock_model->login_time = date('Y-m-d H:i:s');
+                $loginlock_model->save();
+            }
+        }
+
+        // calculate and upload unclosed cash denominations for all users. No problem with processing this for all users. This will calculate penalties even if the concerned user does not log in.
+        $cash_unclosed = UserLoginLock::find()->andWhere(['<', 'DATE(login_time)', date('Y-m-d')])->andWhere(['cash_closing_status' => '0'])->all();
+        if ($cash_unclosed) {
+            $penalty = Settings::find()->asArray()->select('cash_closing_penalty')->one();
+            if ($penalty) {
+                $users = User::find()->asArray()->select('id, username, biometric_id')->all();
+                $biometric_ids = ArrayHelper::map($users, 'id', 'biometric_id');
+                $usernames = ArrayHelper::map($users, 'id', 'username');
+                $batchInsertData = [];
+
+                $db_transaction = Yii::$app->db->beginTransaction();
+                $db2_transaction = Yii::$app->db2->beginTransaction();
+
+                $db_rollback = false;
+
+                try {
+                    foreach($cash_unclosed as $unclosed) {
+                        if (!isset($biometric_ids[$unclosed['user_id']]) || !$biometric_ids[$unclosed['user_id']] || !isset($usernames[$unclosed['user_id']]) || !$usernames[$unclosed['user_id']]) continue;     // skip if biometric_id not set
+    
+                        $batchInsertData[] = [
+                            $biometric_ids[$unclosed['user_id']],
+                            $usernames[$unclosed['user_id']],
+                            date('Y-m-d', strtotime($unclosed['login_time'])),
+                            $penalty['cash_closing_penalty']
+                        ];
+
+                        $unclosed->cash_closing_status = '2';
+                        if (!$unclosed->save()) {
+                            $db_rollback = true;
+                            break;
+                        }
+                    }
+
+                    if ($db_rollback) {
+                        $db_transaction->rollback();
+                        $db2_transaction->rollback();
+                        Yii::$app->session->setFlash('danger', 'Failed to calculate and upload cash closing penalty. Please inform admin and contact Globizs. Err: ' . json_encode($unclosed->errors));
+                        return;
+                    }
+    
+                    if ($batchInsertData) {
+                        $insert_status = Yii::$app->db2->createCommand()->batchInsert('cash_closing_penalty', ['biometric_id', 'username', 'penalty_date', 'penalty_amount'], $batchInsertData)->execute();
+                        if ($insert_status) {
+                            $db_transaction->commit();
+                            $db2_transaction->commit();
+                        } else {
+                            $db_transaction->rollback();
+                            $db2_transaction->rollback();
+                            Yii::$app->session->setFlash('danger', 'Failed to calculate and upload cash closing penalty. Please inform admin and contact Globizs. Err: Batch insert failed');
+                        }
+                    }
+                } catch(Exception $e) {
+                    Yii::$app->session->setFlash('danger', 'Failed to calculate and upload cash closing penalty. Please inform admin and contact Globizs. Err: DB Exception');
                 }
             }
         }

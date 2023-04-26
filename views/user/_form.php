@@ -17,6 +17,7 @@ use app\models\User;
 
     <?php $form = ActiveForm::begin(['id' => 'form-update']); ?>
 
+    <?= $form->field($model, 'biometric_id')->textInput(['type' => 'number']) ?>
     <?= $form->field($model, 'first_name')->textInput() ?>
     <?= $form->field($model, 'last_name')->textInput() ?>
     <?= $form->field($model, 'username') ?>

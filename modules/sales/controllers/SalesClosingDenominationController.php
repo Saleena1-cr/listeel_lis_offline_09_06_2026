@@ -5,6 +5,8 @@ namespace app\modules\sales\controllers;
 use Yii;
 use app\modules\sales\models\SalesClosingDenomination;
 use app\modules\sales\models\SalesClosingDenominationSearch;
+use app\modules\sales\models\CashClosingPenaltySearch;
+use app\modules\sales\models\CashClosingPenalty;
 use app\modules\sales\models\SalesClosingItemsDenomination;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -12,6 +14,7 @@ use yii\filters\VerbFilter;
 use yii\web\Response;
 use app\modules\sales\models\Model;
 use yii\helpers\ArrayHelper;
+use app\modules\setup\models\Settings;
 
 class SalesClosingDenominationController extends Controller
 {
@@ -103,6 +106,7 @@ class SalesClosingDenominationController extends Controller
                     }
                 }
                 if($flag) {
+                    Yii::$app->db->createCommand("UPDATE user_login_lock SET cash_closing_status='1' WHERE user_id = " . $model->created_by . " AND DATE(login_time) = '" . $model->closing_date . "'")->execute();
                     $transaction->commit();
                     Yii::$app->session->setFlash('success', 'Successfully saved!');
                 }
@@ -222,6 +226,56 @@ class SalesClosingDenominationController extends Controller
         else
             Yii::$app->session->setFlash('danger', 'Failed to save!');
         return $this->redirect(Yii::$app->request->referrer);
+    }
+
+    public function actionPenalties() {
+        $searchModel = new CashClosingPenaltySearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        $settings = Settings::find()->asArray()->select('cash_closing_penalty')->one();
+
+        return $this->render('penalties', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'settings' => $settings
+        ]);
+    }
+
+    public function actionUpdatePenaltyStatus($id) {
+        if (Yii::$app->user->id != 1) return '<h4>Only admin can update this status</h4>';
+
+        $model = CashClosingPenalty::findOne($id);
+
+        if ($model->uploaded_to_payroll == '1') return '<h4>Penalty already uploaded to payroll!</h4>';
+
+        if ($model->load(Yii::$app->request->post())) {
+            $model->updated_by = Yii::$app->user->identity->username;
+            if ($model->save()) Yii::$app->session->setFlash('success', 'Status successfully updated');
+            else Yii::$app->session->setFlash('danger', 'Failed to update status');
+
+            return $this->redirect(Yii::$app->request->referrer);
+        }
+
+        return $this->renderAjax('update-penalty-status', [
+            'model' => $model
+        ]);
+    }
+
+    public function actionUpdatePenaltySetting() {
+        if (Yii::$app->user->id != 1) return '<h4>Only admin can update this status</h4>';
+
+        $model = Settings::find()->one();
+
+        if ($model->load(Yii::$app->request->post())) {
+            if ($model->save()) Yii::$app->session->setFlash('success', 'Update successfully');
+            else Yii::$app->session->setFlash('danger', 'Failed to update ');
+
+            return $this->redirect(Yii::$app->request->referrer);
+        }
+
+        return $this->renderAjax('update-penalty-setting', [
+            'model' => $model
+        ]);
     }
 
     protected function findModel($id)
