@@ -90,8 +90,6 @@ class SiteController extends Controller
 
     public function actionIndex()
     {
-
-        $this->loginLockProcess();
        /* if (Yii::$app()->user->isGuest)
         {
         $this->redirect(Yii::$app()->createUrl('site/login'));
