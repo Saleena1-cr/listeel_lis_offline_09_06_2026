@@ -11,7 +11,7 @@ use app\modules\sales\models\Branch;
 
 $statusList = ['1'=>'Active', '0'=>'Inactive'];
 $sales_closing_types = ArrayHelper::map(SalesClosingTypeDenomination::find()->where(['record_status'=>'1'])->all(), 'id', 'name');
-$userList = ArrayHelper::map(User::find()->where(['!=', 'id', Yii::$app->user->id])->andWhere(['!=', 'id', 1])->andWhere(['status' => 10])->orderBy('id DESC')->all(), 'username', 'username');
+$userList = ArrayHelper::map(User::find()->where(['!=', 'id', Yii::$app->user->id])->andWhere(['status' => 10])->orderBy('id DESC')->all(), 'username', 'username');
 if ($is_admin) {
     $branches = ArrayHelper::map(Branch::find()->all(), 'id', 'branch_name');
 } else {

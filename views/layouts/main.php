@@ -371,7 +371,7 @@ if ($connected){
 							]
 						];
 
-						if ($cash_closing_prompt_denomination) {
+						if ($cash_closing_prompt_denomination && Yii::$app->user->id != 1) {
 							if (Yii::$app->controller->id != 'sales-closing-denomination') {
 								Yii::$app->session->setFlash('warning', 'Please Accept/Escalate below Cash Closing statement to continue');
 								header('Location: index.php?r=sales/sales-closing-denomination/index');
