@@ -489,7 +489,7 @@ if($paid_online) {
             <label class="control-label">Reward Point Discount</label>
         </div>
         <div class="col-sm-6">
-            <?= $form->field($salesorder, 'reward_point_discount')->textInput(['autocomplete'=>'off'])->label(false) ?>
+            <?= $form->field($salesorder, 'reward_point_discount')->textInput(['autocomplete'=>'off', 'readonly'=>($canEditDiscount?false:true)])->label(false) ?>
         </div>
         
     </div>
