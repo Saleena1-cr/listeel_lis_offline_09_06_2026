@@ -240,7 +240,7 @@ use yii\widgets\Pjax;
 
 
     <div class="form-group">
-        <?= Html::submitButton($modelsStockDelivery->isNewRecord ? 'Create' : 'Update', ['class' => $modelsStockDelivery->isNewRecord ? 'btn btn-success submit' : 'btn btn-primary']) ?>
+        <?= Html::submitButton($modelsStockDelivery->isNewRecord ? 'Create' : 'Update', ['id' => 'submit-btn', 'class' => $modelsStockDelivery->isNewRecord ? 'btn btn-success submit' : 'btn btn-primary']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
@@ -248,17 +248,16 @@ use yii\widgets\Pjax;
 </div>
 
 <?php
-	$this->registerJs("
-		$('.submit').click(function(){
-			var r = $('#stockdelivery-delivery_truck_no').val();
-			if ( r == '' ) {
-				alert('Select an option for delivery truck. \'Yes\' for delivery by truck app, and \'No\' for self service ');
-				$('#stockdelivery-delivery_truck_no').focus();
-				return false;
-			}
-			
-		});
-	");
-?>
+$this->registerJs("
+$('#dynamic-form').on('beforeSubmit', function() {
+    var r = $('#stockdelivery-delivery_truck_no').val();
+    if ( r == '' ) {
+        alert('Select an option for delivery truck. \'Yes\' for delivery by truck app, and \'No\' for self service ');
+        $('#stockdelivery-delivery_truck_no').focus();
+        return false;
+    }
 
-
+    $('#submit-btn').prop('disabled', true);
+    $('#submit-btn').hide();
+});
+");

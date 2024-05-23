@@ -179,7 +179,7 @@ class StockController extends Controller
                     $server_name   = "localhost";
                     $username      = "root";
                     $password      = "";
-                    $database_name = "lis2022";
+                    $database_name = "lis2023";
                     $database_name2 = $dbname;
                     $date_string   = date("Ymd");
 
@@ -476,6 +476,7 @@ class StockController extends Controller
         
                     if($flag){
                         $transaction->commit();
+                        Yii::$app->getSession()->setFlash("success","Successfull saved!");
                          return $this->redirect('index.php?');
                     }
             }catch (Exception $e){
@@ -483,7 +484,7 @@ class StockController extends Controller
                     echo "fail";
             }
         }else{
-            Yii::$app->getSession()->setFlash("error","Item already exist in the table so you can not run this function");
+            Yii::$app->getSession()->setFlash("danger","Item already exist in the table so you can not run this function");
             return $this->redirect('index.php');
         }
     }
