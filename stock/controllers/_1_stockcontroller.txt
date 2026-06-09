@@ -1,0 +1,428 @@
+<?php
+
+namespace app\modules\stock\controllers;
+
+use Yii;
+use app\modules\stock\models\Stock;
+use app\modules\stock\models\StockSearch;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+
+
+use app\modules\stock\models\StockReceipt;
+use app\modules\stock\models\StockReceiptSearch;
+use app\modules\stock\models\PurchaseOrder;
+use app\modules\stock\models\PurchaseOrderSearch;
+use app\modules\stock\models\ReceivedItem;
+use app\modules\stock\models\Model;
+use app\modules\stock\models\PurchaseOrderItem;
+use app\modules\distribution\models\Warehouse;
+use app\modules\distribution\models\Branch;
+use app\modules\stock\models\FinancialYear;
+use app\modules\setup\models\Item;
+use app\modules\setup\models\Uom;
+use app\modules\setup\models\Itemuom;
+use app\modules\setup\models\Status;
+
+/**
+ * StockController implements the CRUD actions for Stock model.
+ */
+class StockController extends Controller
+{
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::className(),
+                'actions' => [
+                    'delete' => ['post'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Lists all Stock models.
+     * @return mixed
+     */
+    public function actionIndex()
+    {
+        if(!Yii::$app->user->can('admin')){
+            $searchModel = new StockSearch(['branch_id' => Yii::$app->user->identity->branchs]);
+            $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+            return $this->render('index', [
+                'searchModel' => $searchModel,
+                'dataProvider' => $dataProvider,
+            ]);
+
+        }else{
+        $searchModel = new StockSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+    }
+
+    /**
+     * Displays a single Stock model.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionView($id)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+    /**
+     * Creates a new Stock model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return mixed
+     */
+    public function actionCreate()
+    {
+        $model = new Stock();
+
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('create', [
+                'model' => $model,
+            ]);
+        }
+    }
+
+    /**
+     * Updates an existing Stock model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+
+        if ($model->load(Yii::$app->request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('update', [
+                'model' => $model,
+            ]);
+        }
+    }
+
+    /**
+     * Deletes an existing Stock model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionDelete($id)
+    {
+        $this->findModel($id)->delete();
+
+        return $this->redirect(['index']);
+    }
+
+    /**
+     * Finds the Stock model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return Stock the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = Stock::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+
+
+    //-------------------------------------------------------------------------
+    /*creation of database
+    public function actionChangedb(){
+            $servername = "localhost";
+            $username = "root";
+            $password = "";
+
+            // Create connection
+            $conn = mysqli_connect($servername, $username, $password);
+            // Check connection
+            if (!$conn) {
+                die("Connection failed: " . mysqli_connect_error());
+            }
+
+            // Create database
+            $sql = "CREATE DATABASE myDB";
+            if (mysqli_query($conn, $sql)) {
+                echo "Database created successfully";
+            } else {
+                echo "Error creating database: " . mysqli_error($conn);
+            }   
+    }*/
+    //or
+    //database creation with cloning
+    /*public function actionChangedb(){
+            /********************* START CONFIGURATION *********************
+            $DB_SRC_HOST='localhost';
+            $DB_SRC_USER='root';
+            $DB_SRC_PASS='';
+            $DB_SRC_NAME='advanced_yii2';
+
+            $DB_DST_HOST='localhost';
+            $DB_DST_USER='root';
+            $DB_DST_PASS='';
+            $DB_DST_NAME='my';
+            /*********************** GRAB OLD SCHEMA ***********************
+            $db1 = mysql_connect($DB_SRC_HOST,$DB_SRC_USER,$DB_SRC_PASS) or die(mysql_error());
+            mysql_select_db($DB_SRC_NAME, $db1) or die(mysql_error());
+            $result = mysql_query("SHOW TABLES;",$db1) or die(mysql_error());
+            $buf="set foreign_key_checks = 0;\n";
+            $constraints='';
+            while($row = mysql_fetch_array($result))
+            {
+                $result2 = mysql_query("SHOW CREATE TABLE ".$row[0].";",$db1) or die(mysql_error());
+                $res = mysql_fetch_array($result2);
+                if(preg_match("/[ ]*CONSTRAINT[ ]+.*\n/",$res[1],$matches))
+                {
+                    $res[1] = preg_replace("/,\n[ ]*CONSTRAINT[ ]+.*\n/","\n",$res[1]);
+                    $constraints.="ALTER TABLE ".$row[0]." ADD ".trim($matches[0]).";\n";
+                }
+                $buf.=$res[1].";\n";
+            }
+            $buf.=$constraints;
+            $buf.="set foreign_key_checks = 1";
+            /**************** CREATE NEW DB WITH OLD SCHEMA ****************
+            $db2 = mysql_connect($DB_DST_HOST,$DB_DST_USER,$DB_DST_PASS) or die(mysql_error());
+            $sql = 'CREATE DATABASE '.$DB_DST_NAME;
+            if(!mysql_query($sql, $db2)) die(mysql_error());
+            mysql_select_db($DB_DST_NAME, $db2) or die(mysql_error());
+            $queries = explode(';',$buf);
+            foreach($queries as $query)
+                if(!mysql_query($query, $db2)) die(mysql_error());
+               
+        }
+    */
+
+    /*working changedb
+    public function actionChangedb(){
+               $BACKUP_PATH = "C:\Users\Public\Documents";
+
+                $server_name   = "localhost";
+                $username      = "root";
+                $password      = "";
+                $database_name = "lis";
+                $database_name2 = "my";
+                $date_string   = date("Ymd");
+
+                $cmd = "/xampp/mysql/bin/mysqldump --hex-blob --routines --skip-lock-tables --log-error=mysqldump_error.log -h {$server_name} -u {$username} {$database_name} > " . $BACKUP_PATH . "{$date_string}_{$database_name}.sql";
+
+                $arr_out = array();
+                unset($return);
+
+                exec($cmd, $arr_out, $return);
+
+                if($return !== 0) {
+                    echo "mysqldump for {$server_name} : {$database_name} failed with a return code of {$return}\n\n";
+                    echo "Error message was:\n";
+                    $file = escapeshellarg("mysqldump_error.log");
+                    $message = `tail -n 1 $file`;
+                    echo "- $message\n\n";
+                }else{
+                    echo "successful";
+                    $cmd = "/xampp/mysql/bin/mysql -h {$server_name} -u {$username} {$database_name2} < " . $BACKUP_PATH . "{$date_string}_{$database_name}.sql";
+                    $arr_out = array();
+                    unset($return);
+
+                    exec($cmd, $arr_out, $return);
+                    if($return !== 0) {
+                        echo "mysql for {$server_name} : {$database_name} failed with a return code of {$return}\n\n";
+                        echo "Error message was:\n";
+                        $file = escapeshellarg("mysqldump_error.log");
+                        $message = `tail -n 1 $file`;
+                        echo "- $message\n\n";
+                    }else{
+                            echo "success my";
+                    }
+                }
+    }*/
+
+   /* public function actionChangedb(){
+        //$dump = "F:\xampp\mysql\bin";
+        exec("F:/xampp/mysql/bin/mysqldump -u root -h localhost lis > C:/Users/Public/back.sql ", $output);
+        /* $output will have sql backup, then save file with these codes 
+        $h=fopen("C:/Users/Public/Documents/back.sql", "w+");
+        fputs($h, $output);
+        fclose($h);
+    }*/
+
+
+    public function actionChangedb(){
+        //$modelFin = FinancialYear::find()->max('id');
+        $model = FinancialYear::find()->where(['id' => FinancialYear::find()->max('id')])->one();
+        $count = 0;
+        $message = ' ';
+        
+        if(isset($_GET['id']))
+        {
+            $yr = $_GET['id'];
+            $year = str_replace("-","_", $yr);
+            $BACKUP_PATH = "/xampp/htdocs/listeel/_backup/";
+            
+
+                $server_name   = "localhost";
+                $username      = "root";
+                $password      = "";
+                $database_name = "lis";
+                $database_name2 = "lis".$year;
+                $date_string   = date("Ymd");
+
+
+                // Create connection
+            $conn = mysqli_connect($server_name, $username, $password);
+            // Check connection
+            if (!$conn) 
+            {
+                $count = -1;
+                $message = "unable to connect to phpMyAdmin";
+                return $this->render('changeDb', [
+                                'model' => $model,
+                                'count' => $count,
+                                'message' => $message,
+                            ]);
+            }
+
+            // Create database
+            $sql = "CREATE DATABASE ".$database_name2;
+            if (mysqli_query($conn, $sql)) 
+            {
+                $cmd = "/xampp/mysql/bin/mysqldump --hex-blob --routines --skip-lock-tables --log-error=mysqldump_error.log -h {$server_name} -u {$username} {$database_name} > " . $BACKUP_PATH . "{$date_string}_{$database_name}_{$year}.sql";
+
+                $arr_out = array();
+                unset($return);
+
+                exec($cmd, $arr_out, $return);
+
+                if($return !== 0) 
+                {
+                    $count = -1;
+                    $sql = "DROP DATABASE ".$database_name2;
+                    mysqli_query($conn, $sql);
+                    $m1 = "mysqldump for {$server_name} : {$database_name} failed with a return code of {$return}\n\n";
+                    $m2 = "Error message was:\n";
+                    $m3 = `tail -n 1 $file`;
+                    $file = escapeshellarg("mysqldump_error.log");
+                    $message = $m1." ".$m2." ".$m3;
+                    return $this->render('changeDb', [
+                        'model' => $model,
+                        'count' => $count,
+                        'message' => $message,
+                    ]);
+                }else
+                {
+                    echo "successful";
+                    $cmd = "/xampp/mysql/bin/mysql -h {$server_name} -u {$username} {$database_name2} < " . $BACKUP_PATH . "{$date_string}_{$database_name}_{$year}.sql";
+                    $arr_out = array();
+                    unset($return);
+
+                    exec($cmd, $arr_out, $return);
+                        if($return !== 0) 
+                        {
+                            $count = -1;
+                            $sql = "DROP DATABASE ".$database_name2;
+                            mysqli_query($conn, $sql);
+                            $m1 = "mysql for {$server_name} : {$database_name} failed with a return code of {$return}\n\n";
+                            $m2 = "Error message was:\n";
+                            $file = escapeshellarg("mysqldump_error.log");
+                            $m3 = `tail -n 1 $file`;
+                            $message = $m1." ".$m2." ".$m3;
+                            echo "- $message\n\n";
+                            return $this->render('changeDb', [
+                                'model' => $model,
+                                'count' => $count,
+                                'message' => $message,
+                            ]);
+                        }else
+                        {
+                             $count = 1;
+                             $message = "success my";
+                             return $this->render('changeDb', [
+                                'model' => $model,
+                                'count' => $count,
+                                'message' => $message,
+                            ]);
+                        }
+                }        
+            }else
+            {
+                    $count = -1;
+                    $message = "unable to crate the databse";
+                             return $this->render('changeDb', [
+                                'model' => $model,
+                                'count' => $count,
+                                'message' => $message,
+                            ]);
+            }
+
+        }
+
+
+            if(isset($_GET['trunk']))
+            {
+                $yr = $_GET['year'];
+                $server_name   = "localhost";
+                    $username      = "root";
+                    $password      = "";
+                    $database_name = "lis";
+
+
+                    // Create connection
+                $conn = mysqli_connect($server_name, $username, $password, $database_name);
+
+                if (!$conn) 
+                {
+                    $message = "unable to connect to phpMyAdmin";
+                    return $this->render('changeDb', [
+                                    'model' => $model,
+                                    'count' => $count,
+                                    'message' => $message,
+                                ]);
+                }
+
+                /*$tableToBeflush = array(  "delivered_item",  "distributed_item",  "entries",  "entryitems",  "expenditure",  "purchase_order",  "purchase_order_invoice",  "purchase_order_item",  "purchase_payment",  "received_item",  "recovery",  "reserve",  "reserved_item",  "sales_item",  "sales_item_tax",  "sales_order",  "sales_order_invoice",  "sales_payment",  "sales_return",  "sales_return_item",  "stock_delivery",  "stock_distribution",  "stock_receipt");*/
+                $tableToBeflush = array(  'purchase_order_item',  'purchase_payment',  'account',  'purchase_order_invoice', "received_item", "stock_receipt",'purchase_order',"sales_item","sales_payment","sales_order_invoice","sales_item_tax","sales_return_item",  "sales_return","reserved_item","reserve","delivered_item","stock_delivery","sales_order","recovery","distributed_item","stock_distribution","expenditure","entryitems","entries");
+                foreach ($tableToBeflush as  $tableName) 
+                {
+                    $sql = "delete from ".$tableName;//"dbcc checkident($tableName,reseed,0)";
+                    if (!mysqli_query($conn, $sql))
+                    {
+                        $count = 2;
+                        $message = "unable to truncate ".$tableName;
+                        return $this->render('changeDb', [
+                                    'model' => $model,
+                                    'count' => $count,
+                                    'message' => $message,
+                                ]);
+                    }
+                }
+            }
+        
+
+        return $this->render('changeDb', [
+                'model' => $model,
+                'count' => $count,
+                'message' => $message,
+            ]);
+    }
+
+
+}

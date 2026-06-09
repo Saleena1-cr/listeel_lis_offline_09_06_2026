@@ -1,0 +1,5 @@
+CREATE OR REPLACE VIEW lowstock AS (
+    SELECT s.*,i.item_reorder_qty,w.branch_id
+    FROM `stock` as `s`, `item_uom` as `i`,`warehouse` as `w`
+    WHERE s.item_id = i.item_id AND s.uom_id = i.uom_id AND s.quantity < i.item_reorder_qty AND s.warehouse_id = w.id
+    )

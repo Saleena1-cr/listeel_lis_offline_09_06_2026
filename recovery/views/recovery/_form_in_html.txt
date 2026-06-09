@@ -1,0 +1,92 @@
+<?php
+
+use yii\helpers\Html;
+use yii\widgets\ActiveForm;
+
+
+use app\modules\setup\models\Customer;
+/* @var $this yii\web\View */
+/* @var $model app\modules\recovery\models\Recovery */
+/* @var $form yii\widgets\ActiveForm */
+?>
+
+<style>
+.sales_order_table {
+    background-color: #f4511e; /* Orange */
+    color: #ffffff;
+}
+.total_color{
+    background-color: green; /* Orange */
+    color: #ffffff;
+}
+</style>
+<div calss="sales_order">
+ <table border="5" style="width:50%" class = "sales_order_table" >
+    <tr class="total_color">
+    <td>Sales order number</td>
+    <td>Status</td>
+    <td>Total amount</td>
+    <td>Total Payment</td>
+    <td>Total DUE</td>
+  </tr>
+  
+    <?php $total = 0; foreach ($query as $sales): ?>
+    <tr>
+    <td>
+    <div class="col-sm-1">
+      <?php  echo $sales['sales_order_no']."\n"; ?>
+      </div>
+    </td>
+    <td>
+      <?php  echo $sales['sales_order_status']."\n"; ?>
+    </td>
+    <td>
+        <?php  echo $sales['Total_amount']."\n"; ?>
+    </td>
+    <td>
+        <?php  echo $sales['Total_payment']."\n"; ?>
+    </td>
+    <td>
+        <?php  echo $sales['Total_due']."\n"; ?>
+    </td>
+    <td>
+        <?php  echo $sales['Total_due']."\n"; ?>
+    </td> 
+    </tr>    
+    <?php $total = $total + $sales['Total_due']; endforeach ?>
+    <tr class = "total_color">
+    <td></td>
+    <td></td>
+    <td></td>
+    <td >
+        <?php echo "total due = "; ?>
+    </td>
+    <td >
+    <?php echo $total; ?>
+    </td>
+    </tr>
+    </table>
+
+</div>
+
+<div class="recovery-form">
+
+    <?php $form = ActiveForm::begin(); ?>
+
+    <?= $form->field($model, 'receipt_no')->textInput(['maxlength' => true]) ?>
+
+    <?= $form->field($model, 'cr_id')->textInput() ?>
+
+    <?= $form->field($model, 'dr_id')->textInput() ?>
+
+    <?= $form->field($model, 'amount')->textInput(['maxlength' => true]) ?>
+
+    <?= $form->field($model, 'remark')->textarea(['rows' => 6]) ?>
+
+    <div class="form-group">
+        <?= Html::submitButton($model->isNewRecord ? 'Create' : 'Update', ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
+    </div>
+
+    <?php ActiveForm::end(); ?>
+
+</div>

@@ -1,0 +1,45 @@
+public function actionCreate()
+    {
+        $model = new Recovery();
+
+        $modelSales = (new \Yii\db\Query())
+                    ->select('s.id,s.sales_order_no,s.customer_id as customer,s.sales_order_status, i.id AS invoice_id, p.sales_payment_amt AS Total_payment, s.sales_order_net_total AS Total_amount, (s.sales_order_net_total - p.sales_payment_amt) AS Total_due')
+                    ->from(['s' => 'sales_order'])
+                    ->join('join','sales_order_invoice i','s.id = i.sales_order_id')
+                    ->join('join','sales_payment p','i.id = p.sales_order_invoice_id')
+                    ->filterWhere(['customer_id' => 1])
+                    ->andFilterWhere(['not like','sales_order_status',['or',"CAN","NEW"]])
+                    ->groupBy(['i.id']);
+
+        $query = (new \Yii\db\Query())
+                    ->select('u.*')
+                    ->from(['u' => $modelSales])
+                    ->filterWhere(['>','Total_due',0])
+                    ->orderBy('u.id')
+                    ->all();
+
+        if ($model->load(Yii::$app->request->post()) ) {
+                    if(isset($_POST['submit'])){//to run PHP script on submit
+                    
+                        if(!empty($_POST['check_list'])){
+                        // Loop to store and display values of individual checked checkbox.
+                        /*foreach($_POST['check_list'] as $selected){
+                          $model->remark = $model->remark."\n".$selected;
+
+                        }*/
+                        // $model->save();
+
+                        return $this->render('create', [
+                                'model' => $model,
+                                'query' => $query,
+                            ]);
+                        }
+                        }
+                return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('create', [
+                'model' => $model,
+                'query' => $query,
+            ]);
+        }
+    }

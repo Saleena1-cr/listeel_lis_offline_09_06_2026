@@ -1,0 +1,10 @@
+
+ SELECT si.sales_order_id,si.item_id,si.sales_item_qty,si.sales_item_discount_price_with_tax,si.sales_item_updated_on,
+ so.sales_order_no,so.sales_order_status,so.sales_order_discount_amt,i.item_desc,c.customer_name,b.branch_name,b.id as branch_id,soi.id as sales_invoice_id FROM sales_item si,item i,customer c,sales_order so,branch b,sales_order_invoice soi WHERE si.sales_order_id=so.id AND si.item_id=i.id AND so.customer_id=c.id AND so.branch_id=b.id AND so.id=soi.sales_order_id
+ 
+ 
+ select sales_payment_mode,sales_payment_amt from sales_payment where sales_order_invoice_id=57
+ 
+ 
+ 
+ SELECT sum(`sales_payment_amt`) as total_cashpayment FROM `sales_payment` WHERE `sales_payment_mode`="CASH" AND `sales_order_invoice_id` IN() 

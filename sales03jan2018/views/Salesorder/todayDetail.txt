@@ -1,0 +1,105 @@
+<?php
+
+use yii\helpers\Html;
+use yii\widgets\ActiveForm;
+use yii\helpers\ArrayHelper;
+
+use kartik\select2\Select2;
+use app\modules\setup\models\Customer;
+use app\modules\sales\models\SalesOrder;
+use app\modules\sales\models\SalesOrderInvoice;
+use app\modules\purchase\models\PaymentOption;
+use app\modules\distribution\models\Branch;
+/* @var $this yii\web\View */
+/* @var $model app\modules\recovery\models\Recovery */
+/* @var $form yii\widgets\ActiveForm */
+?>
+
+<?php 
+$branches = Branch::find()->all();
+echo '<h1>Today\'s Detail</h1>';
+echo '<div class="row">';
+	foreach ($branches as $branch) {
+		
+		echo '<div class="col-lg-3 col-md-6">';
+		echo '<h3>'.$branch->branch_name.'</h3>';
+		echo '<table class="table table-bordered">';
+			foreach($sales as $sale)
+			{
+				if($sale['branch_id'] == $branch->id )
+				{
+					echo '<div class="well well-sm">';
+					echo "Total Sales ";
+					echo '<div class="well well-sm">';
+					echo $sale['today_sales'];
+					echo "<br />";
+					echo '</div>';
+					echo '</div>';					
+				}
+			}
+					
+			foreach($expenditure as $expen)
+			{
+				if($expen['eBranch'] == $branch->id){
+					echo '<div class="well well-sm">';
+					echo "Total Expenses ";
+					echo '</div>';
+					echo '<div class="well">';
+					echo $expen['expenses'];
+					echo "<br \>";
+					echo '</div>';
+				}
+			}
+			
+			foreach($recovery as $rec)
+			{
+				if($rec['rBranch'] == $branch->id){
+					echo '<div class="well well-sm">';
+					echo "Total Recovery ";
+					echo '<div class="well well-sm">';
+					echo $rec['recover'];
+					echo "<br \>";
+					echo '</div>';
+					echo '</div>';
+				}
+			}
+
+
+			foreach($payment as $pay)
+			{
+				
+				if($pay['pBranch'] == $branch->id){
+						if($pay['sales_payment_mode'] == "CASH"){
+							echo '<tr class = "success">';
+							echo '<td>';
+							echo $pay['sales_payment_mode'];
+							echo '</td>';
+							echo '<td>';
+							echo $pay['Total_payment'];
+							echo '</td>';
+							echo '</tr>';
+						}else{
+							$sum = $sum + $pay['Total_payment'];
+							$sumbranch = $branch->id;
+						}
+				}
+			}
+			
+			//to print Bank cash
+				if(($sum != 0) && ($sumbranch == $branch->id)){
+					echo '<tr class = "success">';
+					echo '<td>';
+					echo "Bank ";
+					echo '</td>';
+					echo '<td>';
+					echo $sum;
+					echo '</td>';
+					echo '</tr>';
+					$sum = 0;
+				}
+		echo '</table>';
+		echo '</div>';	
+	}
+echo '</div>';
+?>
+

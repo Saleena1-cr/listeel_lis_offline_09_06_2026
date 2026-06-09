@@ -1,0 +1,1498 @@
+<?php
+namespace app\modules\sales\controllers;
+use Yii;
+use app\modules\sales\models\Salesorder;
+use app\modules\sales\models\SalesorderSearch;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+
+use app\modules\sales\models\Item;
+use app\modules\sales\models\Uom;
+use app\modules\sales\models\Itemuom;
+use app\modules\sales\models\Itemtype;
+use app\modules\sales\models\Salesitem;
+use app\modules\sales\models\Salesitemtax;
+use app\modules\sales\models\Salesorderinvoice;
+use app\modules\sales\models\Salespayment;
+use app\modules\sales\models\Counter;
+use app\modules\sales\models\Counterupdate;
+use app\modules\sales\models\Itemtax;
+use app\modules\sales\models\Model;
+use app\modules\sales\models\Stock;
+use app\modules\sales\models\Counterdailly;
+use yii\helpers\ArrayHelper;
+use yii\helpers\Json;
+use app\modules\sales\models\Reserveditem;
+use app\modules\sales\models\Reserve;
+use yii\filters\AccessControl;
+use app\modules\sales\models\Customer;
+
+use app\modules\sales\models\Entries;
+use app\modules\sales\models\Entryitems;
+use app\modules\sales\models\Entrytypes;
+use app\modules\setup\models\Ledgers;
+use app\modules\setup\models\Branch;
+use app\modules\setup\models\FinancialYear;
+use app\modules\stockDelivery\models\StockDelivery;
+
+/**
+ * SalesorderController implements the CRUD actions for Salesorder model.
+ */
+class SalesorderController extends Controller
+{
+
+   /* public function behaviors()
+    {
+           $behaviors['access'] = [
+           'class' => AccessControl::className(),
+           'rules' => [
+                 [
+                       'allow' => true,
+                       'roles' => ['@'],
+                       'matchCallback' => function ($rule, $action) {
+
+                       $module      = Yii::$app->controller->module->id;
+                       $action      = Yii::$app->controller->action->id;
+                       $controller  = Yii::$app->controller->id;
+                       $route       = "$module/$controller/$action";
+
+                       $post = Yii::$app->request->post();
+                       if (\Yii::$app->user->can($route)) {
+                             return true;
+                        }
+                       }
+                 ],
+             ],
+           ];
+            return $behaviors;
+    }
+
+
+    /**
+     * Lists all Salesorder models.
+     * @return mixed
+     */
+    public function actionIndex()
+    {
+        $searchModel = new SalesorderSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    /**
+     * Displays a single Salesorder model.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionView($id)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+    public function actionProcess($id)
+    {
+        $model = $this->findModel($id);
+        $model->sales_order_status = "PRO";
+        $model->save();
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+    public function actionPrint($id)
+    {
+        return $this->render('print', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+ 
+
+
+    public function actionReservesales($id)
+    {
+        $salesorderinvoice = new Salesorderinvoice();
+        $salespayment = new Salespayment();
+        $counter_order= new Counter();
+        $counter_item= new Counter();
+        $counter_payment= new Counter();
+        $counter_invoice= new Counter();
+        $counter_update= new Counterupdate();
+
+            $salesorder = Salesorder::findOne($id);
+            $salesitem = $salesorder->salesItems;
+
+        $salesorder->sales_order_status = 'SUB';
+
+        if($salesorder->load(Yii::$app->request->post()))
+            {
+            $salespayment->load(Yii::$app->request->post());
+            $oldIDs = ArrayHelper::map($salesitem, 'id', 'id');
+            $salesitem = Model::createMultiple(Salesitem::classname());
+            Model::loadMultiple($salesitem, Yii::$app->request->post());
+            $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($salesitem, 'id', 'id')));
+
+            $valid = $salesorder->validate();
+            $valid = Model::validateMultiple($salesitem) && $valid;
+            //$valid = $salesitem->validate() && $valid;
+            if ($valid)
+                {
+                $transaction = \Yii::$app->db->beginTransaction();
+                try {
+                    //start for salesorder....
+                    if($salesorder->branch_id=="")
+                        {
+                        $salesorder->branch_id = 1;
+                        }
+
+                    $salesorder->sales_order_updated_by = Yii::$app->user->identity->username;
+                    $salesorder->sales_order_updated_on = date('Y-m-d H:i:s');
+                    $salesorder->sales_order_update_ops = "UPD";
+
+                    $salesorder->save(false);
+                    //$counter_order->save(false);
+                    //$counter_update->save(false);
+                    //End for salesorder....
+
+                    foreach ($salesitem as $item)
+                        {
+                        if (! empty($deletedIDs)) {
+                            Salesitem::deleteAll(['id' => $deletedIDs]);
+                            }
+                        //start for salesitem....
+                        $counter_item=Counter::findOne("sales_item");
+                        $counter_item->value = $counter_item->value+1;
+                        $item->id = $counter_item->value;
+                        $item->sales_order_id = $salesorder->id;
+                        $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
+                        //$price=$this->get_salesprice_tax($item->item_id,$item->sales_item_uom);
+                        $itemdetail=Item::findOne($item->item_id);
+                        $item->sales_item_price_with_tax = $default->item_sales_price;
+
+                        if($item->sales_item_discount_price_with_tax=="" || $item->sales_item_discount_price_with_tax == NULL)
+                            $item->sales_item_discount_price_with_tax = $item->sales_item_price_with_tax;
+                        $item->sales_item_discount_price = $this->get_salesprice_by_totalprice_itemtype($item->sales_item_discount_price_with_tax,$itemdetail->item_type_id);
+
+                        $item->sales_item_cost_price = $default->item_cost_price;
+                        $item->sales_item_updated_on = date('Y-m-d H:i:s');
+                        $item->sales_item_updated_by = "Guest";
+                        $item->sales_item_update_ops = "CRE";
+
+                        $item->insert(false);
+                        $counter_item->save(false);
+                        //end for salesitem....
+
+
+                        //start for sales-item tax
+                        if($taxes = Itemtax::findAll(['item_type_id'=>$itemdetail->item_type_id]))
+                            {
+                            foreach($taxes as $item_tax)
+                                {
+                                    $sales_item_tax = new Salesitemtax;
+                                    $counter_sales_item_tax = new Counter;
+                                    $counter_sales_item_tax = Counter::findOne("sales_item_tax");
+                                    $counter_sales_item_tax->value = $counter_sales_item_tax->value+1;
+                                    $sales_item_tax->id = $counter_sales_item_tax->value;
+                                    $sales_item_tax->sales_item_id = $item->id;
+                                    $sales_item_tax->tax_id = $item_tax->id;
+                                    $sales_item_tax->tax_amount = ($item_tax->item_tax_value * $item->sales_item_discount_price * $item->sales_item_qty)/100;
+                                    $sales_item_tax->sales_order_id = $salesorder->id;
+                                    $sales_item_tax->insert(false);
+                                    $counter_sales_item_tax->save(false);
+                                }
+                            }
+                        // end for sales-item tax
+                        }
+                    //start for invoice....
+                    $counter_invoice=Counter::findOne("sales_invoice");
+                    $counter_invoice->value = $counter_invoice->value+1;
+                    $salesorderinvoice->id = $counter_invoice->value;
+                    //$salesorderinvoice->id = $counter_invoice->value;
+                    $salesorderinvoice->sales_order_id = $salesorder->id;
+                    $salesorderinvoice->sales_order_invoice_amount = $salesorder->sales_order_net_total;
+
+                    $salesorderinvoice->insert(false);
+                    $counter_invoice->save(false);
+                    //end for invoice....
+
+                    //start for payment....
+                    $counter_payment=Counter::findOne("sales_payment");
+                    $counter_payment->value = $counter_payment->value+1;
+                    $salespayment->id = $counter_payment->value;
+                    $salespayment->sales_order_invoice_id = $salesorderinvoice->id;
+                    if($salespayment->sales_payment_mode == NULL || $salespayment->sales_payment_mode == NULL)
+                        $salespayment->sales_payment_mode = "CASH";
+                    $salespayment->sales_payment_date = date('Y-m-d');
+                    $salespayment->sales_payment_updated_by = "ADMIN";
+                    $salespayment->sales_payment_updated_on = date('Y-m-d H:i:s');
+                    $salespayment->sales_payment_update_ops = "UPD";
+
+                    $salespayment->insert(false);
+                    $counter_payment->save(false);
+                    //end for payment....
+
+                    $transaction->commit();
+                    return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+                catch (Exception $e) {
+                    $transaction->rollBack();
+                    }
+                }
+            else
+                {
+                //invalid data....
+                return $this->render('create', [
+                    'salesorder' => $salesorder,
+                    'salesitem' => $salesitem,
+                    'salesorderinvoice' => $salesorderinvoice,
+                    'salespayment' => $salespayment,
+                    ]);
+                }
+            }
+        else {
+            //render to default page when data is not set...............
+            return $this->render('create', [
+                'salesorder' => $salesorder,
+                'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                'salesorderinvoice' => $salesorderinvoice,
+                'salespayment' => $salespayment,
+            ]);
+        }
+    }
+    /**
+     * Deletes an existing Salesorder model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     */
+
+   public function actionCancelonly($id)
+    {
+        $salesorder = $this->findModel($id);
+        $salesorder->sales_order_status = 'CAN';
+        if($salesorder->save()){
+            return $this->redirect(['index']);
+        }else{
+            Yii::$app->getSession()->setFlash('error',"can't cancel");
+            return $this->redirect(['index']);
+        }
+    }
+
+    
+    public function actionDelete($id)
+    {
+        //$this->findModel($id)->delete();
+
+        //return $this->redirect(['index']);
+    }
+
+
+    public function getStock($item_id,$uom_id,$branch_id)
+    {
+        /*
+                if(Stock::find(['item_id'=>$item_id,'uom_id'=>$uom_id])->sum('quantity'))
+                    {
+                    return $stock = Stock::find()->where('item_id = '.$item_id.' AND uom_id = '.$uom_id)->sum('quantity');
+                    }
+                else
+                    {
+                    return 0;
+                    }
+        */
+        $connection = \Yii::$app->getDb();
+        $command = $connection->createCommand("SELECT SUM(quantity) as qty FROM stock,warehouse WHERE stock.warehouse_id=warehouse.id AND item_id=".$item_id." AND uom_id=".$uom_id." AND branch_id=".$branch_id);
+        $result = $command->queryScalar();
+        //return $result['qty'];
+        //return $result->qty;
+        //return $result.qty;
+        return $result;
+        //return 111;
+    }
+
+    public function getReserve($item_id,$uom_id,$branch_id) 
+    {
+            $item = Item::findOne($item_id);
+            $uom_id = $item->item_def_uom;
+            $today = date('Y-m-d');
+            if(Reserveditem::find(['item_id'=>$item_id,'uom_id'=>$uom_id])->sum('quantity'))
+                {
+                //$reserve = Reserveditem::find(['item_id'=>$item_id,'uom_id'=>$uom_id])->joinWith('reserve')->sum('quantity');
+
+                //$model1 = $connection->createCommand('SELECT SUM(quantity) as r FROM reserved_item, reserve WHERE reserved_id=reserve.id AND item_id=$item_id AND uom_id=$uom_id');
+                //$reserve_temp = $model1->queryScalar();
+                //$reserve = $reserve_temp['r'];
+                $query = (new \yii\db\Query())->from('reserve, reserved_item')->where('reserved_id=reserve.id AND item_id='.$item_id.' AND uom_id='.$uom_id.' AND reserve_till_date >='.$today.' AND branch_id='.$branch_id);
+                $reserve = $query->sum('quantity');
+                }
+            else
+                {
+                $reserve = 0;
+                }
+            if(Salesitem::find(['item_id'=>$item_id,'sales_item_uom'=>$uom_id])->sum('sales_item_qty'))
+                {
+                $query1 = (new \yii\db\Query())->from('sales_order, sales_item')->where('sales_order_id=sales_order.id AND item_id='.$item_id.' AND sales_item_uom='.$uom_id.' AND branch_id='.$branch_id.' AND sales_order_status = "SUB"');
+                $sold = $query1->sum('sales_item_qty');
+                //$sold = 0;
+                }
+            else
+                {
+                $sold = 0;
+                }
+            return $total_reserve = $reserve + $sold;
+            //return $reserve;
+    }
+
+
+    public function getTax($item_type_id)
+    {
+            if(Itemtax::findOne(['item_type_id'=>$item_type_id]))
+                {
+                return $total_tax = Itemtax::find()->where('item_type_id = '.$item_type_id)->sum('item_tax_value');
+                }
+            else
+                {
+                return 0;
+                }
+    }
+
+    public function actionGetitemdetail($item_id,$uom_id,$branch_id)
+    {
+        $item = Item::findOne(['id'=>$item_id]);
+        if($uom_id==0 || $uom_id=="0")
+            {
+            $uom_id=$item->item_def_uom;
+            }
+        if($itemuom = Itemuom::findOne(['item_id'=>$item_id,'uom_id'=>$uom_id]))
+            {
+            $sales_price=$itemuom->item_sales_price;
+            }
+        else
+            {
+            $sales_price=0;
+            }
+        $tax = $this->getTax($item->item_type_id);
+        $stock = $this->getStock($item_id,$uom_id,$branch_id);
+        $reserve = $this->getReserve($item_id,$uom_id,$branch_id);
+        $temp=array($sales_price,$tax,$stock,$reserve);
+        echo Json::encode($temp);
+    }
+
+    public function get_salesprice_tax($item_id,$uom_id)
+    {
+    $item = Item::findOne(['id'=>$item_id]);
+    if($uom_id==0 || $uom_id=="0")
+        {
+        $uom_id=$item->item_def_uom;
+        }
+    if($itemuom = Itemuom::findOne(['item_id'=>$item_id,'uom_id'=>$uom_id]))
+        {
+        $sales_price_with_tax=$itemuom->item_sales_price;
+        }
+    else
+        {
+        $sales_price_with_tax=0;
+        }
+    $tax_pc = $this->getTax($item->item_type_id);
+    $sales_price= ($sales_price_with_tax * 100)/($tax_pc + 100);
+    $tax = ($tax_pc*$sales_price)/100;
+    return $temp=array($sales_price,$tax);
+    //echo Json::encode($temp);
+    }
+
+    public function get_salesprice_by_totalprice_itemtype($total_price,$item_type_id)
+    {
+        $tax_pc = $this->getTax($item_type_id);
+        $sales_price= ($total_price * 100)/($tax_pc + 100);
+        if($sales_price>0)
+            {
+            return $sales_price;
+            }
+        else {
+            return 0;
+            }
+        //$tax = ($tax_pc*$sales_price)/100;
+        //return $temp=array($sales_price,$tax);
+        //echo Json::encode($temp);
+    }
+
+
+    public function actionChangeuom($item_id,$uom_id)
+    {
+    // function to find the Item details on select an item in sales order
+        $item = Item::findOne($item_id);
+        echo Json::encode($item);
+    }
+
+    public function actionUomlist($id)
+    {
+        $items = new Itemuom;
+        $item = Item::findOne($id);
+
+        $items = Itemuom::findAll(['item_id'=>$id]);
+        foreach($items as $i)
+            {
+            $d_uom = Uom::findOne($i->uom_id);
+            if($item->item_def_uom==$i->uom_id)
+                echo '<option value="'.$i->uom_id.'" selected="select">'.$d_uom->uom_code.'</option>';
+            else
+                echo '<option value="'.$i->uom_id.'">'.$d_uom->uom_code.'</option>';
+            }
+    }
+
+    /**
+     * Finds the Salesorder model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return Salesorder the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = Salesorder::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+
+//-----------------------------------------------------------------------
+    public function actionCustomer($id)
+    {
+        $name = Customer::findOne($id);
+        echo Json::encode($name);
+    }
+
+
+    public function actionUpdate($id)
+    {
+        $salesorder = $this->findModel($id);
+        $salesitem = $salesorder->salesItems;
+        $salesorderinvoice = $salesorder->salesOrderInvoices; 
+        $salespayment = Salespayment::FindOne(['sales_order_invoice_id' => $salesorderinvoice->id]);
+        
+        $salesorder->customeraddress = $salesorder->customer->customer_address;
+
+        foreach ($salesitem as $key => $item) {
+            $item->stock = $this->getStock($item->item_id,$item->sales_item_uom,$salesorder->branch_id);
+            $item->reserve = $this->getReserve($item->item_id,$item->sales_item_uom,$salesorder->branch_id);
+        }
+
+        if ($salesorder->load(Yii::$app->request->post()) && $salespayment->load(Yii::$app->request->post())) {
+
+            $oldIDs = ArrayHelper::map($salesitem, 'id', 'id');
+            $salesitem = Model::createMultiple(Salesitem::classname(), $salesitem);
+            Model::loadMultiple($salesitem, Yii::$app->request->post());
+            $deletedIDs = array_diff($oldIDs, array_filter(ArrayHelper::map($salesitem, 'id', 'id')));
+
+            // validate all models
+            $valid = $salesorder->validate();
+            $valid = Model::validateMultiple($salesitem) && $valid;
+
+            if ($valid) {
+                $transaction = \Yii::$app->db->beginTransaction();
+                try {
+                        if ($flag = ($salesorder->save(false)) ) 
+                        {
+                            if (! empty($deletedIDs)) 
+                            {
+                                Salesitem::deleteAll(['id' => $deletedIDs]);
+                            }
+                            
+                        if($salesorder->sales_order_transport_charge=="" || $salesorder->sales_order_transport_charge==NULL){
+                            $salesorder->sales_order_transport_charge = 0;
+                        }    
+                        $total_discount_price_without_tax = 0;
+                        $total_discount_price_with_tax = 0;
+                        $total_sales_item_price_with_tax = 0;
+                            foreach ($salesitem as $item)
+                            {
+                                //start for salesitem....
+                                $counter_item=Counter::findOne("sales_item");
+                                $counter_item->value = $counter_item->value+1;
+                                $item->id = $counter_item->value;
+                                $item->sales_order_id = $salesorder->id;
+                                $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
+                                //$price=$this->get_salesprice_tax($item->item_id,$item->sales_item_uom);
+                                $itemdetail=Item::findOne($item->item_id);
+
+                                $item->sales_item_price_with_tax = $default->item_sales_price;//this price is not used its is for showing the current sales price we use sales_item_discount_price
+                                //for accounting transaction
+                                $total_sales_item_price_with_tax = $total_sales_item_price_with_tax + ($item->sales_item_price_with_tax * $item->sales_item_qty);
+
+                                if($item->sales_item_discount_price_with_tax=="" || $item->sales_item_discount_price_with_tax == NULL)
+                                {
+                                    $item->sales_item_discount_price_with_tax = $item->sales_item_price_with_tax;
+                                }   
+                                $item->sales_item_discount_price = $this->get_salesprice_by_totalprice_itemtype($item->sales_item_discount_price_with_tax,$itemdetail->item_type_id);
+                                //for accounting transaction
+                                $total_discount_price_with_tax = $total_discount_price_with_tax + ($item->sales_item_discount_price_with_tax * $item->sales_item_qty);
+                                // $total_discount = ($total_sales_item_price_with_tax - $total_discount_price_with_tax) + $salesorder->sales_order_discount_amt;
+                                $total_discount = $salesorder->sales_order_discount_amt;
+
+                                $item->sales_item_cost_price = $default->item_cost_price;
+                                $item->sales_item_updated_on = date('Y-m-d H:i:s');
+                                $item->sales_item_updated_by = Yii::$app->user->identity->username;
+                                $item->sales_item_update_ops = "CRE";
+
+                                if(!($flag = ($item->save(false) && $counter_item->save(false))))
+                                {
+                                    Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                    $transaction->rollBack();
+                                    return $this->render('update', [
+                                            'salesorder' => $salesorder,
+                                            'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                            'salesorderinvoice' => $salesorderinvoice,
+                                            'salespayment' => $salespayment,
+                                    ]);
+                                }
+                                //end for salesitem....
+
+
+                                //start for sales-item tax
+                                $total_tax = 0;
+                                if($taxes = Itemtax::findAll(['item_type_id'=>$itemdetail->item_type_id]))
+                                {
+                                    foreach($taxes as $item_tax)
+                                    {
+                                        $sales_item_tax = new Salesitemtax;
+                                        $counter_sales_item_tax = new Counter;
+                                        $counter_sales_item_tax = Counter::findOne("sales_item_tax");
+                                        $counter_sales_item_tax->value = $counter_sales_item_tax->value+1;
+                                        $sales_item_tax->id = $counter_sales_item_tax->value;
+                                        $sales_item_tax->sales_item_id = $item->id;
+                                        $sales_item_tax->tax_id = $item_tax->id;
+                                        $sales_item_tax->tax_amount = ($item_tax->item_tax_value * $item->sales_item_discount_price * $item->sales_item_qty)/100;
+                                        $total_tax = $total_tax + $sales_item_tax->tax_amount;
+                                        $sales_item_tax->sales_order_id = $salesorder->id;
+                                        if(!($flag = ($sales_item_tax->save(false) && $counter_sales_item_tax->save(false))))
+                                        {
+                                            Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                            $transaction->rollBack();
+                                            return $this->render('update', [
+                                            'salesorder' => $salesorder,
+                                            'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                            'salesorderinvoice' => $salesorderinvoice,
+                                            'salespayment' => $salespayment,
+                                            ]);
+                                        }
+                                    }
+                                }
+                                // end for sales-item tax
+                            }
+
+
+                        //start for invoice....
+                            
+                            $salesorderinvoice->sales_order_invoice_amount = $salesorder->sales_order_net_total;
+
+                            if(!($flag = ($salesorderinvoice->save(false))))
+                            {
+                                Yii::$app->getSession()->setFlash('error','error in saving invoice');
+                                $transaction->rollBack();
+                                return $this->render('submitupdate', [
+                                        'salesorder' => $salesorder,
+                                        'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                        'salesorderinvoice' => $salesorderinvoice,
+                                        'salespayment' => $salespayment,
+                                ]);
+                            }
+                        //end for invoice....
+
+                        //start for payment....
+                            $salespayment->sales_order_invoice_id = $salesorderinvoice->id;
+                            $salespayment->sales_payment_date = date('Y-m-d');
+                            $salespayment->sales_payment_updated_by = Yii::$app->user->identity->username;
+                            $salespayment->sales_payment_updated_on = date('Y-m-d H:i:s');
+                            $salespayment->sales_payment_update_ops = "UPD";
+
+                            if(!($flag = ($salespayment->save(false))))
+                            {
+                                Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                $transaction->rollBack();
+                                return $this->render('submitupdate', [
+                                        'salesorder' => $salesorder,
+                                        'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                        'salesorderinvoice' => $salesorderinvoice,
+                                        'salespayment' => $salespayment,
+                                ]);
+                            }
+                        //end for payment....
+                        
+
+                        
+                        }
+                        if ($flag) {
+                            $transaction->commit();
+                            return $this->redirect(['view', 'id' =>$salesorder->id]);
+                        }
+                    } catch (Exception $e) {
+                    $transaction->rollBack();
+                }
+            }
+        }
+        return $this->render('update', [
+                         'salesorder' => $salesorder,
+                                'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                'salesorderinvoice' => $salesorderinvoice,
+                                'salespayment' => $salespayment,
+                                ]);
+
+    }
+
+
+    public function actionCreate()
+    {
+        $salesorder = new Salesorder();
+        //$salesorder->status = $status;
+        $salesitem = [new Salesitem];
+        $salesorderinvoice = new Salesorderinvoice();
+        $salespayment = new Salespayment();
+        $counter_order= new Counter();
+        $counter_item= new Counter();
+        $counter_payment= new Counter();
+        $counter_invoice= new Counter();
+
+        if(isset($_GET['id']))
+            {
+                $oid=$_GET['id'];
+                $salesorder = Salesorder::findOne(['sales_order_no'=>$oid]);
+                $salesitem = $salesorder->salesItems;
+            }
+
+        if(isset($_GET['s']))
+            {
+                $status = $_GET['s'];
+                if($status=='rsv' || $status=='RSV')
+                    $salesorder->sales_order_status = 'RSV';
+                else
+                    $salesorder->sales_order_status = 'NEW';
+            }
+        else
+            {
+                $salesorder->sales_order_status = 'NEW';
+            }
+
+        $maxF = FinancialYear::find()
+                ->where(['id' => FinancialYear::find()->max('id')])
+                ->one();
+        // assingning value to the variable of purchase order
+        $salesorder->financial_year_id = $maxF->id;
+
+        if($salesorder->load(Yii::$app->request->post()))
+        {
+                $salespayment->load(Yii::$app->request->post());
+
+                $salesitem = Model::createMultiple(Salesitem::classname());
+                Model::loadMultiple($salesitem, Yii::$app->request->post());
+                $valid = $salesorder->validate();
+                $valid = Model::validateMultiple($salesitem) && $valid;
+                //$valid = $salesitem->validate() && $valid;
+                if ($valid)
+                {
+                    $transaction = \Yii::$app->db->beginTransaction();
+                    try
+                    {
+                        //start for salesorder....
+						
+							$counter_order=Counter::findOne("sales_order");
+							$counter_order->value = $counter_order->value+1;
+							$salesorder->id = $counter_order->value;
+							$today=date('Y-m-d');
+							//-----------------------------------------------------
+								$branch = Branch::findOne(['id' => $salesorder->branch_id]);
+								$code = $branch->branch_code;//assigning branch wise salse order no
+							//---------------------------------------------------
+						if($salesorder->sales_order_no=="")
+                        {
+							$counter_order_no = Counterdailly::findOne("sales_order_no_".$code);
+							if($counter_order_no == null)
+							{
+								$counter_order_no= new Counterdailly();
+								$counter_order_no->field_name = "sales_order_no_".$code;
+								if(!($flag = $counter_order_no->save(false)))
+								{
+									Yii::$app->getSession()->setFlash('error','error in saving counter');
+									$transaction->rollBack();
+									return $this->render('create', [
+									'salesorder' => $salesorder,
+									'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+									'salesorderinvoice' => $salesorderinvoice,
+									'salespayment' => $salespayment,
+									]);
+								}
+							}
+
+							if($counter_order_no->day==$today)
+							{
+								$counter_order_no->value = $counter_order_no->value+1;
+							}
+							else
+							{
+								$counter_order_no->value = 1;
+								$counter_order_no->day = $today;
+							}
+							$salesorder->sales_order_no = "SO".$code.date('ymd').$counter_order_no->value;
+							 $counter_order_no->save(false);
+						}
+
+                        /*if($salesorder->branch_id=="")
+                        {
+                            $salesorder->branch_id = 1;
+                        }*/
+                        $salesorder->sales_order_updated_by = Yii::$app->user->identity->username;
+                        $salesorder->sales_order_updated_on = date('Y-m-d H:i:s');
+						$salesorder->created_date = date('Y-m-d');
+                        $salesorder->sales_order_update_ops = "CRT";
+
+                        if(!($flag = ($salesorder->save(false) && $counter_order->save(false))))
+                            {
+                                Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                $transaction->rollBack();
+                                return $this->render('create', [
+                                'salesorder' => $salesorder,
+                                'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                'salesorderinvoice' => $salesorderinvoice,
+                                'salespayment' => $salespayment,
+                                ]);
+                            }
+                        //End for salesorder....
+                        if($salesorder->sales_order_transport_charge=="" || $salesorder->sales_order_transport_charge==NULL){
+                            $salesorder->sales_order_transport_charge = 0;
+                        }
+                        $total_discount_price_without_tax = 0;
+                        $total_discount_price_with_tax = 0;
+                        $total_sales_item_price_with_tax = 0;
+
+                        foreach ($salesitem as $item)
+                        {
+                            //start for salesitem....
+                            $counter_item=Counter::findOne("sales_item");
+                            $counter_item->value = $counter_item->value+1;
+                            $item->id = $counter_item->value;
+                            $item->sales_order_id = $salesorder->id;
+                            $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
+                            //$price=$this->get_salesprice_tax($item->item_id,$item->sales_item_uom);
+                            $itemdetail=Item::findOne($item->item_id);
+
+                            $item->sales_item_price_with_tax = $default->item_sales_price;
+                            //for accounting transaction
+                            $total_sales_item_price_with_tax = $total_sales_item_price_with_tax + ($item->sales_item_price_with_tax * $item->sales_item_qty);
+
+                            if($item->sales_item_discount_price_with_tax=="" || $item->sales_item_discount_price_with_tax == NULL)
+                            {
+                                $item->sales_item_discount_price_with_tax = $item->sales_item_price_with_tax;
+                            }   
+                            $item->sales_item_discount_price = $this->get_salesprice_by_totalprice_itemtype($item->sales_item_discount_price_with_tax,$itemdetail->item_type_id);
+                            //for accounting transaction
+                            $total_discount_price_with_tax = $total_discount_price_with_tax + ($item->sales_item_discount_price_with_tax * $item->sales_item_qty);
+                            // $total_discount = ($total_sales_item_price_with_tax - $total_discount_price_with_tax) + $salesorder->sales_order_discount_amt;
+                            $total_discount = $salesorder->sales_order_discount_amt;
+
+                            $item->sales_item_cost_price = $default->item_cost_price;
+                            $item->sales_item_updated_on = date('Y-m-d H:i:s');
+                            $item->sales_item_updated_by = Yii::$app->user->identity->username;
+                            $item->sales_item_update_ops = "CRE";
+
+                            if(!($flag = ($item->save(false) && $counter_item->save(false))))
+                            {
+                                Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                $transaction->rollBack();
+                                return $this->render('create', [
+                                'salesorder' => $salesorder,
+                                'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                'salesorderinvoice' => $salesorderinvoice,
+                                'salespayment' => $salespayment,
+                                ]);
+                            }
+                            //end for salesitem....
+
+
+                            //start for sales-item tax
+                            $total_tax = 0;
+                            if($taxes = Itemtax::findAll(['item_type_id'=>$itemdetail->item_type_id]))
+                            {
+                                foreach($taxes as $item_tax)
+                                {
+                                    $sales_item_tax = new Salesitemtax;
+                                    $counter_sales_item_tax = new Counter;
+                                    $counter_sales_item_tax = Counter::findOne("sales_item_tax");
+                                    $counter_sales_item_tax->value = $counter_sales_item_tax->value+1;
+                                    $sales_item_tax->id = $counter_sales_item_tax->value;
+                                    $sales_item_tax->sales_item_id = $item->id;
+                                    $sales_item_tax->tax_id = $item_tax->id;
+                                    $sales_item_tax->tax_amount = ($item_tax->item_tax_value * $item->sales_item_discount_price * $item->sales_item_qty)/100;
+                                    $total_tax = $total_tax + $sales_item_tax->tax_amount;
+                                    $sales_item_tax->sales_order_id = $salesorder->id;
+                                    if(!($flag = ($sales_item_tax->save(false) && $counter_sales_item_tax->save(false))))
+                                    {
+                                        Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                        $transaction->rollBack();
+                                        return $this->render('create', [
+                                        'salesorder' => $salesorder,
+                                        'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                        'salesorderinvoice' => $salesorderinvoice,
+                                        'salespayment' => $salespayment,
+                                        ]);
+                                    }
+                                }
+                            }
+                            // end for sales-item tax
+                        }
+                        //start for invoice....
+                        if($salesorder->sales_order_status == 'NEW')
+                        {
+                            $counter_invoice=Counter::findOne("sales_invoice");
+                            $counter_invoice->value = $counter_invoice->value+1;
+                            $salesorderinvoice->id = $counter_invoice->value;
+                            //$salesorderinvoice->id = $counter_invoice->value;
+                            $salesorderinvoice->sales_order_id = $salesorder->id;
+                            $salesorderinvoice->sales_order_invoice_amount = $salesorder->sales_order_net_total;
+
+                            if(!($flag = ($salesorderinvoice->save(false) && $counter_invoice->save(false))))
+                            {
+                                Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                $transaction->rollBack();
+                                return $this->render('create', [
+                                        'salesorder' => $salesorder,
+                                        'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                        'salesorderinvoice' => $salesorderinvoice,
+                                        'salespayment' => $salespayment,
+                                ]);
+                            }
+                            //end for invoice....
+
+                            //start for payment....
+                            $counter_payment=Counter::findOne("sales_payment");
+                            $counter_payment->value = $counter_payment->value+1;
+                            $salespayment->id = $counter_payment->value;
+                            $salespayment->sales_order_invoice_id = $salesorderinvoice->id;
+                            $salespayment->sales_payment_date = date('Y-m-d');
+                            $salespayment->sales_payment_updated_by = Yii::$app->user->identity->username;
+                            $salespayment->sales_payment_updated_on = date('Y-m-d H:i:s');
+                            $salespayment->sales_payment_update_ops = "UPD";
+
+                            if(!($flag = ($salespayment->save(false) && $counter_payment->save(false))))
+                            {
+                                Yii::$app->getSession()->setFlash('error','error in saving counter');
+                                $transaction->rollBack();
+                                return $this->render('create', [
+                                        'salesorder' => $salesorder,
+                                        'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                                        'salesorderinvoice' => $salesorderinvoice,
+                                        'salespayment' => $salespayment,
+                                ]);
+                            }
+                            //end for payment....
+                        }
+
+                        if($flag)
+                        {
+                             $transaction->commit();
+                             return $this->redirect(['view', 'id' =>$salesorder->id]);
+                        }else
+                        {
+                           $transaction->rollBack();
+                            return $this->render('create', [
+                                'salesorder' => $salesorder,
+                                'salesitem' => $salesitem,
+                                'salesorderinvoice' => $salesorderinvoice,
+                                'salespayment' => $salespayment,
+                                ]);
+
+                        }
+
+                        
+                    }
+                    catch (Exception $e)
+                    {
+                        $transaction->rollBack();
+                       return $this->render('create', [
+                        'salesorder' => $salesorder,
+                        'salesitem' => $salesitem,
+                        'salesorderinvoice' => $salesorderinvoice,
+                        'salespayment' => $salespayment,
+                        ]);
+                    }
+                }
+                else
+                {
+                    //invalid data....
+                    return $this->render('create', [
+                    'salesorder' => $salesorder,
+                    'salesitem' => $salesitem,
+                    'salesorderinvoice' => $salesorderinvoice,
+                    'salespayment' => $salespayment,
+                    ]);
+                }
+        }
+        else
+            {
+                //render to default page when data is not set...............
+                return $this->render('create', [
+                'salesorder' => $salesorder,
+                'salesitem' => (empty($salesitem)) ? [new Salesitem] : $salesitem,
+                'salesorderinvoice' => $salesorderinvoice,
+                'salespayment' => $salespayment,
+                ]);
+            }
+    }
+
+
+    public function actionSubmit($id)
+    {
+        $salesorder = $this->findModel($id);
+        $salesitem = $salesorder->salesItems;
+        $salesorderinvoice = $salesorder->salesOrderInvoices; 
+        $salespayment = Salespayment::FindOne(['sales_order_invoice_id' => $salesorderinvoice->id]);
+
+        $total_discount_price_without_tax = 0;
+        $total_discount_price_with_tax = 0;
+        $total_sales_item_price_with_tax = 0;
+
+        $salesorder->sales_order_status = 'SUB';
+        if($salesorder->sales_order_transport_charge == NULL){
+            $salesorder->sales_order_transport_charge = 0;
+        }
+
+        if($salesorder->sales_order_discount_amt == NULL){
+            $salesorder->sales_order_discount_amt = 0;
+        }
+
+        foreach ($salesitem as $item)
+        {
+            //start for salesitem....
+            $default=Itemuom::findOne(['item_id'=>$item->item_id,'uom_id'=>$item->sales_item_uom]);
+            $itemdetail=Item::findOne($item->item_id);
+
+            $item->sales_item_price_with_tax = $default->item_sales_price;
+            //for accounting transaction
+            $total_sales_item_price_with_tax = $total_sales_item_price_with_tax + ($item->sales_item_price_with_tax * $item->sales_item_qty);
+
+            /*if($item->sales_item_discount_price_with_tax=="" || $item->sales_item_discount_price_with_tax == NULL)
+                            {
+                                $item->sales_item_discount_price_with_tax = $item->sales_item_price_with_tax;
+                            }   
+            */
+            /*$item->sales_item_discount_price = $this->get_salesprice_by_totalprice_itemtype($item->sales_item_discount_price_with_tax,$itemdetail->item_type_id);
+            */
+            //for accounting transaction
+            $total_discount_price_with_tax = $total_discount_price_with_tax + ($item->sales_item_discount_price_with_tax * $item->sales_item_qty);
+
+            $total_discount = $salesorder->sales_order_discount_amt;
+
+
+            //start for sales-item tax
+            $total_tax = 0;
+            if($taxes = Itemtax::findAll(['item_type_id'=>$itemdetail->item_type_id]))
+               {
+                    foreach($taxes as $item_tax)
+                        {
+                            $sales_item_tax = new Salesitemtax;
+                            $counter_sales_item_tax = new Counter;
+                            $counter_sales_item_tax = Counter::findOne("sales_item_tax");
+                            $counter_sales_item_tax->value = $counter_sales_item_tax->value+1;
+                            $sales_item_tax->id = $counter_sales_item_tax->value;
+                            $sales_item_tax->sales_item_id = $item->id;
+                            $sales_item_tax->tax_id = $item_tax->id;
+                            $sales_item_tax->tax_amount = ($item_tax->item_tax_value * $item->sales_item_discount_price * $item->sales_item_qty)/100;
+                            $total_tax = $total_tax + $sales_item_tax->tax_amount;
+                            $sales_item_tax->sales_order_id = $salesorder->id;
+                        }
+                }
+            // end for sales-item tax
+        }
+
+        $transaction = \Yii::$app->db->beginTransaction();
+            try
+            {
+                if($salesorder->save(false))
+                {
+                    //for accouting...
+                    $customer = Customer::findOne($salesorder->customer_id);
+                    $customer_ledger = Ledgers::findOne(['code'=>$customer->customer_no]);
+                    $entries = new Entries();
+                    $entry_type = Entrytypes::FindOne(['label' => 'journal']);
+                    $total_sales_item_price_with_tax_and_transport = $total_discount_price_with_tax + $salesorder->sales_order_transport_charge;
+
+                    $entries->entrytype_id  = $entry_type->id;
+                    $max = Entries::find()
+                                ->where(['number' => Entries::find()->where(['entrytype_id'=>$entry_type->id])->max('number')])
+                               ->one();
+                    if($max == null)
+                    {
+                        $entries->number           =  1;
+                    }else{
+                          $entries->number           = $max->number + 1;
+                    }
+
+                    $entries->date          = date('Y-m-d');
+                    $entries->dr_total      = $entries->cr_total = $total_sales_item_price_with_tax_and_transport;
+                    $entries->narration     = $salesorder->sales_order_remarks;
+                    $entries->reference     = $salesorder->sales_order_no;
+                    if(!($flag = $entries->save(false)))
+                    {
+                        Yii::$app->getSession()->setFlash('error','error in saving counter');
+                        $transaction->rollBack();
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+
+                    $entries_item1= new Entryitems;
+                    $entries_item_dis = new Entryitems;
+                    $entries_item2= new Entryitems;
+                    $entries_item3= new Entryitems;
+                    $entries_item4= new Entryitems;
+                    $sales_ledger = Ledgers::FindOne(['code' => "2000"]);
+                    $tax_ledger = Ledgers::FindOne(['code' => "TAX"]);
+                    $transport_ledger = Ledgers::FindOne(['code' => "TRANSDEL"]);
+                    $total_sales_amt = $total_discount_price_with_tax - $total_tax;
+
+                   
+                    $entries_item1->entry_id    = $entries->id;
+                    $entries_item1->ledger_id   = $customer_ledger->id;
+                    $entries_item1->amount      = ($total_sales_item_price_with_tax_and_transport - $total_discount ) ;
+                    $entries_item1->dc          = 'D';
+                    $entries_item1->reconciliation_date = date('Y-m-d');
+                    if(!($flag = $entries_item1->save(false)))
+                    {
+                        Yii::$app->getSession()->setFlash('error','error in saving counter #1');
+                        $transaction->rollBack();
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+
+                    //$entries_item2->insert_entry_item($entries->id,$sales_ledger->id,$total_sales_amt,"C");
+                    $entries_item2->entry_id    = $entries->id;
+                    $entries_item2->ledger_id   = $sales_ledger->id;
+                    $entries_item2->amount      = $total_sales_amt;
+                    $entries_item2->dc          = 'C';
+                    $entries_item2->reconciliation_date = date('Y-m-d');
+                    if(!($flag = $entries_item2->save(false)))
+                    {
+                        Yii::$app->getSession()->setFlash('error','error in saving counter #2');
+                        $transaction->rollBack();
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+                    //$entries_item3->insert_entry_item($entries->id,$tax_ledger->id,$total_tax,"C");
+                    $entries_item3->entry_id    = $entries->id;
+                    $entries_item3->ledger_id   = $tax_ledger->id;
+                    $entries_item3->amount      = $total_tax;
+                    $entries_item3->dc          = 'C';
+                    $entries_item3->reconciliation_date = date('Y-m-d');
+                    if(!($flag = $entries_item3->save(false)))
+                    {
+                        Yii::$app->getSession()->setFlash('error','error in saving counter #3');
+                        $transaction->rollBack();
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+                     // $entries_item4->insert_entry_item($entries->id,$transport_ledger->id,$salesorder->sales_order_transport_charge,"C");
+                    $entries_item4->entry_id    = $entries->id;
+                    $entries_item4->ledger_id   = $transport_ledger->id;
+                    $entries_item4->amount      = $salesorder->sales_order_transport_charge;
+                    $entries_item4->dc          = 'C';
+                    $entries_item4->reconciliation_date = date('Y-m-d');
+                    if(!($flag = $entries_item4->save(false)))
+                    {
+                        Yii::$app->getSession()->setFlash('error','error in saving counter #4');
+                        $transaction->rollBack();
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+                     //discount 
+                    $entries_item5= new Entryitems;
+
+                    $discount_ledger = Ledgers::FindOne(['code' => 'DISCOUNT']);
+                    $entries_item5->entry_id    = $entries->id;
+                    $entries_item5->ledger_id   = $discount_ledger->id;
+                    $entries_item5->amount      = $total_discount;
+                    $entries_item5->dc          = 'D';
+                    $entries_item5->reconciliation_date = date('Y-m-d');
+                    if(!($flag = $entries_item5->save(false)))
+                    {
+                        Yii::$app->getSession()->setFlash('error','error in saving counter #5');
+                        $transaction->rollBack();
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+                        
+                    if( $salespayment->sales_payment_amt > 0)
+                    {
+                        $payment_entries = new Entries();
+                        if($salespayment->sales_payment_mode=="CASH")
+                        {
+                            $cash_ledger = Ledgers::FindOne(['code' => 'Cash']);
+                        }
+                        else
+                        {
+                            $cash_ledger = Ledgers::FindOne(['code' => 'Bank']);
+                        }
+                        //for payment accounting
+                        $entry_type2 = Entrytypes::FindOne(['label' => 'receipt']);
+                            $flag = $payment_entries->getCreateEntries($entry_type2->id,$salespayment->sales_payment_amt,$salesorder->sales_order_remarks,$salesorder->sales_order_no,$customer_ledger->id,$cash_ledger->id);
+
+                    }else
+                    {
+                            $flag = 'true';
+                    }
+                    if($flag == "true")
+                    {
+                       $transaction->commit();
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }else
+                    {
+                        $transaction->rollBack();
+                        Yii::$app->getSession()->setFlash('error','error in payment entery');
+                        return $this->redirect(['view', 'id' =>$salesorder->id]);
+                    }
+                }
+            }catch (Exception $e)
+            {
+                $transaction->rollBack();
+                           Yii::$app->getSession()->setFlash('error','error in try');
+                             return $this->redirect(['view', 'id' =>$salesorder->id]);
+            }
+    }
+
+//----------------------showing detail for today sales-----------------------
+
+    public function actionTodayDetail(){
+        $currentDate = DATE('Y-m-s');
+
+        $sales = (new \Yii\db\Query())
+                 ->select('SUM(s.sales_order_net_total) as today_sales, SUM(s.sales_order_discount_amt) as today_discount, s.branch_id,  DATE(s.sales_order_updated_on) AS date_sales')
+                 ->from(['s' => 'sales_order'])
+                 ->Where('DATE(`s`.`sales_order_updated_on`) = CURDATE()')
+                 ->groupBy(["s.branch_id"])
+                 ->all()
+                 ;
+
+        $expenditure = (new \Yii\db\Query())
+                        ->select('branch_id as eBranch,SUM(amount) as expenses')
+                        ->from('expenditure')
+                        ->Where('DATE(`updated_on`) = CURDATE()')
+                        ->groupBy(["branch_id"])
+                        ->all();
+
+        $recovery = (new \Yii\db\Query())
+                        ->select('branch_id as rBranch,SUM(amount) as recover')
+                        ->from('recovery')
+                        ->Where('DATE(`updated_on`) = CURDATE()')
+                        ->groupBy(["branch_id"])
+                        ->all();
+                        
+
+        $payment  = (new \Yii\db\Query())
+                    ->select('s.id,s.sales_order_no,s.customer_id as customer,s.sales_order_status, s.branch_id as pBranch, i.id AS invoice_id, SUM(p.sales_payment_amt) AS Total_payment, s.sales_order_net_total AS Total_amount, p.sales_payment_mode, p.recovery_id')
+                    ->from(['s' => 'sales_order'])
+                    ->join('join','sales_order_invoice i','s.id = i.sales_order_id')
+                    ->join('join','sales_payment p','i.id = p.sales_order_invoice_id')
+                    ->Where('DATE(`sales_payment_date`) = CURDATE()')
+                    ->andFilterWhere(['not like','sales_order_status',['or',"CAN","NEW"]])
+                    ->groupBy(['p.sales_payment_mode'])
+                    ;
+
+
+        $querySalesPayment = (new \Yii\db\Query())
+                    ->select('s.*')
+                    ->from(['s' => $payment])
+                    ->where(['recovery_id' => null])
+                    ->groupBy(['pBranch'])
+                    ->all();
+
+        return $this->render('todayDetail', [
+                    'querySalesPayment' => $querySalesPayment,
+                    'payment' => $payment,
+                    'sales' => $sales,
+                    'expenditure' => $expenditure,
+                    'recovery' => $recovery,
+                    ]);
+                
+    }
+
+    public function actionCancel($id)
+    {
+        $salesorder = $this->findModel($id);
+        $salesorder->sales_order_status = 'CAN';
+        
+        $salesorder->sales_order_updated_by = Yii::$app->user->identity->username;
+        $model_entries = Entries::find()->where(['reference' => $salesorder->sales_order_no])->orderBy('id')->all();
+
+        $transaction = Yii::$app->db->beginTransaction();
+        try
+        {
+            if($flag =$salesorder->save(false))
+            {  
+                foreach($model_entries as $entries)
+                {
+                    $new_entries = new Entries();
+                    $old_entry_id = $entries->id;
+                    //$entries->id = NULL;
+                    $new_entries->entrytype_id = $entries->entrytype_id;
+                    $new_entries->dr_total = $entries->dr_total;
+                    $new_entries->cr_total = $entries->cr_total;
+                    $max = Entries::find()
+                                ->where(['number' => Entries::find()->where(['entrytype_id'=>$entries->entrytype_id])->max('number')])
+                               ->one();
+                    if($max == null)
+                    {
+                        $new_entries->number           =  1;
+                    }else{
+                          $new_entries->number           = $max->number + 1;
+                    }
+                    $new_entries->date = date('Y-m-d');
+                    $new_entries->narration = "Cancelation of Sales";
+                    $new_entries->reference = $entries->reference."_C";
+                    if($flag = $new_entries->save(false))
+                    {
+                        $model_entryitems = Entryitems::find()->where(['entry_id' => $old_entry_id])->orderBy('id')->all();
+                        foreach($model_entryitems as $entryitems)
+                            {
+                                $new_entryitems = new Entryitems();
+                                $new_entryitems->entry_id = $new_entries->id;
+                                $new_entryitems->ledger_id = $entryitems->ledger_id;
+                                $new_entryitems->amount = $entryitems->amount;
+
+                                if($entryitems->dc == "C")
+                                    $new_entryitems->dc = "D";
+                                else
+                                    $new_entryitems->dc = "C";
+                                $new_entryitems->reconciliation_date = date('Y-m-d');
+                                //$entryitems->id = NULL;
+                                if(!($flag = $new_entryitems->save(false))){
+                                    $transaction->rollBack();
+                                    Yii::$app->getSession()->setFlash('error','Unable to cancel,(###)');
+                                    return $this->redirect(['index']);
+                                }
+                            }
+                    }else
+                    {
+                        $transaction->rollBack();
+                        Yii::$app->getSession()->setFlash('error','Unable to cancel,(###)');
+                        return $this->redirect(['index']);
+                    }
+
+                }
+            }else{
+                $transaction->rollBack();
+                Yii::$app->getSession()->setFlash('error','Unable to cancel,(***)');
+                return $this->redirect(['index']);
+            }
+
+            if($flag){
+                $deliveryCancel = $this->deliveryCancel($salesorder->id);
+                Yii::$app->getSession()->setFlash('success','Also Cancel the Delivey on Date: '.$deliveryCancel);
+                $transaction->commit();
+                return $this->render('view',['id'=>$id, 'model'=>$salesorder]);
+            }
+        } catch(Exception $e){
+                $transaction->rollBack();
+                Yii::$app->getSession()->setFlash('error','Unable to cancel,(***)');
+                return $this->redirect(['index']);
+        }
+        //makes changes to the Acounting also
+        //delete or update status of respective sales_order_invoice, sales payment, sales items, sales_item_tax, sales_return, sales return item, etc
+       
+    }
+
+    
+    public function deliveryCancel($id)
+    {
+        $DeliveryCount = StockDelivery::find()->where(['sales_order_id' => $id])->count();
+        $modelsDelivery = StockDelivery::find()->where(['sales_order_id' => $id])->all();//collect all the 
+        $stockdeliverytNumber = "\" ";
+
+        if($DeliveryCount > 0)
+        {
+            
+            $transaction = \Yii::$app->db->beginTransaction();
+            foreach ($modelsDelivery as $modelsStockDelivery) 
+            {
+                if($modelsStockDelivery->stock_delivery_status != "CAN")
+                {
+                    $modelsStockDelivery->stock_delivery_updated_on = date('Y-m-d H:m:s');
+                    $modelsStockDelivery->stock_delivery_update_ops = "CAN";
+                    $modelsStockDelivery->stock_delivery_updated_by = Yii::$app->user->identity->username;
+                    $modelsStockDelivery->stock_delivery_status = "CAN";
+                    $modelsDeliveredItem  = $modelsStockDelivery->deliveredItems;
+                    $modelsStock = new Stock();
+
+
+                    try
+                    {
+                        if($modelsStockDelivery->save(false))
+                        {
+                                $amount = 0.0;
+                                $modelsEntries = new Entries();
+
+                                $modelSalesOrder = $this->findModel($modelsStockDelivery->sales_order_id);
+                                $modelsSalesItem = $modelSalesOrder->salesItems;
+                                foreach ($modelsSalesItem as $i => $modelSalesItem)
+                                {
+                                    $costOfEachItem[$i] = $modelSalesItem->sales_item_cost_price;
+                                }
+                                $name =  "Journal";
+                                $entryType = Entrytypes::findOne(['label' => $name]);
+                                $credit = "DLV";
+                                $creditLedger = Ledgers::FindOne(['code' => $credit]);
+                                $yo = "STORE";
+                                $debitLedger = Ledgers::FindOne(['code' => $yo]);
+                                //end of accounting variable
+
+                                foreach ($modelsDeliveredItem as $modelDeliveredItem)
+                                {
+                                    // varaible used during the accounting
+                                    $amount = $amount + ($costOfEachItem[$i] * $modelDeliveredItem->item_qty);
+                                    //
+                                    //-------------------Redo the def Stock item as it get cancel-------------------------
+                                        $stockwarehouse = new Stock();//creating new instance of stock
+                                        $stockWarehouseCount = Stock::find()->where(['warehouse_id' => $modelDeliveredItem->warehouse_id])->count();
+                                        $stockWarehouse = Stock::find()->where(['warehouse_id' => $modelDeliveredItem->warehouse_id])->all();
+                                        if($stockWarehouseCount > 0)
+                                        {
+                                            foreach($stockWarehouse as $stockwarehouse)
+                                            {
+                                                if($stockwarehouse->item_id == $modelDeliveredItem->item_id && $stockwarehouse->uom_id == $modelDeliveredItem->item_uom)
+                                                {
+                                                    $stockwarehouse->quantity = $stockwarehouse->quantity + $modelDeliveredItem->item_qty;
+                                                    
+                                                    if(!($flag = $stockwarehouse->save(false)))
+                                                    {
+                                                        Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the def stock .');
+                                                        $transaction->rollBack();
+                                                        return $this->redirect(['index']);
+                                                    }
+                                                    else
+                                                    {
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    //-----------------------end of redoing-------------------------------------------------
+                                   //----------------------updating stock item(alt)----------------------------------------
+                                        if($modelDeliveredItem->alt_item_uom != NULL && $modelDeliveredItem->alt_item_qty != NULL)
+                                        {
+                                            $stockWarehouseCount = Stock::find()->where(['warehouse_id' => $modelDeliveredItem->warehouse_id])->count();
+                                            $stockWarehouse = Stock::find()->where(['warehouse_id' => $modelDeliveredItem->warehouse_id])->all();
+                                            if($stockWarehouseCount > 0)
+                                            {
+                                                foreach($stockWarehouse as $stockwarehouse)
+                                                {
+                                                    if($stockwarehouse->item_id == $modelDeliveredItem->item_id && $stockwarehouse->uom_id == $modelDeliveredItem->alt_item_uom)
+                                                    {
+                                                        $stockwarehouse->quantity = $stockwarehouse->quantity - $modelDeliveredItem->alt_item_qty;
+                                                        if(!($flag = $stockwarehouse->save(false)))
+                                                        {
+                                                            Yii::$app->getSession()->setFlash('error', 'Sorry, faild in updating the alt stock .');
+                                                            $transaction->rollBack();
+                                                            return $this->redirect(['index']);
+                                                        }else{
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    //--------------------------------end-----------------------------------------------
+                                }
+                                //*************--------accounting start-------------------------------------------
+                                /*  
+								  $remark = "Cancelation of order";
+                                   
+                                    //----------entries creation---------------------------------------------------------------
+                                    $modelsEntries = new Entries();
+                                    $modelsEntries->entrytype_id     = $entryType->id;
+                                    $modelsEntries->date             = date('Y-m-d');
+                                    $modelsEntries->dr_total         = $modelsEntries->cr_total = $amount;
+                                    $modelsEntries->narration        = $remark;
+                                    $modelsEntries->reference        = $modelSalesOrder->sales_order_no."_C";
+                                    //------------------------
+                                    $max = Entries::find()
+                                                    ->where(['number' => Entries::find()->where(['entrytype_id'=>$entryType->id])->max('number')])
+                                                    ->one();
+                                    if($max == null)
+                                    {
+                                        $modelsEntries->number = 1;
+                                    }else{
+                                        $modelsEntries->number = $max->number + 1;
+                                    }
+
+                                    //---------------------------------end of entries--------------
+                                    //-------------------------------entries item----------------
+                                    if($flag = $modelsEntries->save(false))
+                                    {
+                                        $modelsEntryitemsCredit     = new Entryitems();
+                                        $modelsEntryitemsDebit      = new Entryitems();
+
+                                        $modelsEntryitemsCredit->entry_id     = $modelsEntries->id;
+                                        $modelsEntryitemsCredit->ledger_id    = $creditLedger->id;
+                                        $modelsEntryitemsCredit->amount       = $amount;
+                                        $modelsEntryitemsCredit->dc           = "C";
+                                        $modelsEntryitemsCredit->reconciliation_date = date('Y-m-d');
+                                        if($flag = $modelsEntryitemsCredit->save(false))
+                                        {
+                                            $modelsEntryitemsDebit->entry_id     = $modelsEntries->id;
+                                            $modelsEntryitemsDebit->ledger_id    = $debitLedger->id;
+                                            $modelsEntryitemsDebit->amount       = $amount;
+                                            $modelsEntryitemsDebit->dc           = "D";
+                                            $modelsEntryitemsDebit->reconciliation_date = date('Y-m-d');
+                                            if(!($flag = $modelsEntryitemsDebit->save(false)))
+                                            {
+                                                Yii::$app->getSession()->setFlash('error', 'Sorry, faild in cancelling account entry item in Debit .');
+                                                $transaction->rollBack();
+                                                return $this->redirect(['index']);
+                                            }
+                                        }else
+                                        {
+                                            Yii::$app->getSession()->setFlash('error', 'Sorry, faild in cancelling account entry item in Credit .');
+                                            $transaction->rollBack();
+                                            return $this->redirect(['index']);
+                                        }
+                                    }else
+                                    {
+                                        Yii::$app->getSession()->setFlash('error', 'Sorry, faild in cancelling account entry .');
+                                        $transaction->rollBack();
+                                        return $this->redirect(['index']);
+                                    } */
+									//
+                                    //-----------------------end of entries item----------------------------------------------
+                                //*****************************cancellation done------------------------------------------
+
+                                if($flag)
+                                {
+                                    $stockdeliverytNumber = $stockdeliverytNumber.$modelsStockDelivery->stock_delivery_updated_on."\" ";
+                                }else{
+                                    Yii::$app->getSession()->setFlash('error', 'error in changing the status.');
+                                    $transaction->rollBack();
+                                    return $this->redirect(['index']);
+                                }
+                        }else
+                        {
+                            Yii::$app->getSession()->setFlash('error', 'error in changing the status.');
+                            $transaction->rollBack();
+                            return $this->redirect(['index']);
+                        }
+
+                    }
+                    catch (Exception $e)
+                    {
+                        Yii::$app->getSession()->setFlash('error', 'error error error.');
+                        $transaction->rollBack();
+                        return $this->redirect(['index']);
+                    }
+                }
+            }
+
+            if($flag)
+                {
+                    $transaction->commit();
+                    return $stockdeliverytNumber;
+                }
+        }else{
+            return "There is no Delivery";
+        }
+    }
+
+}
